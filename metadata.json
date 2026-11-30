@@ -1,0 +1,6 @@
+{
+  "name": "KotoBi",
+  "description": "Japonca-Türkçe öğrenme uygulaması: JLPT seviye takibi, kelimeler, yazma pratiği, okuma hikayeleri ve çeviri.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
