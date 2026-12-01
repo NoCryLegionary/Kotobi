@@ -45,7 +45,6 @@ jobs:
               for folder, sz in sizes.items():
                   out_dir = os.path.join("app/src/main/res", folder)
                   os.makedirs(out_dir, exist_ok=True)
-                  # Çakışma olmaması için varsa eski webp ikonlarını temizle
                   for old in ["ic_launcher.webp", "ic_launcher_round.webp"]:
                       old_p = os.path.join(out_dir, old)
                       if os.path.exists(old_p):
@@ -60,6 +59,9 @@ jobs:
 
       - name: Native Android APK derle
         run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
           if [ -f ./gradlew ]; then
             chmod +x ./gradlew
             ./gradlew assembleDebug --stacktrace
