@@ -4,12 +4,16 @@ import android.content.Context
 import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.model.AlternativeExpression
+import com.example.model.CompanionChatMessage
+import com.example.model.CompanionEmotion
+import com.example.model.CompanionTestPreset
 import com.example.model.GrammarTagType
 import com.example.model.JlptLevel
 import com.example.model.KotoBiTab
@@ -39,6 +43,8 @@ import java.util.UUID
 private const val TAG = "UserProgressRepo"
 private const val MILLIS_PER_DAY = 86_400_000L
 private const val DEFAULT_DAILY_GOAL_MINUTES = 15
+private const val DAILY_GOAL_SAKURA_COIN_REWARD = 5
+private const val MAX_COMPANION_CHAT_MESSAGES = 20
 
 private val Context.kotobiLocalStorage: DataStore<Preferences> by preferencesDataStore(
     name = "kotobi_local_storage"
@@ -52,6 +58,12 @@ class UserProgressRepository(private val context: Context) {
         val DAILY_STUDY_SECONDS_JSON = stringPreferencesKey("daily_study_seconds_json")
         val STREAK_DAYS = intPreferencesKey("streak_days")
         val LAST_COMPLETED_DATE = stringPreferencesKey("last_completed_date")
+        val POUT_DAYS_LEFT = intPreferencesKey("companion_pout_days_left")
+        val COMPANION_CHAT_HISTORY_JSON = stringPreferencesKey("companion_chat_history_json")
+        val SAKURA_COINS = intPreferencesKey("sakura_coins")
+        val UNLOCKED_COSTUME_IDS = stringSetPreferencesKey("unlocked_costume_ids")
+        val SELECTED_COSTUME_ID = stringPreferencesKey("selected_costume_id")
+        val SHOW_FLOATING_COMPANION = booleanPreferencesKey("show_floating_companion")
         val LEARNED_WORD_IDS = stringSetPreferencesKey("learned_word_ids")
         val READ_STORY_IDS = stringSetPreferencesKey("read_story_ids")
         val PRACTICED_CHARACTER_IDS = stringSetPreferencesKey("practiced_character_ids")
@@ -99,10 +111,22 @@ class UserProgressRepository(private val context: Context) {
 
         val lastCompleted = prefs[Keys.LAST_COMPLETED_DATE] ?: ""
         val rawStreak = (prefs[Keys.STREAK_DAYS] ?: 0).coerceAtLeast(0)
-        val effectiveStreak = if (lastCompleted.isBlank() || isStreakBroken(lastCompleted, todayKey, yesterdayKey)) {
+        val broken = isStreakBroken(lastCompleted, todayKey, yesterdayKey)
+        val effectiveStreak = if (lastCompleted.isBlank() || broken) {
             0
         } else {
             rawStreak
+        }
+        val storedPoutDays = (prefs[Keys.POUT_DAYS_LEFT] ?: 0).coerceIn(0, 3)
+        val effectivePoutDays = if (broken && rawStreak > 0) 3 else storedPoutDays
+
+        val validCostumeIds = CostumeCatalog.costumes.map { it.id }.toSet()
+        val unlockedCostumes = ((prefs[Keys.UNLOCKED_COSTUME_IDS] ?: emptySet()) intersect validCostumeIds) + CostumeCatalog.DEFAULT_COSTUME_ID
+        val rawSelectedCostume = prefs[Keys.SELECTED_COSTUME_ID] ?: CostumeCatalog.DEFAULT_COSTUME_ID
+        val selectedCostume = if (rawSelectedCostume in unlockedCostumes) {
+            rawSelectedCostume
+        } else {
+            CostumeCatalog.DEFAULT_COSTUME_ID
         }
 
         UserProgressState(
@@ -112,6 +136,12 @@ class UserProgressRepository(private val context: Context) {
             todayDateKey = todayKey,
             streakDays = effectiveStreak,
             lastCompletedDate = lastCompleted,
+            poutDaysLeft = effectivePoutDays,
+            companionChatHistory = parseCompanionChatHistory(prefs[Keys.COMPANION_CHAT_HISTORY_JSON]),
+            sakuraCoins = (prefs[Keys.SAKURA_COINS] ?: 0).coerceAtLeast(0),
+            unlockedCostumeIds = unlockedCostumes,
+            selectedCostumeId = selectedCostume,
+            showFloatingCompanion = prefs[Keys.SHOW_FLOATING_COMPANION] ?: true,
             learnedWordIds = prefs[Keys.LEARNED_WORD_IDS] ?: emptySet(),
             readStoryIds = prefs[Keys.READ_STORY_IDS] ?: emptySet(),
             practicedCharacterIds = prefs[Keys.PRACTICED_CHARACTER_IDS] ?: emptySet(),
@@ -135,7 +165,7 @@ class UserProgressRepository(private val context: Context) {
 
     /**
      * Checks whether the streak was broken (lastCompletedDate older than yesterday) and resets it to 0.
-     * Returns true if a previously active streak was broken (ready for future Trip Mode hook).
+     * Automatically activates Trip Mode (poutDaysLeft = 3) when a previously active streak is lost.
      */
     suspend fun validateStreakOnOpen(): Boolean {
         val todayKey = todayDateKey()
@@ -151,6 +181,7 @@ class UserProgressRepository(private val context: Context) {
             } else if (isStreakBroken(lastCompleted, todayKey, yesterdayKey)) {
                 if (currentStreak > 0) {
                     streakBroken = true
+                    prefs[Keys.POUT_DAYS_LEFT] = 3
                 }
                 prefs[Keys.STREAK_DAYS] = 0
             }
@@ -161,7 +192,7 @@ class UserProgressRepository(private val context: Context) {
     /**
      * Persists today's active study seconds under YYYY-MM-DD and checks if the daily goal is met.
      * Increments streak by +1 AT MOST ONCE per day (guarded by lastCompletedDate != dateKey).
-     * Returns true ONLY on the exact transition where today's streak becomes completed.
+     * If in Trip Mode (poutDaysLeft > 0), decrements poutDaysLeft by 1 on each daily goal completion.
      */
     suspend fun persistStudySecondsForDate(dateKey: String, totalSeconds: Int): Boolean {
         val safeSeconds = totalSeconds.coerceAtLeast(0)
@@ -184,6 +215,13 @@ class UserProgressRepository(private val context: Context) {
                 val nextStreak = if (lastCompleted == yesterdayKey) currentStreak + 1 else 1
                 prefs[Keys.STREAK_DAYS] = nextStreak
                 prefs[Keys.LAST_COMPLETED_DATE] = dateKey
+                prefs[Keys.SAKURA_COINS] =
+                    (prefs[Keys.SAKURA_COINS] ?: 0).coerceAtLeast(0) + DAILY_GOAL_SAKURA_COIN_REWARD
+
+                val currentPout = (prefs[Keys.POUT_DAYS_LEFT] ?: 0).coerceAtLeast(0)
+                if (currentPout > 0) {
+                    prefs[Keys.POUT_DAYS_LEFT] = (currentPout - 1).coerceAtLeast(0)
+                }
                 justCompletedToday = true
             }
         }
@@ -210,10 +248,102 @@ class UserProgressRepository(private val context: Context) {
                 val nextStreak = if (lastCompleted == yesterdayKey) currentStreak + 1 else 1
                 prefs[Keys.STREAK_DAYS] = nextStreak
                 prefs[Keys.LAST_COMPLETED_DATE] = todayKey
+                prefs[Keys.SAKURA_COINS] =
+                    (prefs[Keys.SAKURA_COINS] ?: 0).coerceAtLeast(0) + DAILY_GOAL_SAKURA_COIN_REWARD
+
+                val currentPout = (prefs[Keys.POUT_DAYS_LEFT] ?: 0).coerceAtLeast(0)
+                if (currentPout > 0) {
+                    prefs[Keys.POUT_DAYS_LEFT] = (currentPout - 1).coerceAtLeast(0)
+                }
                 justCompletedToday = true
             }
         }
         return justCompletedToday
+    }
+
+    suspend fun appendCompanionMessages(messages: List<CompanionChatMessage>) {
+        if (messages.isEmpty()) return
+        context.kotobiLocalStorage.edit { prefs ->
+            val existing = parseCompanionChatHistory(prefs[Keys.COMPANION_CHAT_HISTORY_JSON])
+            val merged = (existing + messages).takeLast(MAX_COMPANION_CHAT_MESSAGES)
+            prefs[Keys.COMPANION_CHAT_HISTORY_JSON] = serializeCompanionChatHistory(merged)
+        }
+    }
+
+    suspend fun clearCompanionChatHistory() {
+        context.kotobiLocalStorage.edit { prefs ->
+            prefs[Keys.COMPANION_CHAT_HISTORY_JSON] = "[]"
+        }
+    }
+
+    /**
+     * Developer Test Bar preset switcher to test Trip, Normal (Day 4), and Flirty (Day 14) moods instantly.
+     */
+    suspend fun applyMoodDevPreset(preset: CompanionTestPreset) {
+        val todayKey = todayDateKey()
+        val yesterdayKey = yesterdayDateKey()
+        context.kotobiLocalStorage.edit { prefs ->
+            when (preset) {
+                CompanionTestPreset.TRIP_BROKEN -> {
+                    prefs[Keys.STREAK_DAYS] = 0
+                    prefs[Keys.POUT_DAYS_LEFT] = 3
+                    prefs[Keys.LAST_COMPLETED_DATE] = ""
+                }
+                CompanionTestPreset.NORMAL_DAY_4 -> {
+                    prefs[Keys.STREAK_DAYS] = 4
+                    prefs[Keys.POUT_DAYS_LEFT] = 0
+                    prefs[Keys.LAST_COMPLETED_DATE] = yesterdayKey
+                }
+                CompanionTestPreset.FLIRTY_DAY_14 -> {
+                    prefs[Keys.STREAK_DAYS] = 14
+                    prefs[Keys.POUT_DAYS_LEFT] = 0
+                    prefs[Keys.LAST_COMPLETED_DATE] = todayKey
+                }
+            }
+        }
+    }
+
+    suspend fun equipCostume(costumeId: String) {
+        context.kotobiLocalStorage.edit { prefs ->
+            val unlocked = (prefs[Keys.UNLOCKED_COSTUME_IDS] ?: emptySet()) + CostumeCatalog.DEFAULT_COSTUME_ID
+            if (costumeId in unlocked) {
+                prefs[Keys.SELECTED_COSTUME_ID] = costumeId
+            }
+        }
+    }
+
+    suspend fun purchaseCostumeWithCoins(costumeId: String, cost: Int): Boolean {
+        var purchased = false
+        context.kotobiLocalStorage.edit { prefs ->
+            val unlocked = (prefs[Keys.UNLOCKED_COSTUME_IDS] ?: emptySet()) + CostumeCatalog.DEFAULT_COSTUME_ID
+            if (costumeId in unlocked) {
+                prefs[Keys.SELECTED_COSTUME_ID] = costumeId
+                purchased = true
+                return@edit
+            }
+            val currentCoins = (prefs[Keys.SAKURA_COINS] ?: 0).coerceAtLeast(0)
+            if (currentCoins >= cost) {
+                prefs[Keys.SAKURA_COINS] = currentCoins - cost
+                prefs[Keys.UNLOCKED_COSTUME_IDS] = unlocked + costumeId
+                prefs[Keys.SELECTED_COSTUME_ID] = costumeId
+                purchased = true
+            }
+        }
+        return purchased
+    }
+
+    suspend fun unlockPremiumCostume(costumeId: String) {
+        context.kotobiLocalStorage.edit { prefs ->
+            val unlocked = (prefs[Keys.UNLOCKED_COSTUME_IDS] ?: emptySet()) + CostumeCatalog.DEFAULT_COSTUME_ID
+            prefs[Keys.UNLOCKED_COSTUME_IDS] = unlocked + costumeId
+            prefs[Keys.SELECTED_COSTUME_ID] = costumeId
+        }
+    }
+
+    suspend fun setShowFloatingCompanion(show: Boolean) {
+        context.kotobiLocalStorage.edit { prefs ->
+            prefs[Keys.SHOW_FLOATING_COMPANION] = show
+        }
     }
 
     suspend fun reviewWordWithSrs(item: VocabItem, rating: SrsRating) {
@@ -824,6 +954,52 @@ class UserProgressRepository(private val context: Context) {
                     put("breakdown", breakdownArr)
                     put("alternatives", altArr)
                     put("timestampMillis", item.timestampMillis)
+                }
+            )
+        }
+        return array.toString()
+    }
+
+    private fun parseCompanionChatHistory(raw: String?): List<CompanionChatMessage> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return try {
+            val array = JSONArray(raw)
+            val list = mutableListOf<CompanionChatMessage>()
+            for (i in 0 until array.length()) {
+                val obj = array.optJSONObject(i) ?: continue
+                val reply = obj.optString("reply")
+                if (reply.isBlank()) continue
+                list.add(
+                    CompanionChatMessage(
+                        id = obj.optString("id").ifBlank { "msg_$i" },
+                        isUser = obj.optBoolean("isUser", false),
+                        reply = reply,
+                        japanesePhrase = obj.optString("japanesePhrase", ""),
+                        turkishHint = obj.optString("turkishHint", ""),
+                        emotion = CompanionEmotion.fromCode(obj.optString("emotion")),
+                        timestampMillis = obj.optLong("timestampMillis", 0L)
+                    )
+                )
+            }
+            list.takeLast(MAX_COMPANION_CHAT_MESSAGES)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to parse companion chat history", e)
+            emptyList()
+        }
+    }
+
+    private fun serializeCompanionChatHistory(messages: List<CompanionChatMessage>): String {
+        val array = JSONArray()
+        messages.takeLast(MAX_COMPANION_CHAT_MESSAGES).forEach { msg ->
+            array.put(
+                JSONObject().apply {
+                    put("id", msg.id)
+                    put("isUser", msg.isUser)
+                    put("reply", msg.reply)
+                    put("japanesePhrase", msg.japanesePhrase)
+                    put("turkishHint", msg.turkishHint)
+                    put("emotion", msg.emotion.code)
+                    put("timestampMillis", msg.timestampMillis)
                 }
             )
         }

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KotoBi 3D VRM Viewer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent !important;
+      touch-action: none;
+    }
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent !important;
+    }
+    canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      background: transparent !important;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
+        "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.2.0/lib/three-vrm.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <script>
+    window.__kotobiState = {
+      costumeId: 'uniform',
+      modelUrl: 'https://cdn.jsdelivr.net/gh/NoCryLegionary/Kotobi@main/app/src/main/assets/models/uniform.vrm',
+      lookX: 0,
+      lookY: 0,
+      targetLookX: 0,
+      targetLookY: 0,
+      dragTilt: 0,
+      targetDragTilt: 0,
+      greetPulse: 0,
+      emotion: 'neutral',
+      isSpeaking: false,
+      mode: 'companion'
+    };
+
+    function notifyNativeStatus(status, message) {
+      try {
+        if (window.AndroidVrmBridge && typeof window.AndroidVrmBridge.onStatus === 'function') {
+          window.AndroidVrmBridge.onStatus(String(status), String(message || ''));
+        }
+      } catch (_) {}
+    }
+
+    window.KotoBiVrm = {
+      setCostume: function(costumeId, modelUrl) {
+        const s = window.__kotobiState;
+        const nextId = costumeId || 'uniform';
+        const nextUrl = modelUrl || s.modelUrl;
+        const changed = s.costumeId !== nextId || s.modelUrl !== nextUrl;
+        s.costumeId = nextId;
+        s.modelUrl = nextUrl;
+        if (changed && typeof window.__onCostumeChange === 'function') {
+          window.__onCostumeChange(s.costumeId, s.modelUrl);
+        }
+      },
+      setLookAt: function(nx, ny) {
+        const s = window.__kotobiState;
+        s.targetLookX = Math.max(-1, Math.min(1, Number(nx) || 0));
+        s.targetLookY = Math.max(-1, Math.min(1, Number(ny) || 0));
+      },
+      setDragTilt: function(tilt) {
+        const s = window.__kotobiState;
+        s.targetDragTilt = Math.max(-1, Math.min(1, Number(tilt) || 0));
+      },
+      setMode: function(mode) {
+        window.__kotobiState.mode = mode === 'showcase' ? 'showcase' : 'companion';
+        if (typeof window.__onModeChange === 'function') {
+          window.__onModeChange(window.__kotobiState.mode);
+        }
+      },
+      triggerGreeting: function() {
+        window.__kotobiState.greetPulse = 1.0;
+      },
+      setEmotion: function(emotion) {
+        const valid = ['angry', 'pout', 'neutral', 'happy', 'blush'];
+        const normalized = String(emotion || 'neutral').toLowerCase();
+        window.__kotobiState.emotion = valid.includes(normalized) ? normalized : 'neutral';
+      },
+      setSpeaking: function(speaking) {
+        window.__kotobiState.isSpeaking = Boolean(speaking);
+      },
+      reloadModel: function() {
+        if (typeof window.__onCostumeChange === 'function') {
+          const s = window.__kotobiState;
+          window.__onCostumeChange(s.costumeId, s.modelUrl, true);
+        }
+      }
+    };
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+
+    const stage = document.getElementById('stage');
+    const state = window.__kotobiState;
+
+    try {
+      const renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: false,
+        stencil: false,
+        depth: true,
+        powerPreference: 'low-power',
+        preserveDrawingBuffer: false,
+        failIfMajorPerformanceCaveat: false
+      });
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setClearColor(0x000000, 0);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.04;
+
+      renderer.domElement.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        window.__webglActive = false;
+        notifyNativeStatus('error', 'WebGL context lost');
+      }, false);
+
+      stage.innerHTML = '';
+      stage.appendChild(renderer.domElement);
+      window.__webglActive = true;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 25);
+
+      // Warm soft lighting matching KotoBi cream washi aesthetic
+      const hemiLight = new THREE.HemisphereLight(0xfffaf2, 0xe8d9c5, 1.35);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff2de, 1.25);
+      keyLight.position.set(1.2, 2.2, 2.4);
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xf6ebe0, 0.45);
+      fillLight.position.set(-1.4, 1.4, 1.8);
+      scene.add(fillLight);
+
+      const lookAtTarget = new THREE.Object3D();
+      lookAtTarget.position.set(0, 1.38, 1.85);
+      scene.add(lookAtTarget);
+
+      const avatarRoot = new THREE.Group();
+      scene.add(avatarRoot);
+
+      let currentVrm = null;
+      let loadedUrl = null;
+      let loadToken = 0;
+      let modelHeight = 1.55;
+      let headHeight = 1.38;
+
+      function frameCameraFront() {
+        const aspect = Math.max(0.4, (stage.clientWidth || 1) / Math.max(1, stage.clientHeight || 1));
+        camera.aspect = aspect;
+        camera.updateProjectionMatrix();
+
+        if (state.mode === 'showcase') {
+          // Showcase wardrobe framing: full/3-quarter body facing straight toward the camera
+          const targetY = modelHeight * 0.56;
+          const dist = Math.max(2.15, modelHeight * 1.58);
+          camera.position.set(0, targetY + 0.08, dist);
+          camera.lookAt(0, targetY, 0);
+        } else {
+          // Floating companion framing: upper body + face facing straight toward the camera
+          const targetY = Math.max(0.85, headHeight - 0.14);
+          const dist = Math.max(1.45, modelHeight * 1.05);
+          camera.position.set(0, targetY + 0.04, dist);
+          camera.lookAt(0, targetY, 0);
+        }
+      }
+
+      window.__onModeChange = () => {
+        frameCameraFront();
+      };
+
+      function disposeCurrentVrm() {
+        if (!currentVrm) return;
+        try {
+          avatarRoot.remove(currentVrm.scene);
+          VRMUtils.deepDispose(currentVrm.scene);
+        } catch (err) {
+          console.warn('VRMUtils.deepDispose error:', err);
+        }
+        currentVrm = null;
+        loadedUrl = null;
+      }
+
+      function computeModelMetrics(vrm) {
+        // Ensure matrices & normalized bones are updated before measuring
+        vrm.scene.position.set(0, 0, 0);
+        vrm.scene.rotation.set(0, 0, 0);
+        vrm.scene.updateMatrixWorld(true);
+
+        const box = new THREE.Box3().setFromObject(vrm.scene);
+        if (!box.isEmpty()) {
+          const centerX = (box.min.x + box.max.x) * 0.5;
+          const centerZ = (box.min.z + box.max.z) * 0.5;
+          vrm.scene.position.set(-centerX, -box.min.y, -centerZ);
+          vrm.scene.updateMatrixWorld(true);
+
+          const measuredHeight = box.max.y - box.min.y;
+          modelHeight = (measuredHeight > 0.4 && measuredHeight < 3.5) ? measuredHeight : 1.55;
+        } else {
+          modelHeight = 1.55;
+        }
+
+        const headBone = vrm.humanoid?.getNormalizedBoneNode('head');
+        if (headBone) {
+          const headPos = new THREE.Vector3();
+          headBone.getWorldPosition(headPos);
+          headHeight = (headPos.y > 0.3 && headPos.y < 3.0) ? headPos.y : modelHeight * 0.86;
+        } else {
+          headHeight = modelHeight * 0.86;
+        }
+      }
+
+      function applyNaturalPose(vrm, elapsed, greetPulse, emotion) {
+        const humanoid = vrm.humanoid;
+        if (!humanoid) return;
+
+        // Relaxed natural standing arms instead of rigid T-pose
+        const leftUpperArm = humanoid.getNormalizedBoneNode('leftUpperArm');
+        const rightUpperArm = humanoid.getNormalizedBoneNode('rightUpperArm');
+        const leftLowerArm = humanoid.getNormalizedBoneNode('leftLowerArm');
+        const rightLowerArm = humanoid.getNormalizedBoneNode('rightLowerArm');
+        const spine = humanoid.getNormalizedBoneNode('spine');
+        const chest = humanoid.getNormalizedBoneNode('chest');
+        const neck = humanoid.getNormalizedBoneNode('neck');
+        const head = humanoid.getNormalizedBoneNode('head');
+
+        const breath = Math.sin(elapsed * 2.1);
+        const wave = Math.sin(greetPulse * Math.PI);
+
+        if (leftUpperArm) {
+          leftUpperArm.rotation.z = -1.18 + breath * 0.025;
+          leftUpperArm.rotation.x = 0.08;
+        }
+        if (rightUpperArm) {
+          rightUpperArm.rotation.z = 1.18 - breath * 0.025 - wave * 0.42;
+          rightUpperArm.rotation.x = 0.08 + wave * 0.16;
+        }
+        if (leftLowerArm) {
+          leftLowerArm.rotation.y = 0.14;
+          leftLowerArm.rotation.z = -0.10;
+        }
+        if (rightLowerArm) {
+          rightLowerArm.rotation.y = -0.14 - wave * 0.25;
+          rightLowerArm.rotation.z = 0.10;
+        }
+        if (spine) {
+          spine.rotation.x = breath * 0.015;
+        }
+        if (chest) {
+          chest.rotation.x = breath * 0.018;
+        }
+
+        // Head & neck lookAt + mood posture (Trip / Normal / Cilveli)
+        const poutYaw = emotion === 'pout' ? -0.22 : (emotion === 'angry' ? -0.10 : 0);
+        const emotionRoll = emotion === 'blush' ? 0.09 : (emotion === 'pout' ? -0.07 : 0);
+        const targetYaw = state.lookX * 0.34 + poutYaw;
+        const targetPitch = -state.lookY * 0.18;
+
+        if (neck) {
+          neck.rotation.y = targetYaw * 0.38;
+          neck.rotation.x = targetPitch * 0.38;
+        }
+        if (head) {
+          head.rotation.y = targetYaw * 0.62;
+          head.rotation.x = targetPitch * 0.62;
+          head.rotation.z = emotionRoll;
+        }
+      }
+
+      const gltfLoader = new GLTFLoader();
+      gltfLoader.setCrossOrigin('anonymous');
+      gltfLoader.register((parser) => new VRMLoaderPlugin(parser));
+
+      function loadCostumeModel(costumeId, modelUrl, forceReload = false) {
+        if (!modelUrl) {
+          notifyNativeStatus('error', 'Model URL eksik');
+          return;
+        }
+        if (!forceReload && loadedUrl === modelUrl && currentVrm) {
+          notifyNativeStatus('ready', costumeId);
+          return;
+        }
+
+        const token = ++loadToken;
+        disposeCurrentVrm();
+        notifyNativeStatus('loading', costumeId);
+
+        gltfLoader.load(
+          modelUrl,
+          (gltf) => {
+            const vrm = gltf.userData.vrm;
+            if (!vrm) {
+              if (token === loadToken) {
+                notifyNativeStatus('error', 'Geçersiz VRM verisi');
+              }
+              return;
+            }
+
+            // If another costume load superseded this one, dispose immediately
+            if (token !== loadToken) {
+              try {
+                VRMUtils.deepDispose(vrm.scene);
+              } catch (_) {}
+              return;
+            }
+
+            VRMUtils.removeUnnecessaryVertices(gltf.scene);
+            VRMUtils.removeUnnecessaryJoints(gltf.scene);
+            vrm.scene.traverse((obj) => {
+              obj.frustumCulled = false;
+            });
+
+            // Keeps VRM 1.0 facing +Z (straight at camera); rotates VRM 0.x by 180° to also face +Z
+            VRMUtils.rotateVRM0(vrm);
+
+            avatarRoot.add(vrm.scene);
+            applyNaturalPose(vrm, 0, 0, state.emotion);
+            vrm.update(0);
+            computeModelMetrics(vrm);
+
+            if (vrm.lookAt) {
+              vrm.lookAt.target = lookAtTarget;
+            }
+
+            currentVrm = vrm;
+            loadedUrl = modelUrl;
+            frameCameraFront();
+            notifyNativeStatus('ready', costumeId);
+          },
+          undefined,
+          (err) => {
+            if (token === loadToken) {
+              console.error('VRM load failed:', err);
+              notifyNativeStatus('error', '3D model yüklenemedi');
+            }
+          }
+        );
+      }
+
+      window.__onCostumeChange = (costumeId, modelUrl, forceReload) => {
+        loadCostumeModel(costumeId, modelUrl, Boolean(forceReload));
+      };
+
+      function handleResize() {
+        const w = Math.max(1, stage.clientWidth);
+        const h = Math.max(1, stage.clientHeight);
+        renderer.setSize(w, h, false);
+        frameCameraFront();
+      }
+      handleResize();
+      window.addEventListener('resize', handleResize);
+
+      window.addEventListener('pagehide', () => {
+        disposeCurrentVrm();
+      });
+
+      function updatePointerFromEvent(clientX, clientY) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = -(((clientY - rect.top) / rect.height) * 2 - 1);
+        window.KotoBiVrm.setLookAt(nx, ny);
+      }
+
+      renderer.domElement.addEventListener('pointermove', (e) => {
+        updatePointerFromEvent(e.clientX, e.clientY);
+      });
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        updatePointerFromEvent(e.clientX, e.clientY);
+        window.KotoBiVrm.triggerGreeting();
+      });
+
+      const clock = new THREE.Clock();
+      let blinkClock = 0;
+      let lastFrameMs = 0;
+
+      // Smoothed VRM 1.0 expression weights
+      const exprWeights = {
+        happy: 0,
+        angry: 0,
+        sad: 0,
+        relaxed: 0,
+        ou: 0
+      };
+
+      function animate(nowMs) {
+        if (!window.__webglActive) return;
+        requestAnimationFrame(animate);
+        if (document.hidden || stage.clientWidth <= 0 || stage.clientHeight <= 0) return;
+        if (nowMs - lastFrameMs < 28) return;
+        lastFrameMs = nowMs;
+
+        const delta = Math.min(0.05, clock.getDelta());
+        const elapsed = clock.elapsedTime;
+
+        state.lookX += (state.targetLookX - state.lookX) * Math.min(1, delta * 8.5);
+        state.lookY += (state.targetLookY - state.lookY) * Math.min(1, delta * 8.5);
+        state.dragTilt += (state.targetDragTilt - state.dragTilt) * Math.min(1, delta * 11.0);
+        state.targetDragTilt *= Math.pow(0.06, delta);
+        state.greetPulse = Math.max(0, state.greetPulse - delta * 1.45);
+
+        lookAtTarget.position.set(
+          state.lookX * 1.1,
+          headHeight + state.lookY * 0.55,
+          1.85
+        );
+
+        const greetHop = Math.sin(state.greetPulse * Math.PI) * 0.045;
+        avatarRoot.position.y = Math.sin(elapsed * 2.1) * 0.010 + greetHop;
+        avatarRoot.position.x = state.dragTilt * 0.04;
+        avatarRoot.rotation.z = -state.dragTilt * 0.22;
+        avatarRoot.rotation.y = state.lookX * 0.14;
+
+        blinkClock += delta;
+        const bMod = blinkClock % 4.3;
+        const blinkScale = bMod > 4.12 ? Math.max(0.05, Math.abs(bMod - 4.21) / 0.09) : 1.0;
+
+        if (currentVrm) {
+          const emotion = state.emotion || 'neutral';
+          applyNaturalPose(currentVrm, elapsed, state.greetPulse, emotion);
+
+          if (currentVrm.expressionManager) {
+            const em = currentVrm.expressionManager;
+            const lerpRate = Math.min(1, delta * 7.5);
+
+            const targetHappy = emotion === 'happy'
+              ? 0.88
+              : (emotion === 'blush' ? 0.58 : Math.max(0, state.greetPulse * 0.78));
+            const targetAngry = emotion === 'angry'
+              ? 0.85
+              : (emotion === 'pout' ? 0.38 : 0.0);
+            const targetSad = emotion === 'pout'
+              ? 0.52
+              : (emotion === 'angry' ? 0.12 : 0.0);
+            const targetRelaxed = emotion === 'blush'
+              ? 0.65
+              : (emotion === 'neutral' ? 0.14 : (emotion === 'happy' ? 0.22 : 0.0));
+            const targetPoutMouth = (emotion === 'pout' && !state.isSpeaking) ? 0.28 : 0.0;
+
+            exprWeights.happy += (targetHappy - exprWeights.happy) * lerpRate;
+            exprWeights.angry += (targetAngry - exprWeights.angry) * lerpRate;
+            exprWeights.sad += (targetSad - exprWeights.sad) * lerpRate;
+            exprWeights.relaxed += (targetRelaxed - exprWeights.relaxed) * lerpRate;
+            exprWeights.ou += (targetPoutMouth - exprWeights.ou) * lerpRate;
+
+            const blinkValue = blinkScale < 0.99 ? 1.0 - blinkScale : 0.0;
+            em.setValue('blink', blinkValue);
+            em.setValue('happy', exprWeights.happy);
+            em.setValue('angry', exprWeights.angry);
+            em.setValue('sad', exprWeights.sad);
+            em.setValue('relaxed', exprWeights.relaxed);
+
+            if (state.isSpeaking) {
+              const aaWave = 0.25 + Math.abs(Math.sin(elapsed * 17.5)) * 0.62;
+              const ihWave = Math.abs(Math.cos(elapsed * 13.0)) * 0.32;
+              const ouWave = Math.abs(Math.sin(elapsed * 10.5)) * 0.25;
+              em.setValue('aa', aaWave);
+              em.setValue('ih', ihWave);
+              em.setValue('ou', ouWave);
+            } else {
+              em.setValue('aa', 0.0);
+              em.setValue('ih', 0.0);
+              em.setValue('ou', exprWeights.ou);
+            }
+          }
+
+          // Updates humanoid pose, expressions, lookAt, and SpringBone hair/clothing physics
+          currentVrm.update(delta);
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      loadCostumeModel(state.costumeId, state.modelUrl);
+      requestAnimationFrame(animate);
+    } catch (e) {
+      console.error('WebGL VRM init error:', e);
+      notifyNativeStatus('error', 'WebGL başlatılamadı');
+    }
+  </script>
+</body>
+</html>

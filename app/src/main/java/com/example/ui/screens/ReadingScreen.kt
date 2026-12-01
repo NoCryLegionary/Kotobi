@@ -17,13 +17,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -43,21 +40,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.data.KotoBiContent
 import com.example.data.ReadingContent
 import com.example.model.JlptLevel
 import com.example.model.ReadingStory
-import com.example.model.StoryGenerationUiState
-import com.example.model.StoryLengthOption
 import com.example.model.StorySentence
 import com.example.model.StoryToken
 import com.example.model.StudyTimerStatus
 import com.example.model.UserProgressState
 import com.example.ui.components.KotoBiPillBadge
 import com.example.ui.components.WashiCard
-import com.example.ui.components.WashiIconBadge
 import com.example.ui.components.WashiPageHeader
-import com.example.ui.screens.reading.GenerateStoryDialog
 import com.example.ui.screens.reading.StoryReaderView
 import com.example.ui.theme.JapaneseTextStyles
 
@@ -68,7 +60,6 @@ fun ReadingScreen(
     speakingText: String?,
     isPlayingStory: Boolean,
     activeStorySentenceIndex: Int?,
-    storyGenerationState: StoryGenerationUiState,
     pendingOpenStoryId: String?,
     onStoryOpenChanged: (Boolean) -> Unit,
     onConsumePendingOpenStory: () -> Unit,
@@ -77,12 +68,9 @@ fun ReadingScreen(
     onAddWordFromStory: (StoryToken, JlptLevel, StorySentence) -> Unit,
     onSpeakJapanese: (String, Float) -> Unit,
     onPlayStoryAudio: (List<String>, Float) -> Unit,
-    onStopAudio: () -> Unit,
-    onGenerateStory: (JlptLevel, String, StoryLengthOption) -> Unit,
-    onClearStoryGenerationState: () -> Unit
+    onStopAudio: () -> Unit
 ) {
     var activeStory by remember { mutableStateOf<ReadingStory?>(null) }
-    var showCreateDialog by remember { mutableStateOf(false) }
 
     // Study timer runs in Reading ONLY while a story is open
     val isStoryCurrentlyOpen = activeStory != null
@@ -104,15 +92,6 @@ fun ReadingScreen(
                 activeStory = target
             }
             onConsumePendingOpenStory()
-        }
-    }
-
-    // Auto-open newly generated story when Gemini completes
-    LaunchedEffect(storyGenerationState) {
-        if (storyGenerationState is StoryGenerationUiState.Success) {
-            showCreateDialog = false
-            activeStory = storyGenerationState.story
-            onClearStoryGenerationState()
         }
     }
 
@@ -159,68 +138,6 @@ fun ReadingScreen(
                     subtitle = stringResource(R.string.reading_subtitle),
                     japaneseAccent = "読解と物語"
                 )
-            }
-
-            // Gemini "Kendi Hikayeni Oluştur" CTA Banner
-            item {
-                WashiCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
-                    borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                    contentPadding = PaddingValues(18.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        WashiIconBadge(
-                            icon = Icons.Filled.AutoAwesome,
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            iconColor = MaterialTheme.colorScheme.onPrimary
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.reading_create_story_cta),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                            Text(
-                                text = stringResource(R.string.reading_create_dialog_subtitle),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 2.dp)
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(14.dp))
-                    Button(
-                        onClick = {
-                            onClearStoryGenerationState()
-                            showCreateDialog = true
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                            .testTag("reading_create_story_button"),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.AutoAwesome,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = stringResource(R.string.reading_create_story_cta),
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-                }
             }
 
             // JLPT Level Filter Bar (N5 - N1)
@@ -318,18 +235,6 @@ fun ReadingScreen(
             item { Spacer(modifier = Modifier.height(12.dp)) }
         }
     }
-
-    if (showCreateDialog) {
-        GenerateStoryDialog(
-            initialLevel = state.selectedLevel,
-            generationState = storyGenerationState,
-            onDismiss = {
-                showCreateDialog = false
-                onClearStoryGenerationState()
-            },
-            onGenerate = onGenerateStory
-        )
-    }
 }
 
 @Composable
@@ -349,27 +254,11 @@ private fun StoryLibraryCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                KotoBiPillBadge(
-                    text = "JLPT ${story.level.code}",
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.primary
-                )
-                if (story.isAiGenerated) {
-                    KotoBiPillBadge(
-                        text = stringResource(
-                            R.string.vocab_ai_badge,
-                            story.topicTag ?: "Gemini"
-                        ),
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                        icon = Icons.Filled.AutoAwesome
-                    )
-                }
-            }
+            KotoBiPillBadge(
+                text = "JLPT ${story.level.code}",
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.primary
+            )
 
             if (isRead) {
                 KotoBiPillBadge(

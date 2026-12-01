@@ -33,15 +33,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Checkroom
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.LocalFlorist
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Checkroom
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.HorizontalDivider
@@ -58,7 +62,11 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -81,10 +89,13 @@ import com.example.R
 import com.example.model.KotoBiTab
 import com.example.model.StudyTimerStatus
 import com.example.model.UserProgressState
+import com.example.ui.components.FloatingCompanionOverlay
 import com.example.ui.components.KotoBiPillBadge
+import com.example.ui.components.KotoBiSettingsDialog
 import com.example.ui.components.WashiIconBadge
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ReadingScreen
+import com.example.ui.screens.StoreWardrobeScreen
 import com.example.ui.screens.TranslatorScreen
 import com.example.ui.screens.VocabularyScreen
 import com.example.ui.screens.WritingScreen
@@ -102,14 +113,14 @@ private val KotoBiDestinations = listOf(
     NavDestination(
         tab = KotoBiTab.HOME,
         labelRes = R.string.nav_home,
-        shortLabelRes = R.string.nav_home,
+        shortLabelRes = R.string.nav_home_short,
         selectedIcon = Icons.Filled.Home,
         unselectedIcon = Icons.Outlined.Home
     ),
     NavDestination(
         tab = KotoBiTab.VOCABULARY,
         labelRes = R.string.nav_vocabulary,
-        shortLabelRes = R.string.nav_vocabulary,
+        shortLabelRes = R.string.nav_vocabulary_short,
         selectedIcon = Icons.Filled.Style,
         unselectedIcon = Icons.Outlined.Style
     ),
@@ -133,6 +144,13 @@ private val KotoBiDestinations = listOf(
         shortLabelRes = R.string.nav_translator_short,
         selectedIcon = Icons.Filled.Translate,
         unselectedIcon = Icons.Outlined.Translate
+    ),
+    NavDestination(
+        tab = KotoBiTab.STORE,
+        labelRes = R.string.nav_store,
+        shortLabelRes = R.string.nav_store_short,
+        selectedIcon = Icons.Filled.Checkroom,
+        unselectedIcon = Icons.Outlined.Checkroom
     )
 )
 
@@ -144,7 +162,17 @@ fun KotoBiApp(
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val timerStatus by viewModel.timerStatus.collectAsStateWithLifecycle()
     val streakBannerVisible by viewModel.streakCompletedBannerVisible.collectAsStateWithLifecycle()
+    val lookAt by viewModel.companionLookAt.collectAsStateWithLifecycle()
+    val companionEmotion by viewModel.companionEmotion.collectAsStateWithLifecycle()
+    val companionChatState by viewModel.companionChatState.collectAsStateWithLifecycle()
+    val speakingText by viewModel.speakingText.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
+
+    var showSettingsDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(showSettingsDialog) {
+        viewModel.setSettingsOpen(showSettingsDialog)
+    }
 
     // Pause study timer automatically when app moves to background, resume on foreground
     DisposableEffect(lifecycleOwner) {
@@ -165,7 +193,7 @@ fun KotoBiApp(
         viewModel.selectTab(KotoBiTab.HOME)
     }
 
-    // Observe all user touch/key interactions without consuming them to reset the 2-minute idle timer
+    // Observe all user touch/key interactions without consuming them to reset idle timer AND drive 3D LookAt
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -173,8 +201,14 @@ fun KotoBiApp(
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {
-                        awaitPointerEvent(PointerEventPass.Initial)
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
                         viewModel.recordUserInteraction()
+                        val pos = event.changes.firstOrNull()?.position
+                        if (pos != null && size.width > 0 && size.height > 0) {
+                            val nx = (pos.x / size.width.toFloat()) * 2f - 1f
+                            val ny = -((pos.y / size.height.toFloat()) * 2f - 1f)
+                            viewModel.updateCompanionLookAt(nx, ny)
+                        }
                     }
                 }
             }
@@ -197,7 +231,8 @@ fun KotoBiApp(
                     KotoBiDesktopSidebar(
                         selectedTab = selectedTab,
                         state = progressState,
-                        onSelectTab = viewModel::selectTab
+                        onSelectTab = viewModel::selectTab,
+                        onOpenSettings = { showSettingsDialog = true }
                     )
                     VerticalDivider(
                         thickness = 1.dp,
@@ -213,6 +248,8 @@ fun KotoBiApp(
                             selectedTab = selectedTab,
                             state = progressState,
                             timerStatus = timerStatus,
+                            lookAtX = lookAt.first,
+                            lookAtY = lookAt.second,
                             viewModel = viewModel,
                             modifier = Modifier
                                 .fillMaxHeight()
@@ -225,7 +262,10 @@ fun KotoBiApp(
                     containerColor = MaterialTheme.colorScheme.background,
                     contentWindowInsets = WindowInsets(0, 0, 0, 0),
                     topBar = {
-                        KotoBiMobileTopBar(state = progressState)
+                        KotoBiMobileTopBar(
+                            state = progressState,
+                            onOpenSettings = { showSettingsDialog = true }
+                        )
                     },
                     bottomBar = {
                         KotoBiMobileBottomBar(
@@ -238,12 +278,33 @@ fun KotoBiApp(
                         selectedTab = selectedTab,
                         state = progressState,
                         timerStatus = timerStatus,
+                        lookAtX = lookAt.first,
+                        lookAtY = lookAt.second,
                         viewModel = viewModel,
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
                     )
                 }
+            }
+
+            // Floating 3D Companion Overlay (hidden on Store tab since the big 3D wardrobe showcase is active)
+            if (progressState.showFloatingCompanion && selectedTab != KotoBiTab.STORE) {
+                FloatingCompanionOverlay(
+                    state = progressState,
+                    emotion = companionEmotion,
+                    isSpeaking = speakingText != null,
+                    chatUiState = companionChatState,
+                    lookAtX = lookAt.first,
+                    lookAtY = lookAt.second,
+                    bottomInsetDp = if (useSidebar) 20f else 92f,
+                    onSendMessage = viewModel::sendCompanionMessage,
+                    onClearChat = viewModel::clearCompanionChat,
+                    onDismissChatError = viewModel::clearCompanionChatError,
+                    onApplyDevPreset = viewModel::applyMoodDevPreset,
+                    onSpeakJapanese = { text -> viewModel.speakJapanese(text) },
+                    onOpenWardrobe = { viewModel.selectTab(KotoBiTab.STORE) }
+                )
             }
         }
 
@@ -263,6 +324,16 @@ fun KotoBiApp(
                 onDismiss = viewModel::dismissStreakBanner
             )
         }
+    }
+
+    if (showSettingsDialog) {
+        KotoBiSettingsDialog(
+            showFloatingCompanion = progressState.showFloatingCompanion,
+            dailyGoalMinutes = progressState.dailyGoalMinutes,
+            onToggleFloatingCompanion = viewModel::setShowFloatingCompanion,
+            onSelectDailyGoal = viewModel::updateDailyGoal,
+            onDismiss = { showSettingsDialog = false }
+        )
     }
 }
 
@@ -326,6 +397,8 @@ private fun KotoBiTabContent(
     selectedTab: KotoBiTab,
     state: UserProgressState,
     timerStatus: StudyTimerStatus,
+    lookAtX: Float,
+    lookAtY: Float,
     viewModel: KotoBiViewModel,
     modifier: Modifier = Modifier
 ) {
@@ -347,18 +420,14 @@ private fun KotoBiTabContent(
             )
             KotoBiTab.VOCABULARY -> {
                 val speakingText by viewModel.speakingText.collectAsStateWithLifecycle()
-                val packGenerationState by viewModel.packGenerationState.collectAsStateWithLifecycle()
                 VocabularyScreen(
                     state = state,
                     timerStatus = timerStatus,
                     speakingText = speakingText,
-                    packGenerationState = packGenerationState,
                     onSelectLevel = viewModel::selectJlptLevel,
                     onReviewWord = viewModel::reviewWordWithSrs,
                     onQuizCorrect = viewModel::recordQuizCorrectAnswer,
-                    onSpeakJapanese = viewModel::speakJapanese,
-                    onGeneratePack = viewModel::generateVocabularyPack,
-                    onClearGenerationState = viewModel::clearPackGenerationState
+                    onSpeakJapanese = viewModel::speakJapanese
                 )
             }
             KotoBiTab.WRITING -> {
@@ -380,7 +449,6 @@ private fun KotoBiTabContent(
                 val speakingText by viewModel.speakingText.collectAsStateWithLifecycle()
                 val isPlayingStory by viewModel.isPlayingStory.collectAsStateWithLifecycle()
                 val activeStorySentenceIndex by viewModel.activeStorySentenceIndex.collectAsStateWithLifecycle()
-                val storyGenerationState by viewModel.storyGenerationState.collectAsStateWithLifecycle()
                 val pendingOpenStoryId by viewModel.pendingOpenStoryId.collectAsStateWithLifecycle()
                 ReadingScreen(
                     state = state,
@@ -388,7 +456,6 @@ private fun KotoBiTabContent(
                     speakingText = speakingText,
                     isPlayingStory = isPlayingStory,
                     activeStorySentenceIndex = activeStorySentenceIndex,
-                    storyGenerationState = storyGenerationState,
                     pendingOpenStoryId = pendingOpenStoryId,
                     onStoryOpenChanged = viewModel::setReadingStoryOpen,
                     onConsumePendingOpenStory = viewModel::consumePendingOpenStory,
@@ -397,9 +464,7 @@ private fun KotoBiTabContent(
                     onAddWordFromStory = viewModel::addWordFromStory,
                     onSpeakJapanese = viewModel::speakJapanese,
                     onPlayStoryAudio = viewModel::playStoryAudio,
-                    onStopAudio = viewModel::stopAudio,
-                    onGenerateStory = viewModel::generateStory,
-                    onClearStoryGenerationState = viewModel::clearStoryGenerationState
+                    onStopAudio = viewModel::stopAudio
                 )
             }
             KotoBiTab.TRANSLATOR -> {
@@ -416,13 +481,33 @@ private fun KotoBiTabContent(
                     onAddWordFromTranslation = viewModel::addWordFromTranslation
                 )
             }
+            KotoBiTab.STORE -> {
+                val isProcessingPurchase by viewModel.isProcessingPurchase.collectAsStateWithLifecycle()
+                val storeMessage by viewModel.storeMessage.collectAsStateWithLifecycle()
+                val companionEmotion by viewModel.companionEmotion.collectAsStateWithLifecycle()
+                val speakingText by viewModel.speakingText.collectAsStateWithLifecycle()
+                StoreWardrobeScreen(
+                    state = state,
+                    emotion = companionEmotion,
+                    isSpeaking = speakingText != null,
+                    lookAtX = lookAtX,
+                    lookAtY = lookAtY,
+                    isProcessingPurchase = isProcessingPurchase,
+                    storeMessage = storeMessage,
+                    onClearStoreMessage = viewModel::clearStoreMessage,
+                    onEquipCostume = viewModel::equipCostume,
+                    onPurchaseWithCoins = viewModel::purchaseCostumeWithCoins,
+                    onConfirmPremiumPurchase = viewModel::purchasePremiumCostume
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun KotoBiMobileTopBar(
-    state: UserProgressState
+    state: UserProgressState,
+    onOpenSettings: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -433,7 +518,7 @@ private fun KotoBiMobileTopBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 14.dp),
+                .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -468,11 +553,32 @@ private fun KotoBiMobileTopBar(
                 }
             }
 
-            KotoBiPillBadge(
-                text = "JLPT ${state.selectedLevel.code}",
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                KotoBiPillBadge(
+                    text = "${state.sakuraCoins}",
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.primary,
+                    icon = Icons.Filled.LocalFlorist
+                )
+                KotoBiPillBadge(
+                    text = state.selectedLevel.code,
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
+                IconButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier.testTag("open_settings_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = stringResource(R.string.settings_cd),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
         HorizontalDivider(
             thickness = 1.dp,
@@ -537,7 +643,8 @@ private fun KotoBiMobileBottomBar(
 private fun KotoBiDesktopSidebar(
     selectedTab: KotoBiTab,
     state: UserProgressState,
-    onSelectTab: (KotoBiTab) -> Unit
+    onSelectTab: (KotoBiTab) -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -548,35 +655,52 @@ private fun KotoBiDesktopSidebar(
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Column {
-            // Brand Header
+            // Brand Header + Settings
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(horizontal = 8.dp)
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
-                        text = "言",
-                        style = JapaneseTextStyles.SubtleLabel.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.primary),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "言",
+                            style = JapaneseTextStyles.SubtleLabel.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "言葉と日々",
+                            style = JapaneseTextStyles.Furigana,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-                Column {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "言葉と日々",
-                        style = JapaneseTextStyles.Furigana,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                IconButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier.testTag("sidebar_settings_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = stringResource(R.string.settings_cd),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
@@ -35,7 +34,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -71,6 +69,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -79,6 +78,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.data.DrawnStroke
 import com.example.data.WritingContent
 import com.example.model.BrushSizeOption
 import com.example.model.InkColorOption
@@ -93,8 +93,6 @@ import com.example.ui.components.LiveStudyTimerBadge
 import com.example.ui.components.WashiCard
 import com.example.ui.components.WashiPageHeader
 import com.example.ui.screens.vocab.SpeakPillButton
-import com.example.ui.screens.writing.DrawnStroke
-import com.example.ui.screens.writing.HandwritingBitmapRenderer
 import com.example.ui.screens.writing.WritingEvaluationCard
 import com.example.ui.theme.JapaneseTextStyles
 import com.example.ui.theme.NotoSansJpFontFamily
@@ -109,11 +107,12 @@ fun WritingScreen(
     evaluationState: WritingEvaluationUiState,
     onSelectLevel: (JlptLevel) -> Unit,
     onMarkCharacterPracticed: (WritingCharacter) -> Unit,
-    onEvaluateDrawing: (Bitmap, WritingCharacter, Int) -> Unit,
+    onEvaluateDrawing: (List<DrawnStroke>, IntSize, Float, WritingCharacter) -> Unit,
     onClearEvaluation: () -> Unit,
     onSpeakJapanese: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val guideTextSizePx = with(LocalDensity.current) { 196.sp.toPx() }
     var selectedMode by remember { mutableStateOf(WritingMode.KANJI) }
     val characters = remember(selectedMode, state.selectedLevel) {
         WritingContent.charactersFor(selectedMode, state.selectedLevel)
@@ -476,7 +475,7 @@ fun WritingScreen(
             )
         }
 
-        // 7. Primary Gemini Vision Evaluation Button + Manual Practice Save
+        // 7. Offline Local Pixel-Template Evaluation Button + Manual Practice Save
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -487,11 +486,12 @@ fun WritingScreen(
                         showEmptyHint = true
                     } else {
                         showEmptyHint = false
-                        val bitmap = HandwritingBitmapRenderer.renderToBitmap(
-                            strokes = strokes.toList(),
-                            canvasSize = canvasSize
+                        onEvaluateDrawing(
+                            strokes.toList(),
+                            canvasSize,
+                            guideTextSizePx,
+                            selectedChar
                         )
-                        onEvaluateDrawing(bitmap, selectedChar, strokes.size)
                     }
                 },
                 enabled = !isEvaluating,
@@ -506,7 +506,7 @@ fun WritingScreen(
                 )
             ) {
                 Icon(
-                    imageVector = Icons.Filled.AutoAwesome,
+                    imageVector = Icons.Filled.CheckCircle,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp)
                 )
@@ -557,7 +557,7 @@ fun WritingScreen(
             }
         }
 
-        // 8. Gemini Vision Evaluation Result
+        // 8. Local Pixel-Overlap Evaluation Result
         WritingEvaluationCard(evaluationState = evaluationState)
 
         Spacer(modifier = Modifier.height(16.dp))

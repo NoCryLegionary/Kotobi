@@ -217,7 +217,7 @@ fun StoryReaderView(
                     KotoBiPillBadge(
                         text = stringResource(
                             R.string.vocab_ai_badge,
-                            story.topicTag ?: "Gemini"
+                            story.topicTag ?: "Hikaye"
                         ),
                         containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,

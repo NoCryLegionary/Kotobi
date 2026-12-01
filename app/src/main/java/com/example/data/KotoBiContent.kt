@@ -10,7 +10,7 @@ import com.example.model.WritingCharacter
 object KotoBiContent {
 
     val vocabulary: List<VocabItem> = listOf(
-        // ==================== JLPT N5 (10 Words) ====================
+        // ==================== JLPT N5 (16 Words) ====================
         VocabItem(
             id = "n5_1",
             level = JlptLevel.N5,
@@ -49,6 +49,19 @@ object KotoBiContent {
             exampleJp = "今はあまり時間がありません。",
             exampleReading = "いまはあまりじかんがありません。",
             exampleTr = "Şu anda pek vaktim yok."
+        ),
+        VocabItem(
+            id = "n5_11",
+            level = JlptLevel.N5,
+            category = VocabCategory.DAILY_LIFE,
+            kanji = "天気",
+            reading = "てんき",
+            romaji = "tenki",
+            meaningTr = "Hava durumu",
+            partOfSpeechTr = "İsim",
+            exampleJp = "今日はとてもいい天気ですね。",
+            exampleReading = "きょうはとてもいいてんきですね。",
+            exampleTr = "Bugün hava gerçekten çok güzel, değil mi?"
         ),
         VocabItem(
             id = "n5_4",
@@ -90,6 +103,19 @@ object KotoBiContent {
             exampleTr = "Uyumadan önce Japon romanı okuyorum."
         ),
         VocabItem(
+            id = "n5_12",
+            level = JlptLevel.N5,
+            category = VocabCategory.VERBS,
+            kanji = "書く",
+            reading = "かく",
+            romaji = "kaku",
+            meaningTr = "Yazmak",
+            partOfSpeechTr = "Fiil",
+            exampleJp = "毎日ノートに漢字を書きます。",
+            exampleReading = "まいにちノートにかんじをかきます。",
+            exampleTr = "Her gün deftere kanji yazıyorum."
+        ),
+        VocabItem(
             id = "n5_7",
             level = JlptLevel.N5,
             category = VocabCategory.ADJECTIVES,
@@ -114,6 +140,32 @@ object KotoBiContent {
             exampleJp = "この公園は朝とても静かです。",
             exampleReading = "このこうえんはあさとてもしずかです。",
             exampleTr = "Bu park sabahları çok sessizdir."
+        ),
+        VocabItem(
+            id = "n5_13",
+            level = JlptLevel.N5,
+            category = VocabCategory.ADJECTIVES,
+            kanji = "美味しい",
+            reading = "おいしい",
+            romaji = "oishii",
+            meaningTr = "Lezzetli",
+            partOfSpeechTr = "Sıfat",
+            exampleJp = "この店のラーメンはとても美味しいです。",
+            exampleReading = "このみせのラーメンはとてもおいしいです。",
+            exampleTr = "Bu dükkanın rameni çok lezzetli."
+        ),
+        VocabItem(
+            id = "n5_14",
+            level = JlptLevel.N5,
+            category = VocabCategory.ADJECTIVES,
+            kanji = "元気",
+            reading = "げんき",
+            romaji = "genki",
+            meaningTr = "Sağlıklı, enerjik",
+            partOfSpeechTr = "Sıfat",
+            exampleJp = "おかげさまで、毎日元気です。",
+            exampleReading = "おかげさまで、まいにちげんきです。",
+            exampleTr = "Sayenizde her gün çok iyiyim."
         ),
         VocabItem(
             id = "n5_9",
@@ -141,8 +193,34 @@ object KotoBiContent {
             exampleReading = "まいにちにじゅっぷんにほんごをべんきょうします。",
             exampleTr = "Her gün yirmi dakika Japonca çalışıyorum."
         ),
+        VocabItem(
+            id = "n5_15",
+            level = JlptLevel.N5,
+            category = VocabCategory.BUSINESS_ACADEMIC,
+            kanji = "学校",
+            reading = "がっこう",
+            romaji = "gakkou",
+            meaningTr = "Okul",
+            partOfSpeechTr = "İsim",
+            exampleJp = "歩いて学校へ行きます。",
+            exampleReading = "あるいてがっこうへいきます。",
+            exampleTr = "Okula yürüyerek gidiyorum."
+        ),
+        VocabItem(
+            id = "n5_16",
+            level = JlptLevel.N5,
+            category = VocabCategory.BUSINESS_ACADEMIC,
+            kanji = "質問",
+            reading = "しつもん",
+            romaji = "shitsumon",
+            meaningTr = "Soru",
+            partOfSpeechTr = "İsim",
+            exampleJp = "分からないことがあれば質問してください。",
+            exampleReading = "わからないことがあればしつもんしてください。",
+            exampleTr = "Anlamadığınız bir şey olursa lütfen soru sorun."
+        ),
 
-        // ==================== JLPT N4 (10 Words) ====================
+        // ==================== JLPT N4 (16 Words) ====================
         VocabItem(
             id = "n4_1",
             level = JlptLevel.N4,
@@ -181,6 +259,19 @@ object KotoBiContent {
             exampleJp = "電車の窓から美しい景色が見えます。",
             exampleReading = "でんしゃのまどからうつくしいけしきがみえます。",
             exampleTr = "Tren penceresinden güzel bir manzara görünüyor."
+        ),
+        VocabItem(
+            id = "n4_11",
+            level = JlptLevel.N4,
+            category = VocabCategory.DAILY_LIFE,
+            kanji = "趣味",
+            reading = "しゅみ",
+            romaji = "shumi",
+            meaningTr = "Hobi, ilgi alanı",
+            partOfSpeechTr = "İsim",
+            exampleJp = "私の趣味は写真を撮ることです。",
+            exampleReading = "わたしのしゅみはしゃしんをとることです。",
+            exampleTr = "Benim hobim fotoğraf çekmektir."
         ),
         VocabItem(
             id = "n4_4",
@@ -222,6 +313,19 @@ object KotoBiContent {
             exampleTr = "Yarınki seyahat için eşyaları hazırlıyorum."
         ),
         VocabItem(
+            id = "n4_12",
+            level = JlptLevel.N4,
+            category = VocabCategory.VERBS,
+            kanji = "調べる",
+            reading = "しらべる",
+            romaji = "shiraberu",
+            meaningTr = "Araştırmak, bakmak",
+            partOfSpeechTr = "Fiil",
+            exampleJp = "分からない言葉は辞書で調べます。",
+            exampleReading = "わからないことばはじしょでしらべます。",
+            exampleTr = "Bilmediğim kelimelere sözlükten bakarım."
+        ),
+        VocabItem(
             id = "n4_7",
             level = JlptLevel.N4,
             category = VocabCategory.ADJECTIVES,
@@ -246,6 +350,32 @@ object KotoBiContent {
             exampleJp = "東京の地下鉄は少し複雑です。",
             exampleReading = "とうきょうのちかてつはすこしふくざつです。",
             exampleTr = "Tokyo metrosu biraz karmaşıktır."
+        ),
+        VocabItem(
+            id = "n4_13",
+            level = JlptLevel.N4,
+            category = VocabCategory.ADJECTIVES,
+            kanji = "丁寧",
+            reading = "ていねい",
+            romaji = "teinei",
+            meaningTr = "Kibar, özenli",
+            partOfSpeechTr = "Sıfat",
+            exampleJp = "店員さんはとても丁寧に説明してくれました。",
+            exampleReading = "てんいんさんはとてもていねいにせつめいしてくれました。",
+            exampleTr = "Görevli çok kibar ve özenli bir şekilde açıkladı."
+        ),
+        VocabItem(
+            id = "n4_14",
+            level = JlptLevel.N4,
+            category = VocabCategory.ADJECTIVES,
+            kanji = "安全",
+            reading = "あんぜん",
+            romaji = "anzen",
+            meaningTr = "Güvenli",
+            partOfSpeechTr = "Sıfat",
+            exampleJp = "この町は夜でも安全に歩けます。",
+            exampleReading = "このまちはよるでもあんぜんにあるけます。",
+            exampleTr = "Bu kasabada gece bile güvenle yürüyebilirsin."
         ),
         VocabItem(
             id = "n4_9",
@@ -273,8 +403,34 @@ object KotoBiContent {
             exampleReading = "かいがいではたらくことはよいけいけんになります。",
             exampleTr = "Yurt dışında çalışmak iyi bir deneyim olur."
         ),
+        VocabItem(
+            id = "n4_15",
+            level = JlptLevel.N4,
+            category = VocabCategory.BUSINESS_ACADEMIC,
+            kanji = "説明",
+            reading = "せつめい",
+            romaji = "setsumei",
+            meaningTr = "Açıklama, anlatım",
+            partOfSpeechTr = "İsim",
+            exampleJp = "もう一度分かりやすく説明してください。",
+            exampleReading = "もういちどわかりやすくせつめいしてください。",
+            exampleTr = "Lütfen bir kez daha anlaşılır biçimde açıklayın."
+        ),
+        VocabItem(
+            id = "n4_16",
+            level = JlptLevel.N4,
+            category = VocabCategory.BUSINESS_ACADEMIC,
+            kanji = "予定",
+            reading = "よてい",
+            romaji = "yotei",
+            meaningTr = "Program, plan",
+            partOfSpeechTr = "İsim",
+            exampleJp = "来週の予定をカレンダーに書きました。",
+            exampleReading = "らいしゅうのよていをカレンダーにかきました。",
+            exampleTr = "Gelecek haftanın programını takvime yazdım."
+        ),
 
-        // ==================== JLPT N3 (10 Words) ====================
+        // ==================== JLPT N3 (16 Words) ====================
         VocabItem(
             id = "n3_1",
             level = JlptLevel.N3,
@@ -313,6 +469,19 @@ object KotoBiContent {
             exampleJp = "駅の前で偶然古い友人に会った。",
             exampleReading = "えきのまえでぐうぜんふるいゆうじんにあった。",
             exampleTr = "İstasyonun önünde tesadüfen eski bir arkadaşımla karşılaştım."
+        ),
+        VocabItem(
+            id = "n3_11",
+            level = JlptLevel.N3,
+            category = VocabCategory.DAILY_LIFE,
+            kanji = "雰囲気",
+            reading = "ふんいき",
+            romaji = "fun'iki",
+            meaningTr = "Atmosfer, ortam havası",
+            partOfSpeechTr = "İsim",
+            exampleJp = "この古民家カフェは落ち着いた雰囲気が素敵だ。",
+            exampleReading = "このこみんかカフェはおちついたふんいきがすてきだ。",
+            exampleTr = "Bu geleneksel ev kafesinin dingin atmosferi harika."
         ),
         VocabItem(
             id = "n3_4",
@@ -354,6 +523,19 @@ object KotoBiContent {
             exampleTr = "Pencerenin dışında kar yağmaya başladığını fark ettim."
         ),
         VocabItem(
+            id = "n3_12",
+            level = JlptLevel.N3,
+            category = VocabCategory.VERBS,
+            kanji = "集中する",
+            reading = "しゅうちゅうする",
+            romaji = "shuuchuu suru",
+            meaningTr = "Odaklanmak",
+            partOfSpeechTr = "Fiil",
+            exampleJp = "スマホを置いて勉強に集中しましょう。",
+            exampleReading = "スマホをおいてべんきょうにしゅうちゅうしましょう。",
+            exampleTr = "Telefonu kenara bırakıp çalışmaya odaklanalım."
+        ),
+        VocabItem(
             id = "n3_7",
             level = JlptLevel.N3,
             category = VocabCategory.ADJECTIVES,
@@ -376,8 +558,34 @@ object KotoBiContent {
             meaningTr = "Kesin, emin, güvenilir",
             partOfSpeechTr = "Sıfat",
             exampleJp = "確かな情報をもとに判断しましょう。",
-            exampleReading = "たしかなじょうほうをもとにほんだんしましょう。",
+            exampleReading = "たしかなじょうほうをもとにはんだんしましょう。",
             exampleTr = "Kesin bilgilere dayanarak karar verelim."
+        ),
+        VocabItem(
+            id = "n3_13",
+            level = JlptLevel.N3,
+            category = VocabCategory.ADJECTIVES,
+            kanji = "懐かしい",
+            reading = "なつかしい",
+            romaji = "natsukashii",
+            meaningTr = "Özlem uyandıran, nostaljik",
+            partOfSpeechTr = "Sıfat",
+            exampleJp = "この歌を聴くと学生時代を思い出して懐かしい。",
+            exampleReading = "このうたをきくとがくせいじだいをおもいだしてなつかしい。",
+            exampleTr = "Bu şarkıyı dinleyince öğrencilik yıllarımı hatırlayıp özlem duyuyorum."
+        ),
+        VocabItem(
+            id = "n3_14",
+            level = JlptLevel.N3,
+            category = VocabCategory.ADJECTIVES,
+            kanji = "快適",
+            reading = "かいてき",
+            romaji = "kaiteki",
+            meaningTr = "Konforlu, rahat",
+            partOfSpeechTr = "Sıfat",
+            exampleJp = "新しい新幹線は静かでとても快適だった。",
+            exampleReading = "あたらしいしんかんせんはしずかでとてもかいてきだった。",
+            exampleTr = "Yeni hızlı tren sessiz ve çok konforluydu."
         ),
         VocabItem(
             id = "n3_9",
@@ -405,8 +613,34 @@ object KotoBiContent {
             exampleReading = "あたらしいプロジェクトのけいかくをたてました。",
             exampleTr = "Yeni projenin planını hazırladım."
         ),
+        VocabItem(
+            id = "n3_15",
+            level = JlptLevel.N3,
+            category = VocabCategory.BUSINESS_ACADEMIC,
+            kanji = "結果",
+            reading = "けっか",
+            romaji = "kekka",
+            meaningTr = "Sonuç",
+            partOfSpeechTr = "İsim",
+            exampleJp = "毎日努力した結果、試験に合格できた。",
+            exampleReading = "まいにちどりょくしたけっか、しけんにごうかくできた。",
+            exampleTr = "Her gün çabaladığımın sonucunda sınavı geçebildim."
+        ),
+        VocabItem(
+            id = "n3_16",
+            level = JlptLevel.N3,
+            category = VocabCategory.BUSINESS_ACADEMIC,
+            kanji = "資料",
+            reading = "しりょう",
+            romaji = "shiryou",
+            meaningTr = "Belge, doküman, materyal",
+            partOfSpeechTr = "İsim",
+            exampleJp = "明日の発表のために資料をまとめました。",
+            exampleReading = "あしたのはっぴょうのためにしりょうをまとめました。",
+            exampleTr = "Yarınki sunum için dokümanları derledim."
+        ),
 
-        // ==================== JLPT N2 (10 Words) ====================
+        // ==================== JLPT N2 (16 Words) ====================
         VocabItem(
             id = "n2_1",
             level = JlptLevel.N2,
@@ -445,6 +679,19 @@ object KotoBiContent {
             exampleJp = "何気ない日常の中に小さな幸せがある。",
             exampleReading = "なにげないにちじょうのなかにちいさなしあわせがある。",
             exampleTr = "Sıradan günlük yaşamın içinde küçük mutluluklar vardır."
+        ),
+        VocabItem(
+            id = "n2_11",
+            level = JlptLevel.N2,
+            category = VocabCategory.DAILY_LIFE,
+            kanji = "余裕",
+            reading = "よゆう",
+            romaji = "yoyuu",
+            meaningTr = "Bolluk, zaman/zihin ferahlığı",
+            partOfSpeechTr = "İsim",
+            exampleJp = "時間に余裕を持って家を出るようにしている。",
+            exampleReading = "じかんによゆうをもっていえをでるようにしている。",
+            exampleTr = "Evden çıkarken kendime fazladan zaman bırakmaya özen gösteriyorum."
         ),
         VocabItem(
             id = "n2_4",
@@ -486,6 +733,19 @@ object KotoBiContent {
             exampleTr = "Genel durumu doğru biçimde kavramak gerekiyor."
         ),
         VocabItem(
+            id = "n2_12",
+            level = JlptLevel.N2,
+            category = VocabCategory.VERBS,
+            kanji = "工夫する",
+            reading = "くふうする",
+            romaji = "kufuu suru",
+            meaningTr = "Yaratıcı çözüm üretmek, geliştirmek",
+            partOfSpeechTr = "Fiil",
+            exampleJp = "毎日続けられるように勉強方法を工夫した。",
+            exampleReading = "まいにちつづけられるようにべんきょうほうほうをくふうした。",
+            exampleTr = "Her gün sürdürebilmek için çalışma yöntemimi geliştirdim."
+        ),
+        VocabItem(
             id = "n2_7",
             level = JlptLevel.N2,
             category = VocabCategory.ADJECTIVES,
@@ -510,6 +770,32 @@ object KotoBiContent {
             exampleJp = "秋の紅葉が鮮やかな赤色に染まっている。",
             exampleReading = "あきのもみじがあざやかなあかいろにそまっている。",
             exampleTr = "Sonbahar yaprakları canlı bir kızıl renge bürünmüş."
+        ),
+        VocabItem(
+            id = "n2_13",
+            level = JlptLevel.N2,
+            category = VocabCategory.ADJECTIVES,
+            kanji = "具体的",
+            reading = "ぐたいてき",
+            romaji = "gutaiteki",
+            meaningTr = "Somut, belirgin",
+            partOfSpeechTr = "Sıfat",
+            exampleJp = "具体的な例を挙げて説明すると分かりやすい。",
+            exampleReading = "ぐたいてきなれいをあげてせつめいするとわかりやすい。",
+            exampleTr = "Somut örnekler vererek açıklayınca anlaşılması kolaylaşıyor."
+        ),
+        VocabItem(
+            id = "n2_14",
+            level = JlptLevel.N2,
+            category = VocabCategory.ADJECTIVES,
+            kanji = "柔軟",
+            reading = "じゅうなん",
+            romaji = "juunan",
+            meaningTr = "Esnek, uyumlu",
+            partOfSpeechTr = "Sıfat",
+            exampleJp = "変化の多い時代には柔軟な考え方が求められる。",
+            exampleReading = "へんかのおおいじだいにはじゅうなんなかんがえかたがもとめられる。",
+            exampleTr = "Değişimin hızlı olduğu çağda esnek bir düşünce yapısı gerekiyor."
         ),
         VocabItem(
             id = "n2_9",
@@ -537,8 +823,34 @@ object KotoBiContent {
             exampleReading = "ちょうさのけっかをくわしくぶんせきしています。",
             exampleTr = "Araştırma sonuçlarını ayrıntılı olarak analiz ediyoruz."
         ),
+        VocabItem(
+            id = "n2_15",
+            level = JlptLevel.N2,
+            category = VocabCategory.BUSINESS_ACADEMIC,
+            kanji = "根拠",
+            reading = "こんきょ",
+            romaji = "konkyo",
+            meaningTr = "Dayanak, gerekçe",
+            partOfSpeechTr = "İsim",
+            exampleJp = "明確な根拠を示して意見を述べました。",
+            exampleReading = "めいかくなこんきょをしめしていけんをのべました。",
+            exampleTr = "Açık bir dayanak göstererek görüşümü belirttim."
+        ),
+        VocabItem(
+            id = "n2_16",
+            level = JlptLevel.N2,
+            category = VocabCategory.BUSINESS_ACADEMIC,
+            kanji = "効率",
+            reading = "こうりつ",
+            romaji = "kouritsu",
+            meaningTr = "Verimlilik",
+            partOfSpeechTr = "İsim",
+            exampleJp = "作業の効率を上げるために手順を見直した。",
+            exampleReading = "さぎょうのこうりつをあげるためにてじゅんをみなおした。",
+            exampleTr = "İş verimliliğini artırmak için adımları yeniden gözden geçirdim."
+        ),
 
-        // ==================== JLPT N1 (10 Words) ====================
+        // ==================== JLPT N1 (16 Words) ====================
         VocabItem(
             id = "n1_1",
             level = JlptLevel.N1,
@@ -577,6 +889,19 @@ object KotoBiContent {
             exampleJp = "木造の茶室の佇まいに心が引き込まれる。",
             exampleReading = "もくぞうのちゃしつのたたずまいにこころがひきこまれる。",
             exampleTr = "Ahşap çay odasının duruşu insanın ruhunu içine çekiyor."
+        ),
+        VocabItem(
+            id = "n1_11",
+            level = JlptLevel.N1,
+            category = VocabCategory.DAILY_LIFE,
+            kanji = "風情",
+            reading = "ふぜい",
+            romaji = "fuzei",
+            meaningTr = "Şiirsel hava, zarif duygu",
+            partOfSpeechTr = "İsim",
+            exampleJp = "雨上がりの庭園には何とも言えない風情がある。",
+            exampleReading = "あめあがりのていえんにはなんともいえないふぜいがある。",
+            exampleTr = "Yağmur sonrası bahçede tarif edilemez bir şiirsel hava var."
         ),
         VocabItem(
             id = "n1_4",
@@ -618,6 +943,19 @@ object KotoBiContent {
             exampleTr = "Olayların özünü soğukkanlılıkla ayırt etmek önemlidir."
         ),
         VocabItem(
+            id = "n1_12",
+            level = JlptLevel.N1,
+            category = VocabCategory.VERBS,
+            kanji = "紡ぐ",
+            reading = "つむぐ",
+            romaji = "tsumugu",
+            meaningTr = "Örmek, dokumak (söz/hikaye)",
+            partOfSpeechTr = "Fiil",
+            exampleJp = "彼女は静かな語り口で美しい物語を紡ぐ。",
+            exampleReading = "かのじょはしずかなかたりくちでうつくしいものがたりをつむぐ。",
+            exampleTr = "O, dingin bir anlatımla güzel hikayeler dokur."
+        ),
+        VocabItem(
             id = "n1_7",
             level = JlptLevel.N1,
             category = VocabCategory.ADJECTIVES,
@@ -644,6 +982,32 @@ object KotoBiContent {
             exampleTr = "Zanaatkârın titiz ustalığı kabın en ince ayrıntısında yaşıyor."
         ),
         VocabItem(
+            id = "n1_13",
+            level = JlptLevel.N1,
+            category = VocabCategory.ADJECTIVES,
+            kanji = "芳醇",
+            reading = "ほうじゅん",
+            romaji = "houjun",
+            meaningTr = "Zengin aromalı, olgun ve doyurucu",
+            partOfSpeechTr = "Sıfat",
+            exampleJp = "淹れたての玉露から芳醇な香りが広がった。",
+            exampleReading = "いれたてのぎょくろからほうじゅんなかおりがひろがった。",
+            exampleTr = "Taze demlenmiş gyokuro çayından zengin bir aroma yayıldı."
+        ),
+        VocabItem(
+            id = "n1_14",
+            level = JlptLevel.N1,
+            category = VocabCategory.ADJECTIVES,
+            kanji = "厳か",
+            reading = "おごそか",
+            romaji = "ogosoka",
+            meaningTr = "Görkemli, vakur, saygı uyandıran",
+            partOfSpeechTr = "Sıfat",
+            exampleJp = "古い神社の境内は厳かな空気に満ちていた。",
+            exampleReading = "ふるいじんじゃのけいだいはおごそかなくうきにみちていた。",
+            exampleTr = "Eski tapınağın avlusu vakur bir atmosferle doluydu."
+        ),
+        VocabItem(
             id = "n1_9",
             level = JlptLevel.N1,
             category = VocabCategory.BUSINESS_ACADEMIC,
@@ -668,6 +1032,32 @@ object KotoBiContent {
             exampleJp = "持続可能な社会を築くという理念を共有している。",
             exampleReading = "じぞくかのうなしゃかいをきずくというりねんをきょうゆうしている。",
             exampleTr = "Sürdürülebilir bir toplum kurma ilkesini paylaşıyoruz."
+        ),
+        VocabItem(
+            id = "n1_15",
+            level = JlptLevel.N1,
+            category = VocabCategory.BUSINESS_ACADEMIC,
+            kanji = "俯瞰",
+            reading = "ふかん",
+            romaji = "fukan",
+            meaningTr = "Kuş bakışı, bütüncül bakış",
+            partOfSpeechTr = "İsim",
+            exampleJp = "細部に迷った時は一度全体像を俯瞰してみる。",
+            exampleReading = "さいぶにまよったときはいちどぜんたいぞうをふかんしてみる。",
+            exampleTr = "Ayrıntılarda kaybolduğumda büyük resme bir kez bütüncül bakarım."
+        ),
+        VocabItem(
+            id = "n1_16",
+            level = JlptLevel.N1,
+            category = VocabCategory.BUSINESS_ACADEMIC,
+            kanji = "昇華",
+            reading = "しょうか",
+            romaji = "shouka",
+            meaningTr = "Yüceltme, üst düzeye taşıma",
+            partOfSpeechTr = "İsim",
+            exampleJp = "日々の経験を作品へと昇華させる姿勢に感銘を受けた。",
+            exampleReading = "ひびのけいけんをさくひんへとしょうかさせるしせいにかんめいをうけた。",
+            exampleTr = "Günlük deneyimleri sanata dönüştüren yaklaşımından çok etkilendim."
         )
     )
 
@@ -686,15 +1076,6 @@ object KotoBiContent {
         PhraseEntry("p6", "日本語を勉強しています", "にほんごをべんきょうしています", "nihongo o benkyou shite imasu", "Japonca çalışıyorum", "Öğrenme"),
         PhraseEntry("p7", "よろしくお願いします", "よろしくおねがいします", "yoroshiku onegaishimasu", "Memnun oldum / Rica ederim", "Tanışma"),
         PhraseEntry("p8", "また明日", "またあした", "mata ashita", "Yarın görüşürüz", "Vedalaşma")
-    )
-
-    val suggestedAiThemes: List<String> = listOf(
-        "Seyahat",
-        "Yemek",
-        "Teknoloji",
-        "Doğa",
-        "Kültür & Sanat",
-        "Alışveriş"
     )
 
     fun allVocabulary(customWords: List<VocabItem>): List<VocabItem> =

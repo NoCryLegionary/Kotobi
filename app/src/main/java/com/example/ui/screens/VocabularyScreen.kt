@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -12,7 +11,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -27,23 +25,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.KotoBiContent
 import com.example.model.JlptLevel
-import com.example.model.PackGenerationUiState
 import com.example.model.SrsRating
 import com.example.model.StudyTimerStatus
 import com.example.model.UserProgressState
@@ -71,7 +61,6 @@ import com.example.ui.components.LiveStudyTimerBadge
 import com.example.ui.components.WashiCard
 import com.example.ui.components.WashiPageHeader
 import com.example.ui.screens.vocab.FlashcardDeckSection
-import com.example.ui.screens.vocab.GeneratePackDialog
 import com.example.ui.screens.vocab.QuickQuizSection
 
 private sealed interface VocabFilterMode {
@@ -85,39 +74,17 @@ fun VocabularyScreen(
     state: UserProgressState,
     timerStatus: StudyTimerStatus,
     speakingText: String?,
-    packGenerationState: PackGenerationUiState,
     onSelectLevel: (JlptLevel) -> Unit,
     onReviewWord: (VocabItem, SrsRating) -> Unit,
     onQuizCorrect: (VocabItem) -> Unit,
     onSpeakJapanese: (String) -> Unit,
-    onGeneratePack: (JlptLevel, String, VocabCategory?) -> Unit,
-    onClearGenerationState: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var filterMode by remember { mutableStateOf<VocabFilterMode>(VocabFilterMode.All) }
     var studyMode by remember { mutableStateOf(VocabStudyMode.FLASHCARDS) }
-    var showGenerateDialog by remember { mutableStateOf(false) }
 
     val selectedCategory = (filterMode as? VocabFilterMode.ByCategory)?.category
     val isSavedFilter = filterMode is VocabFilterMode.Saved
-
-    LaunchedEffect(packGenerationState) {
-        if (packGenerationState is PackGenerationUiState.Success) {
-            showGenerateDialog = false
-            if (filterMode is VocabFilterMode.Saved) {
-                filterMode = VocabFilterMode.All
-            } else if (selectedCategory != null) {
-                val matching = KotoBiContent.vocabularyFor(
-                    level = state.selectedLevel,
-                    customWords = state.customWords,
-                    category = selectedCategory
-                ).any { it.isAiGenerated && it.themeTag == packGenerationState.theme }
-                if (!matching) {
-                    filterMode = VocabFilterMode.All
-                }
-            }
-        }
-    }
 
     val personalSavedWords = remember(state.customWords) {
         state.customWords.filter { it.isPersonalSaved }
@@ -367,91 +334,6 @@ fun VocabularyScreen(
             }
         }
 
-        // Gemini AI Pack Generator CTA
-        Button(
-            onClick = {
-                if (packGenerationState !is PackGenerationUiState.Loading) {
-                    onClearGenerationState()
-                }
-                showGenerateDialog = true
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-                .testTag("generate_vocab_pack_button"),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.AutoAwesome,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.vocab_ai_button),
-                style = MaterialTheme.typography.labelLarge
-            )
-        }
-
-        // AI Pack Success Banner
-        AnimatedVisibility(visible = packGenerationState is PackGenerationUiState.Success) {
-            val success = packGenerationState as? PackGenerationUiState.Success
-            if (success != null) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("ai_pack_success_banner")
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.CheckCircle,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = stringResource(
-                                    R.string.vocab_ai_success_banner,
-                                    success.theme,
-                                    success.level.code,
-                                    success.count
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.secondary
-                            )
-                        }
-                        IconButton(onClick = onClearGenerationState) {
-                            Icon(
-                                imageVector = Icons.Filled.Close,
-                                contentDescription = stringResource(R.string.vocab_close),
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
         // Study Mode Switcher: Bilgi Kartları (Flashcards) vs Hızlı Quiz
         Row(
             modifier = Modifier
@@ -536,21 +418,6 @@ fun VocabularyScreen(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-    }
-
-    if (showGenerateDialog) {
-        GeneratePackDialog(
-            activeLevel = state.selectedLevel,
-            initialCategory = selectedCategory,
-            generationState = packGenerationState,
-            onDismiss = {
-                showGenerateDialog = false
-                if (packGenerationState is PackGenerationUiState.Error) {
-                    onClearGenerationState()
-                }
-            },
-            onGenerate = onGeneratePack
-        )
     }
 }
 

@@ -1,25 +1,29 @@
 package com.example.ui
 
 import android.app.Application
-import android.graphics.Bitmap
 import android.util.Log
+import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.audio.JapaneseSpeechHelper
-import com.example.data.GeminiHandwritingEvaluator
-import com.example.data.GeminiResponseParser
-import com.example.data.GeminiStoryGenerator
-import com.example.data.GeminiTranslatorService
-import com.example.data.GeminiVocabGenerator
-import com.example.data.KotoBiContent
+import com.example.data.CompanionEngine
+import com.example.data.DrawnStroke
+import com.example.data.LocalDictionaryTranslator
+import com.example.data.LocalHandwritingEvaluator
+import com.example.data.PurchaseResult
+import com.example.data.PurchaseService
 import com.example.data.UserProgressRepository
+import com.example.model.CompanionChatMessage
+import com.example.model.CompanionChatUiState
+import com.example.model.CompanionEmotion
+import com.example.model.CompanionReplyPayload
+import com.example.model.CompanionTestPreset
+import com.example.model.CostumeItem
+import com.example.model.CostumePricing
 import com.example.model.JlptLevel
 import com.example.model.KotoBiTab
-import com.example.model.PackGenerationUiState
 import com.example.model.ReadingStory
 import com.example.model.SrsRating
-import com.example.model.StoryGenerationUiState
-import com.example.model.StoryLengthOption
 import com.example.model.StorySentence
 import com.example.model.StoryToken
 import com.example.model.StudyTimerStatus
@@ -29,11 +33,11 @@ import com.example.model.TranslationTokenAnalysis
 import com.example.model.TranslationTone
 import com.example.model.TranslationUiState
 import com.example.model.UserProgressState
-import com.example.model.VocabCategory
 import com.example.model.VocabItem
 import com.example.model.WritingCharacter
 import com.example.model.WritingEvaluationUiState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -47,6 +51,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
 private const val TAG = "KotoBiViewModel"
@@ -64,10 +69,12 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
 
     private val repository = UserProgressRepository(application.applicationContext)
     private val speechHelper = JapaneseSpeechHelper(application.applicationContext)
-    private val geminiVocabGenerator = GeminiVocabGenerator()
-    private val geminiHandwritingEvaluator = GeminiHandwritingEvaluator()
-    private val geminiStoryGenerator = GeminiStoryGenerator()
-    private val geminiTranslatorService = GeminiTranslatorService()
+    private val localHandwritingEvaluator = LocalHandwritingEvaluator(application.applicationContext)
+    private val localDictionaryTranslator = LocalDictionaryTranslator(application.applicationContext)
+    private val companionEngine = CompanionEngine()
+    private val purchaseService = PurchaseService()
+
+    private val translationCache = ConcurrentHashMap<String, TranslationResult>()
 
     private val _repoProgress: StateFlow<UserProgressState> = repository.progressFlow.stateIn(
         scope = viewModelScope,
@@ -106,6 +113,7 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
 
     private val _isForeground = MutableStateFlow(true)
     private val _isStoryOpen = MutableStateFlow(false)
+    private val _isSettingsOpen = MutableStateFlow(false)
     private val lastInteractionMs = AtomicLong(System.currentTimeMillis())
     private var lastPersistedSeconds: Int = -1
     private var lastPersistedDateKey: String = ""
@@ -117,6 +125,31 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
     val streakCompletedBannerVisible: StateFlow<Boolean> = _streakCompletedBannerVisible.asStateFlow()
     private var streakBannerDismissJob: Job? = null
 
+    private val _companionLookAt = MutableStateFlow(0f to 0f)
+    val companionLookAt: StateFlow<Pair<Float, Float>> = _companionLookAt.asStateFlow()
+    private val lastLookAtUpdateMs = AtomicLong(0L)
+
+    private val _isProcessingPurchase = MutableStateFlow(false)
+    val isProcessingPurchase: StateFlow<Boolean> = _isProcessingPurchase.asStateFlow()
+
+    private val _storeMessage = MutableStateFlow<String?>(null)
+    val storeMessage: StateFlow<String?> = _storeMessage.asStateFlow()
+
+    private val _companionEmotionOverride = MutableStateFlow<CompanionEmotion?>(null)
+    val companionEmotion: StateFlow<CompanionEmotion> = combine(
+        progressState,
+        _companionEmotionOverride
+    ) { state, override ->
+        override ?: state.defaultEmotionForMood
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = CompanionEmotion.NEUTRAL
+    )
+
+    private val _companionChatState = MutableStateFlow<CompanionChatUiState>(CompanionChatUiState.Idle)
+    val companionChatState: StateFlow<CompanionChatUiState> = _companionChatState.asStateFlow()
+
     private val _selectedTab = MutableStateFlow(KotoBiTab.HOME)
     val selectedTab: StateFlow<KotoBiTab> = _selectedTab.asStateFlow()
 
@@ -124,18 +157,10 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
     val isPlayingStory: StateFlow<Boolean> = speechHelper.isPlayingSequence
     val activeStorySentenceIndex: StateFlow<Int?> = speechHelper.activeSequenceIndex
 
-    private val _packGenerationState = MutableStateFlow<PackGenerationUiState>(PackGenerationUiState.Idle)
-    val packGenerationState: StateFlow<PackGenerationUiState> = _packGenerationState.asStateFlow()
-
     private val _writingEvaluationState =
         MutableStateFlow<WritingEvaluationUiState>(WritingEvaluationUiState.Idle)
     val writingEvaluationState: StateFlow<WritingEvaluationUiState> =
         _writingEvaluationState.asStateFlow()
-
-    private val _storyGenerationState =
-        MutableStateFlow<StoryGenerationUiState>(StoryGenerationUiState.Idle)
-    val storyGenerationState: StateFlow<StoryGenerationUiState> =
-        _storyGenerationState.asStateFlow()
 
     private val _translationState =
         MutableStateFlow<TranslationUiState>(TranslationUiState.Idle)
@@ -151,19 +176,23 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun isInActivePractice(
         tab: KotoBiTab = _selectedTab.value,
-        storyOpen: Boolean = _isStoryOpen.value
+        storyOpen: Boolean = _isStoryOpen.value,
+        settingsOpen: Boolean = _isSettingsOpen.value
     ): Boolean {
+        if (settingsOpen) return false
         return when (tab) {
             KotoBiTab.VOCABULARY -> true
             KotoBiTab.WRITING -> true
             KotoBiTab.READING -> storyOpen
-            KotoBiTab.HOME, KotoBiTab.TRANSLATOR -> false
+            KotoBiTab.HOME, KotoBiTab.TRANSLATOR, KotoBiTab.STORE -> false
         }
     }
 
     private fun startStudyTimerLoop() {
         viewModelScope.launch {
-            repository.validateStreakOnOpen()
+            if (repository.validateStreakOnOpen()) {
+                _companionEmotionOverride.value = CompanionEmotion.POUT
+            }
             val initial = _repoProgress.first { it.isLoaded }
             val startDate = initial.todayDateKey.ifBlank { repository.todayDateKey() }
             _liveTimer.value = LiveTimerSnapshot(
@@ -184,7 +213,11 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
                 // Midnight rollover check: reset today's timer to 0 and validate streak
                 if (nowDate != currentLive.dateKey) {
                     flushLiveSeconds(currentLive.dateKey, currentLive.seconds)
-                    repository.validateStreakOnOpen()
+                    if (repository.validateStreakOnOpen()) {
+                        _companionEmotionOverride.value = CompanionEmotion.POUT
+                    } else {
+                        _companionEmotionOverride.value = null
+                    }
                     _liveTimer.value = LiveTimerSnapshot(
                         dateKey = nowDate,
                         seconds = 0,
@@ -257,6 +290,7 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
         lastPersistedDateKey = dateKey
         lastPersistedSeconds = seconds
         if (justCompletedToday) {
+            _companionEmotionOverride.value = CompanionEmotion.HAPPY
             triggerStreakCompletedBanner()
         }
     }
@@ -316,7 +350,10 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
                 viewModelScope.launch {
                     val nowDate = repository.todayDateKey()
                     val snapshot = _liveTimer.value
-                    repository.validateStreakOnOpen()
+                    val broken = repository.validateStreakOnOpen()
+                    if (broken) {
+                        _companionEmotionOverride.value = CompanionEmotion.POUT
+                    }
                     if (snapshot.initialized && nowDate != snapshot.dateKey) {
                         _liveTimer.value = LiveTimerSnapshot(
                             dateKey = nowDate,
@@ -388,59 +425,6 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun generateVocabularyPack(
-        level: JlptLevel,
-        theme: String,
-        preferredCategory: VocabCategory?
-    ) {
-        val cleanedTheme = theme.trim()
-        if (cleanedTheme.isEmpty()) {
-            _packGenerationState.value = PackGenerationUiState.Error("Lütfen bir tema adı yaz veya seç.")
-            return
-        }
-
-        viewModelScope.launch {
-            _packGenerationState.value = PackGenerationUiState.Loading
-            try {
-                val existingKanji = KotoBiContent.allVocabulary(progressState.value.customWords)
-                    .map { it.kanji }
-                    .toSet()
-
-                val newWords = geminiVocabGenerator.generateVocabularyPack(
-                    level = level,
-                    theme = cleanedTheme,
-                    preferredCategory = preferredCategory,
-                    existingKanji = existingKanji
-                )
-
-                repository.addCustomVocabPack(
-                    words = newWords,
-                    level = level,
-                    theme = cleanedTheme
-                )
-                _packGenerationState.value = PackGenerationUiState.Success(
-                    count = newWords.size,
-                    theme = cleanedTheme,
-                    level = level
-                )
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Gemini vocabulary pack generation failed", e)
-                _packGenerationState.value = PackGenerationUiState.Error(
-                    GeminiResponseParser.toUserFriendlyTurkishError(
-                        e,
-                        "Kelime paketi üretilemedi. Lütfen tekrar dene."
-                    )
-                )
-            }
-        }
-    }
-
-    fun clearPackGenerationState() {
-        _packGenerationState.value = PackGenerationUiState.Idle
-    }
-
     fun speakJapanese(text: String, speechRate: Float = 0.9f) {
         speechHelper.speakJapanese(text, speechRate)
     }
@@ -473,46 +457,6 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun generateStory(
-        level: JlptLevel,
-        topic: String,
-        length: StoryLengthOption
-    ) {
-        val cleanedTopic = topic.trim()
-        if (cleanedTopic.isEmpty()) {
-            _storyGenerationState.value = StoryGenerationUiState.Error("Lütfen bir hikaye konusu yaz veya seç.")
-            return
-        }
-
-        viewModelScope.launch {
-            _storyGenerationState.value = StoryGenerationUiState.Loading
-            try {
-                val story = geminiStoryGenerator.generateStory(
-                    level = level,
-                    topic = cleanedTopic,
-                    length = length
-                )
-                repository.addCustomStory(story)
-                repository.selectJlptLevel(level)
-                _storyGenerationState.value = StoryGenerationUiState.Success(story)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e(TAG, "Gemini story generation failed", e)
-                _storyGenerationState.value = StoryGenerationUiState.Error(
-                    GeminiResponseParser.toUserFriendlyTurkishError(
-                        e,
-                        "Hikaye oluşturulamadı. Lütfen tekrar dene."
-                    )
-                )
-            }
-        }
-    }
-
-    fun clearStoryGenerationState() {
-        _storyGenerationState.value = StoryGenerationUiState.Idle
-    }
-
     fun markCharacterPracticed(character: WritingCharacter) {
         viewModelScope.launch {
             repository.markCharacterPracticed(
@@ -523,19 +467,26 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /**
+     * 100% offline local handwriting accuracy evaluation (0 API cost).
+     */
     fun evaluateHandwriting(
-        bitmap: Bitmap,
-        character: WritingCharacter,
-        drawnStrokeCount: Int
+        strokes: List<DrawnStroke>,
+        canvasSize: IntSize,
+        guideTextSizePx: Float,
+        character: WritingCharacter
     ) {
         viewModelScope.launch {
             _writingEvaluationState.value = WritingEvaluationUiState.Loading
             try {
-                val result = geminiHandwritingEvaluator.evaluateDrawing(
-                    bitmap = bitmap,
-                    target = character,
-                    drawnStrokeCount = drawnStrokeCount
-                )
+                val result = withContext(Dispatchers.Default) {
+                    localHandwritingEvaluator.evaluate(
+                        strokes = strokes,
+                        canvasSize = canvasSize,
+                        guideTextSizePx = guideTextSizePx,
+                        target = character
+                    )
+                }
                 _writingEvaluationState.value = WritingEvaluationUiState.Success(result)
                 if (result.score >= 60) {
                     repository.markCharacterPracticed(
@@ -547,12 +498,9 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Gemini handwriting evaluation failed", e)
+                Log.e(TAG, "Local handwriting evaluation failed", e)
                 _writingEvaluationState.value = WritingEvaluationUiState.Error(
-                    GeminiResponseParser.toUserFriendlyTurkishError(
-                        e,
-                        "Çizim değerlendirilemedi. Lütfen tekrar dene."
-                    )
+                    "Çizim kontrol edilemedi. Lütfen tekrar dene."
                 )
             }
         }
@@ -573,25 +521,40 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
 
+        val normalizedTone = if (direction == TranslationDirection.TR_TO_JA) tone.code else "any"
+        val cacheKey = "${direction.code}|$normalizedTone|${cleaned.lowercase()}"
+
+        // 1. Check in-memory and local history cache first
+        val cachedResult = translationCache[cacheKey]
+            ?: progressState.value.translationHistory.firstOrNull { item ->
+                item.direction == direction &&
+                    (direction == TranslationDirection.JA_TO_TR || item.tone == tone) &&
+                    item.sourceText.trim().equals(cleaned, ignoreCase = true)
+            }
+        if (cachedResult != null) {
+            translationCache[cacheKey] = cachedResult
+            _translationState.value = TranslationUiState.Success(cachedResult)
+            return
+        }
+
+        // 2. 100% offline local dictionary translation & grammar analysis
         viewModelScope.launch {
             _translationState.value = TranslationUiState.Loading
             try {
-                val result = geminiTranslatorService.translateAndAnalyze(
+                val result = localDictionaryTranslator.translateAndAnalyze(
                     sourceText = cleaned,
                     direction = direction,
                     tone = tone
                 )
+                translationCache[cacheKey] = result
                 repository.saveTranslationToHistory(result)
                 _translationState.value = TranslationUiState.Success(result)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Gemini translation failed", e)
+                Log.e(TAG, "Local dictionary translation failed", e)
                 _translationState.value = TranslationUiState.Error(
-                    GeminiResponseParser.toUserFriendlyTurkishError(
-                        e,
-                        "Çeviri yapılamadı. Lütfen tekrar dene."
-                    )
+                    "Çeviri yapılamadı. Lütfen tekrar dene."
                 )
             }
         }
@@ -633,9 +596,175 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun setSettingsOpen(isOpen: Boolean) {
+        val wasPracticing = isInActivePractice()
+        _isSettingsOpen.value = isOpen
+        val nowPracticing = isInActivePractice()
+        if (wasPracticing && !nowPracticing) {
+            _timerStatus.value = StudyTimerStatus.STANDBY
+            flushLiveSecondsAsync()
+        } else if (!wasPracticing && nowPracticing) {
+            lastInteractionMs.set(System.currentTimeMillis())
+            if (_isForeground.value) {
+                _timerStatus.value = StudyTimerStatus.ACTIVE
+            }
+        }
+    }
+
+    fun updateCompanionLookAt(nx: Float, ny: Float) {
+        val now = System.currentTimeMillis()
+        if (now - lastLookAtUpdateMs.get() < 65L) return
+        val clampedX = nx.coerceIn(-1f, 1f)
+        val clampedY = ny.coerceIn(-1f, 1f)
+        val (prevX, prevY) = _companionLookAt.value
+        if (kotlin.math.abs(clampedX - prevX) < 0.03f && kotlin.math.abs(clampedY - prevY) < 0.03f) {
+            return
+        }
+        lastLookAtUpdateMs.set(now)
+        _companionLookAt.value = clampedX to clampedY
+    }
+
+    fun setShowFloatingCompanion(show: Boolean) {
+        viewModelScope.launch {
+            repository.setShowFloatingCompanion(show)
+        }
+    }
+
+    fun equipCostume(costumeId: String) {
+        viewModelScope.launch {
+            repository.equipCostume(costumeId)
+        }
+    }
+
+    fun purchaseCostumeWithCoins(costume: CostumeItem) {
+        val pricing = costume.pricing as? CostumePricing.SakuraCoins ?: return
+        viewModelScope.launch {
+            val currentCoins = progressState.value.sakuraCoins
+            if (currentCoins < pricing.amount) {
+                val missing = pricing.amount - currentCoins
+                _storeMessage.value = "Yeterli Sakura Coin yok. $missing Coin daha gerekiyor."
+                return@launch
+            }
+            val success = repository.purchaseCostumeWithCoins(costume.id, pricing.amount)
+            if (success) {
+                _storeMessage.value = "${costume.nameTr} açıldı ve giyildi!"
+            } else {
+                val missing = (pricing.amount - progressState.value.sakuraCoins).coerceAtLeast(1)
+                _storeMessage.value = "Yeterli Sakura Coin yok. $missing Coin daha gerekiyor."
+            }
+        }
+    }
+
+    fun purchasePremiumCostume(costume: CostumeItem) {
+        if (_isProcessingPurchase.value) return
+        viewModelScope.launch {
+            _isProcessingPurchase.value = true
+            try {
+                when (val result = purchaseService.completePremiumPurchase(costume)) {
+                    is PurchaseResult.Success -> {
+                        repository.unlockPremiumCostume(result.costumeId)
+                        _storeMessage.value = "${costume.nameTr} açıldı ve giyildi!"
+                    }
+                    is PurchaseResult.Error -> {
+                        _storeMessage.value = result.messageTr
+                    }
+                }
+            } finally {
+                _isProcessingPurchase.value = false
+            }
+        }
+    }
+
+    fun clearStoreMessage() {
+        _storeMessage.value = null
+    }
+
+    fun sendCompanionMessage(userText: String) {
+        val cleaned = userText.trim()
+        if (cleaned.isEmpty() || _companionChatState.value is CompanionChatUiState.Loading) return
+
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            val userMsg = CompanionChatMessage(
+                id = "usr_${now}",
+                isUser = true,
+                reply = cleaned,
+                timestampMillis = now
+            )
+            val payload = companionEngine.generateReply(
+                userMessage = cleaned,
+                state = progressState.value
+            )
+            val botMsg = CompanionChatMessage(
+                id = "yuki_${now + 1}",
+                isUser = false,
+                reply = payload.reply,
+                japanesePhrase = payload.japanesePhrase,
+                turkishHint = payload.turkishHint,
+                emotion = payload.emotion,
+                timestampMillis = now + 1
+            )
+            repository.appendCompanionMessages(listOf(userMsg, botMsg))
+            _companionEmotionOverride.value = payload.emotion
+            _companionChatState.value = CompanionChatUiState.Idle
+        }
+    }
+
+    fun clearCompanionChatError() {
+        if (_companionChatState.value is CompanionChatUiState.Error) {
+            _companionChatState.value = CompanionChatUiState.Idle
+        }
+    }
+
+    fun clearCompanionChat() {
+        viewModelScope.launch {
+            repository.clearCompanionChatHistory()
+            _companionEmotionOverride.value = null
+            _companionChatState.value = CompanionChatUiState.Idle
+        }
+    }
+
+    fun applyMoodDevPreset(preset: CompanionTestPreset) {
+        viewModelScope.launch {
+            repository.applyMoodDevPreset(preset)
+            _companionChatState.value = CompanionChatUiState.Idle
+            val (emotion, reply, jp, hint) = when (preset) {
+                CompanionTestPreset.TRIP_BROKEN -> Quadruple(
+                    CompanionEmotion.ANGRY,
+                    "Humph! Serini kırdığını görmedim sanma… 3 gün üst üste hedefini tamamlayana kadar sana trip atıyorum, baka!",
+                    "もう知らない！ちゃんと勉強してよ！",
+                    "Artık umurumda değil! Doğru düzgün çalışsana! • Mou shiranai! Chanto benkyou shite yo!"
+                )
+                CompanionTestPreset.NORMAL_DAY_4 -> Quadruple(
+                    CompanionEmotion.HAPPY,
+                    "4 gündür harika bir ritim yakaladın! Bugün de birlikte sakin sakin çalışalım, yanındayım.",
+                    "今日も一緒に楽しく勉強しようね！",
+                    "Bugün de birlikte keyifle çalışalım! • Kyou mo issho ni tanoshiku benkyou shiyou ne!"
+                )
+                CompanionTestPreset.FLIRTY_DAY_14 -> Quadruple(
+                    CompanionEmotion.BLUSH,
+                    "14 gündür beni hiç yalnız bırakmadın… Bu kadar istikrarlı olman kalbimi hızlandırıyor, sugoi ne~",
+                    "毎日一緒にいられて本当に嬉しいな…大好きだよ。",
+                    "Her gün birlikte olabilmek beni çok mutlu ediyor… Seni çok seviyorum. • Mainichi issho ni irarete hontou ni ureshii na..."
+                )
+            }
+            _companionEmotionOverride.value = emotion
+            val reaction = CompanionChatMessage(
+                id = "preset_${System.currentTimeMillis()}",
+                isUser = false,
+                reply = reply,
+                japanesePhrase = jp,
+                turkishHint = hint,
+                emotion = emotion,
+                timestampMillis = System.currentTimeMillis()
+            )
+            repository.appendCompanionMessages(listOf(reaction))
+        }
+    }
+
     fun continueLastActivity() {
         val target = progressState.value.lastActivityTab
-        selectTab(if (target == KotoBiTab.HOME) KotoBiTab.VOCABULARY else target)
+        selectTab(if (target == KotoBiTab.HOME || target == KotoBiTab.STORE) KotoBiTab.VOCABULARY else target)
     }
 
     override fun onCleared() {
@@ -643,3 +772,10 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
         speechHelper.shutdown()
     }
 }
+
+private data class Quadruple<A, B, C, D>(
+    val first: A,
+    val second: B,
+    val third: C,
+    val fourth: D
+)

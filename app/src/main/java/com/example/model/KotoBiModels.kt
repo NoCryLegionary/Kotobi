@@ -94,7 +94,8 @@ enum class KotoBiTab(val route: String) {
     VOCABULARY("vocabulary"),
     WRITING("writing"),
     READING("reading"),
-    TRANSLATOR("translator");
+    TRANSLATOR("translator"),
+    STORE("store");
 
     companion object {
         fun fromRoute(route: String?): KotoBiTab =
@@ -193,12 +194,6 @@ data class StoryQuizQuestion(
     val explanationTr: String
 )
 
-enum class StoryLengthOption(val code: String, val labelTr: String, val sentenceCount: Int) {
-    SHORT("short", "Kısa (3 cümle)", 3),
-    MEDIUM("medium", "Orta (5 cümle)", 5),
-    LONG("long", "Uzun (7 cümle)", 7)
-}
-
 data class ReadingStory(
     val id: String,
     val level: JlptLevel,
@@ -211,13 +206,6 @@ data class ReadingStory(
     val topicTag: String? = null,
     val isAiGenerated: Boolean = false
 )
-
-sealed interface StoryGenerationUiState {
-    data object Idle : StoryGenerationUiState
-    data object Loading : StoryGenerationUiState
-    data class Success(val story: ReadingStory) : StoryGenerationUiState
-    data class Error(val message: String) : StoryGenerationUiState
-}
 
 enum class TranslationDirection(val code: String, val labelTr: String) {
     TR_TO_JA("tr_ja", "Türkçe → Japonca"),
@@ -325,13 +313,6 @@ data class PhraseEntry(
     val categoryTr: String
 )
 
-sealed interface PackGenerationUiState {
-    data object Idle : PackGenerationUiState
-    data object Loading : PackGenerationUiState
-    data class Success(val count: Int, val theme: String, val level: JlptLevel) : PackGenerationUiState
-    data class Error(val message: String) : PackGenerationUiState
-}
-
 enum class StudyTimerStatus {
     STANDBY,
     ACTIVE,
@@ -346,6 +327,76 @@ fun formatDurationMmSs(totalSeconds: Int): String {
     return "%02d:%02d".format(mins, secs)
 }
 
+sealed interface CostumePricing {
+    data object Free : CostumePricing
+    data class SakuraCoins(val amount: Int) : CostumePricing
+    data class Premium(val productId: String, val displayPriceTr: String) : CostumePricing
+}
+
+data class CostumeItem(
+    val id: String,
+    val nameTr: String,
+    val nameJp: String,
+    val descriptionTr: String,
+    val modelUrl: String,
+    val pricing: CostumePricing,
+    val tagTr: String,
+    val accentLabelJp: String
+)
+
+enum class CompanionMood(val code: String) {
+    POUTING("pouting"),
+    NEUTRAL("neutral"),
+    FLIRTY("flirty");
+
+    companion object {
+        fun fromCode(code: String?): CompanionMood =
+            entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: NEUTRAL
+    }
+}
+
+enum class CompanionEmotion(val code: String) {
+    ANGRY("angry"),
+    POUT("pout"),
+    NEUTRAL("neutral"),
+    HAPPY("happy"),
+    BLUSH("blush");
+
+    companion object {
+        fun fromCode(code: String?): CompanionEmotion =
+            entries.firstOrNull { it.code.equals(code?.trim(), ignoreCase = true) } ?: NEUTRAL
+    }
+}
+
+enum class CompanionTestPreset {
+    TRIP_BROKEN,
+    NORMAL_DAY_4,
+    FLIRTY_DAY_14
+}
+
+data class CompanionChatMessage(
+    val id: String,
+    val isUser: Boolean,
+    val reply: String,
+    val japanesePhrase: String = "",
+    val turkishHint: String = "",
+    val emotion: CompanionEmotion = CompanionEmotion.NEUTRAL,
+    val timestampMillis: Long
+)
+
+data class CompanionReplyPayload(
+    val reply: String,
+    val japanesePhrase: String,
+    val turkishHint: String,
+    val emotion: CompanionEmotion
+)
+
+sealed interface CompanionChatUiState {
+    data object Idle : CompanionChatUiState
+    data object Loading : CompanionChatUiState
+    data class Error(val message: String) : CompanionChatUiState
+}
+
 data class UserProgressState(
     val selectedLevel: JlptLevel = JlptLevel.N5,
     val dailyGoalMinutes: Int = 15,
@@ -353,6 +404,12 @@ data class UserProgressState(
     val todayDateKey: String = "",
     val streakDays: Int = 0,
     val lastCompletedDate: String = "",
+    val poutDaysLeft: Int = 0,
+    val companionChatHistory: List<CompanionChatMessage> = emptyList(),
+    val sakuraCoins: Int = 0,
+    val unlockedCostumeIds: Set<String> = setOf("uniform"),
+    val selectedCostumeId: String = "uniform",
+    val showFloatingCompanion: Boolean = true,
     val learnedWordIds: Set<String> = emptySet(),
     val readStoryIds: Set<String> = emptySet(),
     val practicedCharacterIds: Set<String> = emptySet(),
@@ -398,4 +455,18 @@ data class UserProgressState(
 
     val formattedGoalTime: String
         get() = formatDurationMmSs(dailyGoalSeconds)
+
+    val companionMood: CompanionMood
+        get() = when {
+            poutDaysLeft > 0 -> CompanionMood.POUTING
+            streakDays >= 7 -> CompanionMood.FLIRTY
+            else -> CompanionMood.NEUTRAL
+        }
+
+    val defaultEmotionForMood: CompanionEmotion
+        get() = when (companionMood) {
+            CompanionMood.POUTING -> CompanionEmotion.POUT
+            CompanionMood.NEUTRAL -> CompanionEmotion.NEUTRAL
+            CompanionMood.FLIRTY -> CompanionEmotion.BLUSH
+        }
 }

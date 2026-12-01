@@ -4,13 +4,17 @@
 
     <!-- Navigation -->
     <string name="nav_home">Ana Sayfa</string>
+    <string name="nav_home_short">Ana</string>
     <string name="nav_vocabulary">Kelimeler</string>
+    <string name="nav_vocabulary_short">Kelime</string>
     <string name="nav_writing">Yazma Pratiği</string>
     <string name="nav_writing_short">Yazma</string>
     <string name="nav_reading">Okuma &amp; Hikayeler</string>
     <string name="nav_reading_short">Okuma</string>
     <string name="nav_translator">Çeviri Motoru</string>
     <string name="nav_translator_short">Çeviri</string>
+    <string name="nav_store">Mağaza &amp; Gardırop</string>
+    <string name="nav_store_short">Mağaza</string>
 
     <!-- Home Dashboard -->
     <string name="home_greeting">Hoş geldin</string>
@@ -46,7 +50,7 @@
     <string name="home_streak_card_title">Çalışma Serisi</string>
     <string name="home_streak_days_unit">%1$d gün</string>
     <string name="home_streak_pending_hint">Bugünkü hedefini tamamla, seriyi koru</string>
-    <string name="home_streak_completed_banner">Bugünkü seri tamamlandı!</string>
+    <string name="home_streak_completed_banner">Bugünkü seri tamamlandı! (+5 Sakura Coin)</string>
     <string name="home_last_story_label">Son Okunan Hikaye</string>
     <string name="home_recommended_story_label">Önerilen Hikaye</string>
     <string name="home_open_story_cta">Hikayeyi Aç</string>
@@ -74,9 +78,9 @@
     <string name="vocab_srs_interval_days">%1$d gün sonra</string>
     <string name="vocab_deck_progress_format">Kart %1$d / %2$d</string>
     <string name="vocab_deck_complete_title">Tur Tamamlandı</string>
-    <string name="vocab_deck_complete_subtitle">Bu destedeki tüm kartları gözden geçirdin. İstersen baştan tekrar edebilir veya yeni bir kelime paketi üretebilirsin.</string>
+    <string name="vocab_deck_complete_subtitle">Bu destedeki tüm kartları gözden geçirdin. İstersen baştan tekrar edebilir veya başka bir kategori seçebilirsin.</string>
     <string name="vocab_deck_restart">Desteyi Yeniden Başlat</string>
-    <string name="vocab_empty_filter">Bu seviye ve kategoride henüz kelime yok. Gemini ile yeni bir paket üretebilirsin.</string>
+    <string name="vocab_empty_filter">Bu seviye ve kategoride gösterilecek kelime yok. Filtreyi Tümü olarak değiştirebilirsin.</string>
     <string name="vocab_speak_word_cd">Kelimenin Japonca telaffuzunu dinle</string>
     <string name="vocab_speak_sentence_cd">Örnek cümlenin Japonca telaffuzunu dinle</string>
     <string name="vocab_listen_word">Dinle</string>
@@ -94,17 +98,8 @@
     <string name="vocab_quiz_result_title">Quiz Tamamlandı</string>
     <string name="vocab_quiz_result_score">%1$d / %2$d doğru cevap</string>
     <string name="vocab_quiz_restart">Yeni Quiz Başlat</string>
-    <string name="vocab_quiz_not_enough">Quiz için en az 4 kelime gerekiyor. Kategori filtresini Tümü yapabilir veya yeni kelime üretebilirsin.</string>
-    <string name="vocab_ai_button">Yeni Kelime Paketi Üret</string>
-    <string name="vocab_ai_dialog_title">Gemini ile Kelime Paketi Üret</string>
-    <string name="vocab_ai_dialog_subtitle">JLPT %1$s seviyesinde seçtiğin temaya uygun 5 yeni kelime anında destene eklenir.</string>
-    <string name="vocab_ai_theme_label">Tema Seç veya Yaz</string>
-    <string name="vocab_ai_theme_placeholder">Örn. Seyahat, Yemek, Teknoloji, Kafe…</string>
-    <string name="vocab_ai_category_label">Kategori (İsteğe Bağlı)</string>
-    <string name="vocab_ai_generate_cta">5 Yeni Kelime Üret</string>
-    <string name="vocab_ai_generating">Gemini kelimeleri hazırlıyor…</string>
-    <string name="vocab_ai_success_banner">%1$s (%2$s) temasında %3$d yeni kelime destene eklendi!</string>
-    <string name="vocab_ai_badge">AI • %1$s</string>
+    <string name="vocab_quiz_not_enough">Quiz için en az 4 kelime gerekiyor. Kategori filtresini Tümü yapabilirsin.</string>
+    <string name="vocab_ai_badge">%1$s</string>
     <string name="vocab_close">Kapat</string>
 
     <!-- Writing -->
@@ -126,12 +121,12 @@
     <string name="writing_meaning_label">Anlam</string>
     <string name="writing_romaji_label">Okunuş</string>
     <string name="writing_check_drawing_cta">Çizimimi Kontrol Et</string>
-    <string name="writing_evaluating">Gemini çizimini inceliyor…</string>
-    <string name="writing_draw_first_hint">Değerlendirme için önce tuvale en az bir vuruş çiz.</string>
-    <string name="writing_eval_title">Kaligrafi Değerlendirmesi</string>
+    <string name="writing_evaluating">Çizim şablonla karşılaştırılıyor…</string>
+    <string name="writing_draw_first_hint">Kontrol için önce tuvale en az bir vuruş çiz.</string>
+    <string name="writing_eval_title">Çizim Doğruluk Kontrolü</string>
     <string name="writing_eval_score_suffix">/ 100</string>
-    <string name="writing_eval_balance_title">Oran ve Denge</string>
-    <string name="writing_eval_tips_title">Vuruş İyileştirme Önerileri</string>
+    <string name="writing_eval_balance_title">Oran ve Yerleşim</string>
+    <string name="writing_eval_tips_title">Geri Bildirim ve İpuçları</string>
 
     <!-- Reading -->
     <string name="reading_title">Okuma &amp; Hikayeler</string>
@@ -158,29 +153,20 @@
     <string name="reading_back_to_list">Kütüphaneye Dön</string>
     <string name="reading_minutes_format">%1$d dk okuma</string>
     <string name="reading_questions_badge">%1$d soru</string>
-    <string name="reading_create_story_cta">Kendi Hikayeni Oluştur</string>
-    <string name="reading_create_dialog_title">Gemini ile Hikaye Oluştur</string>
-    <string name="reading_create_dialog_subtitle">Seçtiğin JLPT seviyesine uygun gramer, kelime açıklamaları ve 3 anlama sorusuyla özgün hikaye üret.</string>
-    <string name="reading_create_level_label">JLPT Seviyesi</string>
-    <string name="reading_create_topic_label">Hikaye Konusu</string>
-    <string name="reading_create_topic_placeholder">Örn. Kyoto\'da bir gün, ofis sohbeti, bilim kurgu…</string>
-    <string name="reading_create_length_label">Uzunluk</string>
-    <string name="reading_create_confirm">Hikayeyi Oluştur</string>
-    <string name="reading_creating_loading">Gemini hikayeyi ve soruları hazırlıyor…</string>
-    <string name="reading_empty_level">Bu seviyede henüz hikaye yok. Kendi hikayeni oluşturabilirsin.</string>
+    <string name="reading_empty_level">Bu seviyede henüz hikaye bulunmuyor.</string>
 
     <!-- Translator -->
     <string name="translator_title">Çeviri Motoru</string>
-    <string name="translator_subtitle">Gemini destekli Japonca-Türkçe çeviri ve dilbilgisi analizi</string>
+    <string name="translator_subtitle">Çevrimdışı Japonca-Türkçe sözlük ve dilbilgisi analizi</string>
     <string name="translator_dir_ja_tr">Japonca → Türkçe</string>
     <string name="translator_dir_tr_ja">Türkçe → Japonca</string>
     <string name="translator_lang_tr">Türkçe</string>
     <string name="translator_lang_ja">Japonca</string>
     <string name="translator_tone_label">Kibarlık / Ton</string>
-    <string name="translator_placeholder_ja">Japonca cümle veya ifade yazın (örn. 図書館で日本語を勉強しています。)</string>
-    <string name="translator_placeholder_tr">Türkçe cümle veya ifade yazın (örn. Yarın Kyoto\'ya gitmek istiyorum.)</string>
+    <string name="translator_placeholder_ja">Japonca cümle veya ifade yazın (örn. 図書館で日本語を勉強します。)</string>
+    <string name="translator_placeholder_tr">Türkçe cümle veya ifade yazın (örn. Yarın görüşürüz)</string>
     <string name="translator_translate_cta">Çevir ve Analiz Et</string>
-    <string name="translator_loading">Gemini çeviriyor ve dilbilgisi analizi yapıyor…</string>
+    <string name="translator_loading">Sözlük taranıyor ve cümle analiz ediliyor…</string>
     <string name="translator_quick_phrases">Örnek Cümleler</string>
     <string name="translator_result_label">Çeviri Sonucu</string>
     <string name="translator_japanese_reference">Japonca Metin ve Okunuş</string>
@@ -199,4 +185,67 @@
     <string name="translator_clear_cd">Metni temizle</string>
     <string name="translator_swap_cd">Çeviri yönünü değiştir</string>
     <string name="hero_banner_cd">Minimalist Japon manzara illüstrasyonu</string>
+
+    <!-- Store & Wardrobe -->
+    <string name="store_title">Mağaza &amp; Gardırop</string>
+    <string name="store_subtitle">Sakura Coin kazan, yeni kostümler aç ve 3D yol arkadaşını giydir</string>
+    <string name="store_sakura_coin_label">Sakura Coin</string>
+    <string name="store_coin_earn_hint">Her günlük hedef tamamlandığında +5 Sakura Coin kazanırsın</string>
+    <string name="store_preview_hint">Karaktere dokun veya parmağını gezdir — kafa ve göz takibi aktif</string>
+    <string name="store_equipped_badge">Giyili</string>
+    <string name="store_previewing_badge">Önizleniyor</string>
+    <string name="store_free_badge">Ücretsiz</string>
+    <string name="store_action_wear">Giy</string>
+    <string name="store_action_wearing">Giyili</string>
+    <string name="store_action_buy_coins">%1$d Coin ile Aç</string>
+    <string name="store_action_buy_premium">Satın Al • %1$s</string>
+    <string name="store_action_preview">Önizle</string>
+    <string name="store_insufficient_coins">Yeterli Sakura Coin yok. %1$d Coin daha gerekiyor.</string>
+    <string name="store_premium_dialog_title">Premium Kostüm Kilidi</string>
+    <string name="store_premium_dialog_body">%1$s (%2$s) ileride Google Play Billing üzerinden satın alınacak. Şimdilik test onayı ile kilidini hemen açabilirsin.</string>
+    <string name="store_premium_confirm">Test Satın Almayı Onayla</string>
+    <string name="store_premium_processing">İşleniyor…</string>
+    <string name="store_unlocked_feedback">%1$s açıldı ve giyildi!</string>
+
+    <!-- Floating Companion -->
+    <string name="companion_name">Yuki • Japonca Yol Arkadaşın</string>
+    <string name="companion_short_name">Yuki</string>
+    <string name="companion_minimize_cd">Karakteri küçült</string>
+    <string name="companion_expand_cd">3D karakteri büyüt</string>
+    <string name="companion_action_greet">Selamla</string>
+    <string name="companion_action_motivate">Motivasyon</string>
+    <string name="companion_action_word_tip">Kelime</string>
+    <string name="companion_action_apologize">Barışalım</string>
+    <string name="companion_action_wardrobe">Gardırop</string>
+    <string name="companion_listen_cd">Japonca cümleyi dinle</string>
+    <string name="companion_listen_label">Dinle</string>
+    <string name="companion_mood_pouting_format">Trip Atıyor • %1$d gün kaldı</string>
+    <string name="companion_mood_neutral">Normal</string>
+    <string name="companion_mood_flirty">Cilveli ✨</string>
+    <string name="companion_input_placeholder">Yuki\'ye bir şey yaz…</string>
+    <string name="companion_send_cd">Mesaj gönder</string>
+    <string name="companion_typing">Yuki yanıt hazırlıyor…</string>
+    <string name="companion_clear_chat_cd">Sohbeti temizle</string>
+    <string name="companion_dev_toggle_cd">Geliştirici test çubuğunu aç/kapat</string>
+    <string name="companion_dev_title">Ruh Hali Test Çubuğu</string>
+    <string name="companion_dev_trip">Trip (Seri Kırıldı)</string>
+    <string name="companion_dev_normal">Normal (4. Gün)</string>
+    <string name="companion_dev_flirty">Cilveli (14. Gün)</string>
+    <string name="companion_empty_pouting">Humph… Serini bozduğun için sana %1$d gün trip atıyorum! Barışmak istiyorsan günlük hedefini tamamla, baka!</string>
+    <string name="companion_empty_neutral">Konnichiwa! Bugün JLPT %1$s çalışmaya hazır mısın? İstediğin bir şeyi sor veya sohbet edelim.</string>
+    <string name="companion_empty_flirty">%1$d günlük serinle beni her gün daha çok etkiliyorsun… Bugün birlikte ne çalışalım?</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_cd">Ayarları aç</string>
+    <string name="settings_companion_title">Karakteri Ekranda Göster</string>
+    <string name="settings_companion_subtitle">Sağ alt köşede yüzen 3D anime karakterini göster veya gizle</string>
+    <string name="settings_goal_title">Günlük Çalışma Hedefi</string>
+    <string name="settings_goal_subtitle">Aktif alıştırmalarda tamamlanacak hedef süre (+5 Sakura Coin)</string>
+    <string name="settings_close">Tamam</string>
+
+    <!-- VRM Loader -->
+    <string name="vrm_loading_model">3D model yükleniyor…</string>
+    <string name="vrm_load_error">3D model yüklenemedi</string>
+    <string name="vrm_retry_action">Tekrar Dene</string>
 </resources>

@@ -8,15 +8,6 @@ import com.example.model.StoryToken
 
 object ReadingContent {
 
-    val suggestedStoryTopics: List<String> = listOf(
-        "Kyoto'da bir gün",
-        "Ofis sohbeti",
-        "Bilim kurgu",
-        "Yağmurlu kafe",
-        "Tren yolculuğu",
-        "Yaz festivali"
-    )
-
     private fun t(
         surface: String,
         reading: String,
@@ -210,6 +201,94 @@ object ReadingContent {
             )
         ),
 
+        // ==================== N5 - Story 3 ====================
+        ReadingStory(
+            id = "story_n5_park",
+            level = JlptLevel.N5,
+            titleJp = "公園の散歩",
+            titleTr = "Parkta Yürüyüş",
+            summaryTr = "Güneşli bir cumartesi günü parkta çiçekleri izleyip fotoğraf çekmek.",
+            readMinutes = 2,
+            sentences = listOf(
+                StorySentence(
+                    japanese = "土曜日はいい天気です。",
+                    reading = "どようびはいいてんきです。",
+                    turkish = "Cumartesi günü hava çok güzel.",
+                    tokens = listOf(
+                        t("土曜日", "どようび", "doyoubi", "Cumartesi", "İsim"),
+                        t("は", "は", "wa", "Konu eki", "Edat"),
+                        t("いい", "いい", "ii", "İyi, güzel", "İ-Sıfatı"),
+                        t("天気", "てんき", "tenki", "Hava durumu", "İsim"),
+                        t("です", "です", "desu", "Olma fiili (kibar)", "Yardımcı fiil"),
+                        p("。")
+                    )
+                ),
+                StorySentence(
+                    japanese = "私は大きい公園を散歩します。",
+                    reading = "わたしはおおきいこうえんをさんぽします。",
+                    turkish = "Büyük parkta yürüyüş yapıyorum.",
+                    tokens = listOf(
+                        t("私", "わたし", "watashi", "Ben", "Zamir"),
+                        t("は", "は", "wa", "Konu eki", "Edat"),
+                        t("大きい", "おおきい", "ookii", "Büyük", "İ-Sıfatı"),
+                        t("公園", "こうえん", "kouen", "Park", "İsim"),
+                        t("を", "を", "o", "İçinde (hareket alanı)", "Edat"),
+                        t("散歩します", "さんぽします", "sanpo shimasu", "Yürüyüş yapmak", "Fiil (-masu)"),
+                        p("。")
+                    )
+                ),
+                StorySentence(
+                    japanese = "池の近くにきれいな花が咲いています。",
+                    reading = "いけのちかくにきれいなはながさいています。",
+                    turkish = "Göletin yakınında güzel çiçekler açmış.",
+                    tokens = listOf(
+                        t("池", "いけ", "ike", "Gölet", "İsim"),
+                        t("の近く", "のちかく", "no chikaku", "Yakını", "İsim grubu"),
+                        t("に", "に", "ni", "-de / -da", "Edat"),
+                        t("きれいな", "きれいな", "kirei na", "Güzel, temiz", "Na-Sıfatı"),
+                        t("花", "はな", "hana", "Çiçek", "İsim"),
+                        t("が", "が", "ga", "Özne eki", "Edat"),
+                        t("咲いています", "さいています", "saite imasu", "Açmış durumda", "Fiil (-te iru)"),
+                        p("。")
+                    )
+                ),
+                StorySentence(
+                    japanese = "カメラで写真を三枚撮りました。",
+                    reading = "カメラでしゃしんをさんまいとりました。",
+                    turkish = "Kamerayla üç tane fotoğraf çektim.",
+                    tokens = listOf(
+                        t("カメラ", "カメラ", "kamera", "Kamera", "İsim"),
+                        t("で", "で", "de", "İle (araç)", "Edat"),
+                        t("写真", "しゃしん", "shashin", "Fotoğraf", "İsim"),
+                        t("を", "を", "o", "Belirtme eki", "Edat"),
+                        t("三枚", "さんまい", "sanmai", "Üç adet (düz nesne)", "Sayı"),
+                        t("撮りました", "とりました", "torimashita", "Çektim", "Fiil (Geçmiş)"),
+                        p("。")
+                    )
+                )
+            ),
+            quiz = listOf(
+                StoryQuizQuestion(
+                    questionTr = "Anlatıcı hangi gün parkta yürüyüş yapıyor?",
+                    options = listOf("Pazar", "Cumartesi", "Cuma", "Pazartesi"),
+                    correctIndex = 1,
+                    explanationTr = "'土曜日はいい天気です' olayın Cumartesi günü geçtiğini belirtir."
+                ),
+                StoryQuizQuestion(
+                    questionTr = "Güzel çiçekler nerede açmış?",
+                    options = listOf("İstasyonun önünde", "Göletin yakınında", "Ev bahçesinde", "Okul kapısında"),
+                    correctIndex = 1,
+                    explanationTr = "'池の近くに' göletin yakınında çiçeklerin açtığını söyler."
+                ),
+                StoryQuizQuestion(
+                    questionTr = "Anlatıcı kaç tane fotoğraf çekti?",
+                    options = listOf("Bir tane", "İki tane", "Üç tane", "Beş tane"),
+                    correctIndex = 2,
+                    explanationTr = "'三枚撮りました' üç fotoğraf çektiğini ifade eder."
+                )
+            )
+        ),
+
         // ==================== N4 - Story 1 ====================
         ReadingStory(
             id = "story_n4_kyoto",
@@ -386,6 +465,87 @@ object ReadingContent {
             )
         ),
 
+        // ==================== N4 - Story 3 ====================
+        ReadingStory(
+            id = "story_n4_festival",
+            level = JlptLevel.N4,
+            titleJp = "夏の夜祭り",
+            titleTr = "Yaz Gece Festivali",
+            summaryTr = "Yukata giyip fenerlerle aydınlanan yaz festivalinde havai fişekleri izlemek.",
+            readMinutes = 3,
+            sentences = listOf(
+                StorySentence(
+                    japanese = "八月の終わりに、町の神社で夏祭りがありました。",
+                    reading = "はちがつのおわりに、まちのじんじゃでなつまつりがありました。",
+                    turkish = "Ağustosun sonunda kasabadaki tapınakta yaz festivali yapıldı.",
+                    tokens = listOf(
+                        t("八月", "はちがつ", "hachigatsu", "Ağustos", "İsim"),
+                        t("の終わり", "のおわり", "no owari", "Sonu", "İsim grubu"),
+                        t("に", "に", "ni", "-de / -da", "Edat"),
+                        p("、"),
+                        t("神社", "じんじゃ", "jinja", "Şinto tapınağı", "İsim"),
+                        t("で", "で", "de", "-de (etkinlik yeri)", "Edat"),
+                        t("夏祭り", "なつまつり", "natsumatsuri", "Yaz festivali", "İsim"),
+                        t("がありました", "がありました", "ga arimashita", "Yapıldı / vardı", "Fiil (Geçmiş)"),
+                        p("。")
+                    )
+                ),
+                StorySentence(
+                    japanese = "私は青い浴衣を着て、妹と一緒に出かけました。",
+                    reading = "わたしはあおいゆかたをきて、いもうとといっしょにでかけました。",
+                    turkish = "Mavi yukata giyip kız kardeşimle birlikte dışarı çıktım.",
+                    tokens = listOf(
+                        t("私", "わたし", "watashi", "Ben", "Zamir"),
+                        t("は", "は", "wa", "Konu eki", "Edat"),
+                        t("青い", "あおい", "aoi", "Mavi", "İ-Sıfatı"),
+                        t("浴衣", "ゆかた", "yukata", "Yazlık geleneksel kimono", "İsim"),
+                        t("を着て", "をきて", "o kite", "Giyip", "Fiil (-te)"),
+                        p("、"),
+                        t("妹", "いもうと", "imouto", "Küçük kız kardeş", "İsim"),
+                        t("と一緒に", "といっしょに", "to issho ni", "İle birlikte", "İfade"),
+                        t("出かけました", "でかけました", "dekakemashita", "Dışarı çıktım", "Fiil (Geçmiş)"),
+                        p("。")
+                    )
+                ),
+                StorySentence(
+                    japanese = "夜空に大きな花火が上がったとき、みんな拍手しました。",
+                    reading = "よぞらにおおきなはなびがあがったとき、みんなはくしゅしました。",
+                    turkish = "Gece gökyüzünde büyük havai fişekler patladığında herkes alkışladı.",
+                    tokens = listOf(
+                        t("夜空", "よぞら", "yozora", "Gece gökyüzü", "İsim"),
+                        t("に", "に", "ni", "-de / -e", "Edat"),
+                        t("大きな", "おおきな", "ookina", "Büyük", "Sıfat"),
+                        t("花火", "はなび", "hanabi", "Havai fişek", "İsim"),
+                        t("が上がったとき", "があがったとき", "ga agatta toki", "Yükseldiğinde", "Zaman kalıbı"),
+                        p("、"),
+                        t("みんな", "みんな", "minna", "Herkes", "Zamir"),
+                        t("拍手しました", "はくしゅしました", "hakushu shimashita", "Alkışladı", "Fiil (Geçmiş)"),
+                        p("。")
+                    )
+                )
+            ),
+            quiz = listOf(
+                StoryQuizQuestion(
+                    questionTr = "Yaz festivali nerede düzenlendi?",
+                    options = listOf("Sahil kenarında", "Kasabadaki tapınakta", "Büyük okul bahçesinde", "İstasyon meydanında"),
+                    correctIndex = 1,
+                    explanationTr = "'町の神社で夏祭りがありました' festivalin kasabadaki tapınakta olduğunu söyler."
+                ),
+                StoryQuizQuestion(
+                    questionTr = "Anlatıcı festivale kiminle gitti?",
+                    options = listOf("Öğretmeniyle", "Küçük kız kardeşiyle", "Abisiyle", "Tek başına"),
+                    correctIndex = 1,
+                    explanationTr = "'妹と一緒に出かけました' küçük kız kardeşiyle birlikte gittiğini belirtir."
+                ),
+                StoryQuizQuestion(
+                    questionTr = "Gökyüzünde havai fişekler yükselince insanlar ne yaptı?",
+                    options = listOf("Şarkı söyledi", "Alkışladı", "Fotoğraf sildi", "Eve döndü"),
+                    correctIndex = 1,
+                    explanationTr = "'みんな拍手しました' herkesin alkışladığını anlatır."
+                )
+            )
+        ),
+
         // ==================== N3 - Story 1 ====================
         ReadingStory(
             id = "story_n3_bookshop",
@@ -550,6 +710,90 @@ object ReadingContent {
                     options = listOf("Şaşırdı ve üzüldü", "İçi ısındı, mutlu oldu", "Öfkelendi", "Endişelendi"),
                     correctIndex = 1,
                     explanationTr = "'心が温かくなりました' kalbinin ısındığını ifade eder."
+                )
+            )
+        ),
+
+        // ==================== N3 - Story 3 ====================
+        ReadingStory(
+            id = "story_n3_letter",
+            level = JlptLevel.N3,
+            titleJp = "手書きの手紙",
+            titleTr = "El Yazısı Mektup",
+            summaryTr = "Mesajlaşma çağında kırsaldaki büyükanneden gelen el yazısı mektubun sıcaklığı.",
+            readMinutes = 4,
+            sentences = listOf(
+                StorySentence(
+                    japanese = "最近はスマホで簡単に連絡できるが、先週久しぶりに手紙が届いた。",
+                    reading = "さいきんはスマホでかんたんにれんらくできるが、せんしゅうひさしぶりにてがみがとどいた。",
+                    turkish = "Son zamanlarda telefonla kolayca haberleşilebiliyor ama geçen hafta uzun zamandır ilk kez bir mektup geldi.",
+                    tokens = listOf(
+                        t("最近", "さいきん", "saikin", "Son zamanlarda", "Zaman zarfı"),
+                        t("は", "は", "wa", "Konu eki", "Edat"),
+                        t("簡単に", "かんたんに", "kantan ni", "Kolayca", "Zarf"),
+                        t("連絡できるが", "れんらくできるが", "renraku dekiru ga", "Haberleşilebiliyor ama", "Fiil + bağlaç"),
+                        p("、"),
+                        t("久しぶりに", "ひさしぶりに", "hisashiburi ni", "Uzun bir aradan sonra", "İfade"),
+                        t("手紙", "てがみ", "tegami", "Mektup", "İsim"),
+                        t("が届いた", "がとどいた", "ga todoita", "Ulaştı, geldi", "Fiil (Geçmiş)"),
+                        p("。")
+                    )
+                ),
+                StorySentence(
+                    japanese = "差出人は田舎に住んでいる祖母で、丁寧な文字で季節の挨拶が書かれていた。",
+                    reading = "さしだしにんはいなかにすんでいるそぼで、ていねいなもじできせつのあいさつがかかれていた。",
+                    turkish = "Gönderen kırsalda yaşayan büyükannemdi; özenli bir el yazısıyla mevsim selamları yazmıştı.",
+                    tokens = listOf(
+                        t("差出人", "さしだしにん", "sashidashinin", "Gönderici", "İsim"),
+                        t("は", "は", "wa", "Konu eki", "Edat"),
+                        t("田舎", "いなか", "inaka", "Kırsal, memleket", "İsim"),
+                        t("に住んでいる", "にすんでいる", "ni sunde iru", "Yaşayan", "Fiil (-te iru)"),
+                        t("祖母", "そぼ", "sobo", "Büyükanne", "İsim"),
+                        t("で", "で", "de", "Olup", "Bağlama"),
+                        p("、"),
+                        t("丁寧な文字", "ていねいなもじ", "teinei na moji", "Özenli yazı", "İsim grubu"),
+                        t("で", "で", "de", "İle", "Edat"),
+                        t("挨拶", "あいさつ", "aisatsu", "Selamlama, hal hatır", "İsim"),
+                        t("が書かれていた", "がかかれていた", "ga kakarete ita", "Yazılmıştı", "Edilgen geçmiş"),
+                        p("。")
+                    )
+                ),
+                StorySentence(
+                    japanese = "封筒を開けた瞬間、懐かしい気持ちになり、すぐに返事を書くことにした。",
+                    reading = "ふうとうをあけたしゅんかん、なつかしいきもちになり、すぐにへんじをかくことにした。",
+                    turkish = "Zarfı açtığım anda içimi özlem kapladı ve hemen cevap yazmaya karar verdim.",
+                    tokens = listOf(
+                        t("封筒", "ふうとう", "fuutou", "Zarf", "İsim"),
+                        t("を開けた瞬間", "をあけたしゅんかん", "o aketa shunkan", "Açtığım anda", "Zaman ifadesi"),
+                        p("、"),
+                        t("懐かしい", "なつかしい", "natsukashii", "Özlem uyandıran, nostaljik", "İ-Sıfatı"),
+                        t("気持ちになり", "きもちになり", "kimochi ni nari", "Duygusuna kapılıp", "Fiil"),
+                        p("、"),
+                        t("すぐに", "すぐに", "sugu ni", "Hemen", "Zarf"),
+                        t("返事", "へんじ", "henji", "Cevap, yanıt", "İsim"),
+                        t("を書くことにした", "をかくことにした", "o kaku koto ni shita", "Yazmaya karar verdim", "N3 kalıp"),
+                        p("。")
+                    )
+                )
+            ),
+            quiz = listOf(
+                StoryQuizQuestion(
+                    questionTr = "Mektubu gönderen kişi kimdir?",
+                    options = listOf("Eski bir sınıf arkadaşı", "Kırsalda yaşayan büyükannesi", "Japonca öğretmeni", "Komşusu"),
+                    correctIndex = 1,
+                    explanationTr = "'差出人は田舎に住んでいる祖母' göndericinin kırsalda yaşayan büyükannesi olduğunu belirtir."
+                ),
+                StoryQuizQuestion(
+                    questionTr = "Mektupta ne yazıyordu?",
+                    options = listOf("Yemek tarifi", "Özenli yazıyla mevsim selamları", "İş teklifi", "Alışveriş listesi"),
+                    correctIndex = 1,
+                    explanationTr = "'丁寧な文字で季節の挨拶が書かれていた' özenli yazıyla mevsim selamları yazıldığını söyler."
+                ),
+                StoryQuizQuestion(
+                    questionTr = "Anlatıcı zarfı açtıktan sonra ne yapmaya karar verdi?",
+                    options = listOf("Telefonla aramaya", "Hemen cevap mektubu yazmaya", "Fotoğraf göndermeye", "Mektubu saklayıp beklemeye"),
+                    correctIndex = 1,
+                    explanationTr = "'すぐに返事を書くことにした' hemen cevap yazmaya karar verdiğini ifade eder."
                 )
             )
         ),
@@ -724,6 +968,83 @@ object ReadingContent {
             )
         ),
 
+        // ==================== N2 - Story 3 ====================
+        ReadingStory(
+            id = "story_n2_craft_tea",
+            level = JlptLevel.N2,
+            titleJp = "急須で淹れる時間",
+            titleTr = "Kyusu ile Çay Demleme Zamanı",
+            summaryTr = "Yoğun çalışma temposunda geleneksel demlikle çay hazırlayarak zihne ferahlık katmak.",
+            readMinutes = 5,
+            sentences = listOf(
+                StorySentence(
+                    japanese = "忙しい毎日ほど、意識して心に余裕を作ることが大切だと感じる。",
+                    reading = "いそがしいまいにちほど、いしきしてこころによゆうをつくることがたいせつだとかんじる。",
+                    turkish = "Günler ne kadar yoğun geçerse, bilinçli olarak zihinde ferahlık yaratmanın o kadar önemli olduğunu hissediyorum.",
+                    tokens = listOf(
+                        t("忙しい毎日ほど", "いそがしいまいにちほど", "isogashii mainichi hodo", "Yoğun günler arttıkça", "N2 kalıp (~hodo)"),
+                        p("、"),
+                        t("意識して", "いしきして", "ishiki shite", "Bilinçli olarak", "Fiil (-te)"),
+                        t("余裕", "よゆう", "yoyuu", "Ferahlık, zaman/zihin genişliği", "İsim"),
+                        t("を作ることが", "をつくることが", "o tsukuru koto ga", "Yaratmak", "Adlaştırma"),
+                        t("大切だと感じる", "たいせつだとかんじる", "taisetsu da to kanjiru", "Önemli olduğunu hissediyorum", "Fiil"),
+                        p("。")
+                    )
+                ),
+                StorySentence(
+                    japanese = "お湯の温度を少し冷ましてから急須に注ぐと、茶葉の甘みが引き立つ。",
+                    reading = "おゆのおんどをすこしさましてからきゅうすにそそぐと、ちゃばのあまみがひきたつ。",
+                    turkish = "Sıcak suyun derecesini biraz düşürüp kyusu demliğine dökünce çay yapraklarının tatlı aroması ortaya çıkar.",
+                    tokens = listOf(
+                        t("お湯の温度", "おゆのおんど", "oyu no ondo", "Sıcak suyun derecesi", "İsim grubu"),
+                        t("を冷ましてから", "をさましてから", "o samashite kara", "Soğuttuktan sonra", "Fiil (-te kara)"),
+                        t("急須", "きゅうす", "kyuusu", "Yan saplı Japon çaydanlığı", "İsim"),
+                        t("に注ぐと", "にそそぐと", "ni sosogu to", "İçine dökünce", "Fiil + koşul"),
+                        p("、"),
+                        t("茶葉", "ちゃば", "chaba", "Çay yaprağı", "İsim"),
+                        t("の甘み", "のあまみ", "no amami", "Tatlı aroması", "İsim"),
+                        t("が引き立つ", "がひきたつ", "ga hikitatsu", "Öne çıkar, belirginleşir", "Fiil"),
+                        p("。")
+                    )
+                ),
+                StorySentence(
+                    japanese = "わずか五分の工夫で、午後の作業にも驚くほど集中できるようになった。",
+                    reading = "わずかごふんのくふうで、ごごのさぎょうにもおどろくほどしゅうちゅうできるようになった。",
+                    turkish = "Yalnızca beş dakikalık bu küçük özen sayesinde öğleden sonraki işlerime şaşırtıcı derecede odaklanabilir oldum.",
+                    tokens = listOf(
+                        t("わずか五分", "わずかごふん", "wazuka gofun", "Yalnızca beş dakika", "İfade"),
+                        t("の工夫で", "のくふうで", "no kufuu de", "Küçük yöntem/özen sayesinde", "İsim + edat"),
+                        p("、"),
+                        t("午後の作業", "ごごのさぎょう", "gogo no sagyou", "Öğleden sonraki çalışma", "İsim grubu"),
+                        t("にも", "にも", "ni mo", "-e de", "Edat"),
+                        t("驚くほど", "おどろくほど", "odoroku hodo", "Şaşırtıcı derecede", "N2 kalıp"),
+                        t("集中できるようになった", "しゅうちゅうできるようになった", "shuuchuu dekiru you ni natta", "Odaklanabilir hale geldim", "Değişim kalıbı"),
+                        p("。")
+                    )
+                )
+            ),
+            quiz = listOf(
+                StoryQuizQuestion(
+                    questionTr = "Anlatıcı yoğun günlerde neyin daha önemli olduğunu düşünüyor?",
+                    options = listOf("Daha hızlı yemek yemenin", "Bilinçli olarak zihinde ferahlık yaratmanın", "Geç saatlere kadar çalışmanın", "Daha çok kahve içmenin"),
+                    correctIndex = 1,
+                    explanationTr = "'意識して心に余裕を作ることが大切' bilinçli olarak zihinde ferahlık yaratmanın önemini vurgular."
+                ),
+                StoryQuizQuestion(
+                    questionTr = "Çay yapraklarının tatlı aromasını ortaya çıkarmak için ne yapılıyor?",
+                    options = listOf("Kaynar su hemen dökülüyor", "Suyun sıcaklığı biraz düşürülüp demliğe dökülüyor", "Şeker ekleniyor", "Soğuk buz konuyor"),
+                    correctIndex = 1,
+                    explanationTr = "'お湯の温度を少し冷ましてから急須に注ぐ' suyun sıcaklığını biraz düşürmeyi anlatır."
+                ),
+                StoryQuizQuestion(
+                    questionTr = "Bu beş dakikalık alışkanlık öğleden sonrayı nasıl etkiledi?",
+                    options = listOf("Uykusunu getirdi", "İşlerine şaşırtıcı derecede odaklanmasını sağladı", "Zaman kaybı yarattı", "Hiçbir değişiklik olmadı"),
+                    correctIndex = 1,
+                    explanationTr = "Son cümlede öğleden sonraki çalışmaya şaşırtıcı ölçüde odaklanabildiği belirtilir."
+                )
+            )
+        ),
+
         // ==================== N1 - Story 1 ====================
         ReadingStory(
             id = "story_n1_silence",
@@ -894,6 +1215,90 @@ object ReadingContent {
                     options = listOf("Eski makineler", "Hakiki kaliteyi arama ilkesi", "Ticaret yolları", "Büyük atölyeler"),
                     correctIndex = 1,
                     explanationTr = "'本物を追求する理念' hakiki olanın peşinden gitme ilkesinin aktarıldığını anlatır."
+                )
+            )
+        ),
+
+        // ==================== N1 - Story 3 ====================
+        ReadingStory(
+            id = "story_n1_kintsugi",
+            level = JlptLevel.N1,
+            titleJp = "金継ぎの心",
+            titleTr = "Kintsugi'nin Ruhu",
+            summaryTr = "Kırılan seramiği altınla onaran kintsugi sanatının kusurluluğa ve zamana bakışı.",
+            readMinutes = 6,
+            sentences = listOf(
+                StorySentence(
+                    japanese = "割れた器を漆と金粉で修復する金継ぎは、欠けた跡をあえて隠さず新たな風情として生かす技法である。",
+                    reading = "われたうつわをうるしときんぷんでしゅうふくするきんつぎは、かけたあとをあえてかくさずあらたなふぜいとしていかすぎほうである。",
+                    turkish = "Kırılan kabı lake ve altın tozuyla onaran kintsugi, çatlak izlerini bilerek gizlemeden yeni bir zarafet olarak yaşatan bir tekniktir.",
+                    tokens = listOf(
+                        t("割れた器", "われたうつわ", "wareta utsuwa", "Kırılmış kap/seramik", "İsim grubu"),
+                        t("を修復する", "をしゅうふくする", "o shuufuku suru", "Onaran, restore eden", "Fiil"),
+                        t("金継ぎ", "きんつぎ", "kintsugi", "Altınla onarım sanatı", "İsim"),
+                        t("は", "は", "wa", "Konu eki", "Edat"),
+                        p("、"),
+                        t("あえて隠さず", "あえてかくさず", "aete kakusazu", "Bilerek gizlemeksizin", "N1 ifade"),
+                        t("風情", "ふぜい", "fuzei", "Şiirsel hava, zarafet", "İsim"),
+                        t("として生かす", "としていかす", "to shite ikasu", "Olarak değerlendiren", "Fiil"),
+                        t("技法である", "ぎほうである", "gihou de aru", "Bir tekniktir", "Yazı dili"),
+                        p("。")
+                    )
+                ),
+                StorySentence(
+                    japanese = "傷や不完全さを否定するのではなく、それらが紡いできた歳月を肯定する深い洞察が根底にある。",
+                    reading = "きずやふかんぜんさをひていするのではなく、それらがつむいできたさいげつをこうていするふかいどうさつがこんていにある。",
+                    turkish = "Temelinde, izleri ve kusurluluğu reddetmek yerine onların ördüğü yılları onaylayan derin bir içgörü yatar.",
+                    tokens = listOf(
+                        t("不完全さ", "ふかんぜんさ", "fukanzensa", "Kusurluluk, eksiklik", "İsim"),
+                        t("を否定するのではなく", "をひていするのではなく", "o hitei suru no de wa naku", "Reddetmek yerine", "Karşıtlık kalıbı"),
+                        p("、"),
+                        t("紡いできた", "つむいできた", "tsumuide kita", "Örüp getirdiği", "Edebi fiil"),
+                        t("歳月", "さいげつ", "saigetsu", "Yıllar, geçen zaman", "İsim"),
+                        t("を肯定する", "をこうていする", "o koutei suru", "Onaylayan, kabul eden", "Fiil"),
+                        t("洞察", "どうさつ", "dousatsu", "İçgörü", "İsim"),
+                        t("が根底にある", "がこんていにある", "ga kontei ni aru", "Temelinde yatar", "İfade"),
+                        p("。")
+                    )
+                ),
+                StorySentence(
+                    japanese = "一度損なわれたものさえ美へと昇華させる精神は、私たちの生き方にも静かな指針を与えてくれる。",
+                    reading = "いちどそこなわれたものさえびへとしょうかさせるせいしんは、わたしたちのいきかたにもしずかなししんをあたえてくれる。",
+                    turkish = "Bir kez hasar görmüş olanı bile güzelliğe yücelten bu ruh, kendi yaşam biçimimize de dingin bir rehberlik sunar.",
+                    tokens = listOf(
+                        t("一度損なわれた", "いちどそこなわれた", "ichido sokonawareta", "Bir kez zarar görmüş", "Edilgen fiil"),
+                        t("ものさえ", "ものさえ", "mono sae", "Şeyleri bile", "Vurgu edatı"),
+                        t("美へと", "びへと", "bi e to", "Güzelliğe doğru", "Edat grubu"),
+                        t("昇華させる", "しょうかさせる", "shouka saseru", "Yücelten, dönüştüren", "Ettirgen fiil"),
+                        t("精神", "せいしん", "seishin", "Ruh, zihniyet", "İsim"),
+                        t("は", "は", "wa", "Konu eki", "Edat"),
+                        p("、"),
+                        t("生き方", "いきかた", "ikikata", "Yaşam biçimi", "İsim"),
+                        t("にも", "にも", "ni mo", "-e de", "Edat"),
+                        t("指針", "ししん", "shishin", "Rehber, pusula", "İsim"),
+                        t("を与えてくれる", "をあたえてくれる", "o ataete kureru", "Sunar, kazandırır", "Fiil (-te kureru)"),
+                        p("。")
+                    )
+                )
+            ),
+            quiz = listOf(
+                StoryQuizQuestion(
+                    questionTr = "Kintsugi tekniği seramikteki çatlak izlerine nasıl yaklaşır?",
+                    options = listOf("Tamamen görünmez hale getirir", "Bilerek gizlemeden yeni bir zarafet olarak yaşatır", "Parçaları ayırıp atar", "Sadece boya ile kapatır"),
+                    correctIndex = 1,
+                    explanationTr = "'欠けた跡をあえて隠さず新たな風情として生かす' izleri gizlemeden yeni bir zarafet olarak yaşattığını belirtir."
+                ),
+                StoryQuizQuestion(
+                    questionTr = "Kintsugi'nin temelinde hangi içgörü yer alıyor?",
+                    options = listOf("Kusursuz üretim arayışı", "Kusurluluğu ve geçen yılları kabul edip onaylama", "Hızlı tüketim kültürü", "Eski eşyaları yenileriyle değiştirme"),
+                    correctIndex = 1,
+                    explanationTr = "İkinci cümlede kusurluluğu reddetmek yerine yılları onaylayan derin bir içgörü olduğu vurgulanır."
+                ),
+                StoryQuizQuestion(
+                    questionTr = "Yazar bu ruhun insanlara ne kazandırdığını söylüyor?",
+                    options = listOf("Ticari kazanç", "Yaşam biçimine dingin bir rehberlik", "Daha hızlı el becerisi", "Yeni bir meslek"),
+                    correctIndex = 1,
+                    explanationTr = "'私たちの生き方にも静かな指針を与えてくれる' yaşam biçimimize dingin bir rehberlik sunduğunu anlatır."
                 )
             )
         )

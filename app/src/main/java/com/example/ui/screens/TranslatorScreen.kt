@@ -71,17 +71,17 @@ import com.example.ui.screens.translator.TranslationOutputCard
 import com.example.ui.theme.JapaneseTextStyles
 
 private val TrToJaSamples = listOf(
-    "Bugün kütüphanede Japonca çalışıyorum.",
-    "Affedersiniz, istasyona nasıl gidebilirim?",
-    "Toplantıyı yarına erteleyebilir miyiz?",
-    "Bu kafenin yeşil çayı çok lezzetli."
+    "Günaydın",
+    "Teşekkür ederim",
+    "Affedersiniz",
+    "Yarın görüşürüz"
 )
 
 private val JaToTrSamples = listOf(
-    "明日、京都へ旅行に行く予定です。",
-    "このカフェの抹茶はとても美味しいです。",
-    "お忙しいところ恐れ入りますが、ご確認ください。",
-    "雨が降っているので、傘を持って行きます。"
+    "おはようございます",
+    "図書館で日本語を勉強します。",
+    "ありがとうございます",
+    "また明日"
 )
 
 @Composable
@@ -411,7 +411,7 @@ fun TranslatorScreen(
             }
         }
 
-        // Skeleton Loader while Gemini translates & analyzes
+        // Skeleton Loader while local dictionary translates & analyzes
         if (translationState is TranslationUiState.Loading) {
             item {
                 TranslationSkeletonLoader(
