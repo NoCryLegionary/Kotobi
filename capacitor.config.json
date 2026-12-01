@@ -1,0 +1,8 @@
+{
+  "appId": "com.nocrylegionary.kotobi",
+  "appName": "Kotobi",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true
+  }
+}
