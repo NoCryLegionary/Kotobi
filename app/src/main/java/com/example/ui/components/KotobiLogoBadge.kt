@@ -1,3 +1,4 @@
+
 package com.example.ui.components
 
 import android.graphics.BitmapFactory
@@ -30,11 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 
-/**
- * Rounded Kotobi brand logo badge (`R.drawable.kotobi_logo`) with a warm cream/terracotta
- * stylized fallback and live root-coordinate reporting so the floating 3D companion can
- * detect and perch directly on its top edge (`data-perch-target="kotobi-logo"`).
- */
 @Composable
 fun KotobiLogoBadge(
     size: Dp = 38.dp,
@@ -43,23 +39,31 @@ fun KotobiLogoBadge(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val logoBitmap = remember(context) {
-    try {
-        val options = BitmapFactory.Options().apply {
-            inScaled = false
-            inSampleSize = 16
-        }
 
-        BitmapFactory.decodeResource(
-            context.resources,
-            R.drawable.kotobi_logo,
-            options
-        )?.asImageBitmap()
-    } catch (_: Exception) {
-        null
+    // Logo belleğini küçült ve yalnızca bir kez yükle.
+    val logoBitmap = remember(context) {
+        try {
+            val options = BitmapFactory.Options().apply {
+                inScaled = false
+                inSampleSize = 8
+            }
+
+            BitmapFactory.decodeResource(
+                context.resources,
+                R.drawable.kotobi_logo,
+                options
+            )?.asImageBitmap()
+
+        } catch (_: Exception) {
+            null
+        }
     }
 
+    // ÖNEMLİ: remember bloğu burada kapandı.
+    // Surface ve diğer Compose bileşenleri bunun dışında kalmalı.
+
     val shape = RoundedCornerShape(cornerRadius)
+
     Surface(
         modifier = modifier
             .size(size)
@@ -71,7 +75,10 @@ fun KotobiLogoBadge(
             .testTag("kotobi_logo_perch_target"),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
+        border = BorderStroke(
+            1.2.dp,
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+        ),
         shadowElevation = 1.dp
     ) {
         if (logoBitmap != null) {
@@ -84,11 +91,12 @@ fun KotobiLogoBadge(
                     .clip(shape)
             )
         } else {
-            // Cream & terracotta fallback monogram if image cannot be decoded
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .background(
+                        MaterialTheme.colorScheme.primaryContainer
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
