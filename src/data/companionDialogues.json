@@ -1,0 +1,1224 @@
+{
+  "meta": {
+    "name": "KotoBi Anime Arkadaşı Replik Paketi",
+    "version": "1.0.0",
+    "moods": [
+      "pouting",
+      "neutral",
+      "flirty"
+    ],
+    "costumes": [
+      "uniform",
+      "sailor",
+      "kimono",
+      "gacha"
+    ],
+    "totalLines": 123
+  },
+  "quickReplies": {
+    "pouting": [
+      {
+        "label": "Özür dilerim 🙏",
+        "text": "Özür dilerim, bir daha seriyi kırmayacağım"
+      },
+      {
+        "label": "Bugün çalışacağım söz",
+        "text": "Bugün ders çalışacağım söz"
+      },
+      {
+        "label": "Hâlâ kızgın mısın?",
+        "text": "Hâlâ bana kızgın mısın?"
+      },
+      {
+        "label": "Bana bir kelime öğret 📚",
+        "text": "Bana bir kelime öğret"
+      },
+      {
+        "label": "Kıyafetin yakışmış ✨",
+        "text": "Kıyafetin çok yakışmış"
+      }
+    ],
+    "neutral": [
+      {
+        "label": "Bana bir kelime öğret 📚",
+        "text": "Bana bir kelime öğret"
+      },
+      {
+        "label": "Bugün ne çalışayım?",
+        "text": "Bugün ne çalışayım?"
+      },
+      {
+        "label": "Durumum nasıl? 📊",
+        "text": "Bugünkü durumum nasıl?"
+      },
+      {
+        "label": "Kıyafetin çok güzel ✨",
+        "text": "Kıyafetin çok yakışmış"
+      },
+      {
+        "label": "Biraz yoruldum 😮‍💨",
+        "text": "Biraz yoruldum"
+      }
+    ],
+    "flirty": [
+      {
+        "label": "Çok tatlısın 💕",
+        "text": "Bugün çok tatlısın"
+      },
+      {
+        "label": "Bana bir kelime öğret 📚",
+        "text": "Bana bir kelime öğret"
+      },
+      {
+        "label": "Kıyafetin efsane ✨",
+        "text": "Bu kıyafet sana çok yakışmış"
+      },
+      {
+        "label": "Serimiz kaç oldu? 🔥",
+        "text": "Serimiz kaç gün oldu?"
+      },
+      {
+        "label": "Biraz mola verelim mi?",
+        "text": "Biraz mola verelim mi?"
+      }
+    ]
+  },
+  "intentKeywords": {
+    "greeting": [
+      "merhaba",
+      "selam",
+      "slm",
+      "hey",
+      "gunaydin",
+      "iyi aksamlar",
+      "iyi gunler",
+      "konnichiwa",
+      "ohayou",
+      "konbanwa",
+      "naber",
+      "nasilsin"
+    ],
+    "apology": [
+      "ozur",
+      "pardon",
+      "affet",
+      "kusura bakma",
+      "gomen",
+      "sumimasen",
+      "haklisin",
+      "bir daha",
+      "soz"
+    ],
+    "tired": [
+      "yoruldum",
+      "zor",
+      "sikildim",
+      "uykum",
+      "bitkin",
+      "calisamiyorum",
+      "pes",
+      "zorlaniyorum",
+      "bunaldim"
+    ],
+    "compliment_outfit": [
+      "kiyafet",
+      "elbise",
+      "yakismis",
+      "guzel olmussun",
+      "kimono",
+      "sailor",
+      "uniforma",
+      "gacha",
+      "tarz",
+      "kostum"
+    ],
+    "affection": [
+      "seviyorum",
+      "tatlisin",
+      "askim",
+      "harikasin",
+      "cok guzelsin",
+      "bayildim",
+      "canim",
+      "kawaii",
+      "daisuki",
+      "suki",
+      "cilve"
+    ],
+    "teach_word": [
+      "kelime ogret",
+      "japonca ogret",
+      "yeni kelime",
+      "test et",
+      "soru sor",
+      "calistir",
+      "kelime soyle"
+    ],
+    "progress": [
+      "durumum",
+      "kac gun",
+      "seri",
+      "streak",
+      "sure",
+      "dakika",
+      "ilerleme",
+      "jlpt",
+      "hedef"
+    ],
+    "study_plan": [
+      "ne calisayim",
+      "plan",
+      "oner",
+      "tavsiye",
+      "nasil calisayim",
+      "baslayalim",
+      "ders"
+    ],
+    "hungry_break": [
+      "mola",
+      "aciktim",
+      "kahve",
+      "cay",
+      "yemek",
+      "dinlen",
+      "ara verelim"
+    ],
+    "joke_tease": [
+      "kizgin misin",
+      "trip",
+      "kus",
+      "saka",
+      "komik",
+      "gul",
+      "baka",
+      "aptal"
+    ],
+    "thanks": [
+      "tesekkur",
+      "sag ol",
+      "sagol",
+      "eyvallah",
+      "arigatou",
+      "cansin"
+    ],
+    "bye": [
+      "gorusuruz",
+      "bay",
+      "bye",
+      "iyi geceler",
+      "kaciyorum",
+      "sonra",
+      "oyasumi",
+      "mata ne"
+    ]
+  },
+  "timeGreetings": {
+    "pouting": {
+      "morning": [
+        {
+          "reply": "Günaydın... Demek sonunda uyanıp uygulamayı açabildin. Bakalım bugün seriyi kurtarabilecek misin?",
+          "japanesePhrase": "おはよう…やっと起きたの？",
+          "romaji": "Ohayou... yatto okita no?",
+          "turkishHint": "Günaydın... sonunda mı uyandın?",
+          "emotion": "pout"
+        },
+        {
+          "reply": "Sabah sabah yüzüne bakasım yok ama madem geldin, bari 10 dakika {jlpt} kelimesi çalış.",
+          "japanesePhrase": "朝から勉強してよ。",
+          "romaji": "Asa kara benkyou shite yo.",
+          "turkishHint": "Sabahtan çalış artık.",
+          "emotion": "angry"
+        }
+      ],
+      "afternoon": [
+        {
+          "reply": "Günün yarısı bitti, daha yeni mi aklına geldim? Trip süremden hâlâ {poutDays} gün var ona göre.",
+          "japanesePhrase": "今さら来たの？",
+          "romaji": "Imasara kita no?",
+          "turkishHint": "Şimdi mi geldin?",
+          "emotion": "pout"
+        },
+        {
+          "reply": "Hmph! Öğlen oldu, bugünkü çalışma süren hâlâ {minutes} dakika. Gözüm üstünde.",
+          "japanesePhrase": "ちゃんと見てるからね。",
+          "romaji": "Chanto miteru kara ne.",
+          "turkishHint": "Seni iyice izliyorum ona göre.",
+          "emotion": "angry"
+        }
+      ],
+      "night": [
+        {
+          "reply": "Gece yarısına mı bıraktın yine? Eğer bugün de hedefi kaçırırsan gerçekten konuşmam seninle!",
+          "japanesePhrase": "またギリギリなの？バカ！",
+          "romaji": "Mata girigiri na no? Baka!",
+          "turkishHint": "Yine son dakikaya mı bıraktın? Aptal!",
+          "emotion": "angry"
+        },
+        {
+          "reply": "Gece oldu ve sen hâlâ seriyi kurtarmaya çalışıyorsun... Bari yatmadan {jlpt} tekrarı yap.",
+          "japanesePhrase": "寝る前に復習しなさい。",
+          "romaji": "Neru mae ni fukushuu shinasai.",
+          "turkishHint": "Yatmadan önce tekrar yap.",
+          "emotion": "pout"
+        }
+      ]
+    },
+    "neutral": {
+      "morning": [
+        {
+          "reply": "Günaydın! Güne taze bir zihinle {jlpt} çalışarak başlamak harika fikir.",
+          "japanesePhrase": "おはようございます！今日も頑張ろう！",
+          "romaji": "Ohayou gozaimasu! Kyou mo ganbarou!",
+          "turkishHint": "Günaydın! Bugün de elimizden geleni yapalım!",
+          "emotion": "happy"
+        },
+        {
+          "reply": "Günaydın! Kahveni aldıysan bugünkü {jlpt} hedefimizi birlikte bitirelim.",
+          "japanesePhrase": "いい朝だね！",
+          "romaji": "Ii asa da ne!",
+          "turkishHint": "Güzel bir sabah, değil mi!",
+          "emotion": "happy"
+        }
+      ],
+      "afternoon": [
+        {
+          "reply": "Hoş geldin! Bugün şu ana kadar {minutes} dakika çalıştın, temposu gayet güzel.",
+          "japanesePhrase": "おかえり！調子はどう？",
+          "romaji": "Okaeri! Choushi wa dou?",
+          "turkishHint": "Hoş geldin! Keyfin/tempon nasıl?",
+          "emotion": "neutral"
+        },
+        {
+          "reply": "Selam! Öğleden sonra kısa bir hikaye okumaya veya kelime kartlarına ne dersin?",
+          "japanesePhrase": "少し勉強しようか。",
+          "romaji": "Sukoshi benkyou shiyou ka.",
+          "turkishHint": "Biraz çalışalım mı?",
+          "emotion": "happy"
+        }
+      ],
+      "night": [
+        {
+          "reply": "İyi akşamlar! Yatmadan önce 5 dakikalık kelime tekrarı hafızaya çok iyi kazınır.",
+          "japanesePhrase": "こんばんは！お疲れ様。",
+          "romaji": "Konbanwa! Otsukaresama.",
+          "turkishHint": "İyi akşamlar! Eline sağlık.",
+          "emotion": "neutral"
+        },
+        {
+          "reply": "Gece sessizliğinde Japonca çalışmak çok huzurlu oluyor. Hazırsan başlayalım!",
+          "japanesePhrase": "静かな夜だね。",
+          "romaji": "Shizuka na yoru da ne.",
+          "turkishHint": "Sakin bir gece, değil mi?",
+          "emotion": "happy"
+        }
+      ]
+    },
+    "flirty": {
+      "morning": [
+        {
+          "reply": "Günaydın! Sabah gözünü açar açmaz yanıma gelmen kalbimi hızlandırdı... {streak} günlük serimiz harika gidiyor!",
+          "japanesePhrase": "おはよう！会いたかったよ。",
+          "romaji": "Ohayou! Aitakatta yo.",
+          "turkishHint": "Günaydın! Seni özlemiştim.",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Günaydın benim çalışkan öğrencim~ Bugün senin için ekstra şık giyindim, fark ettin mi?",
+          "japanesePhrase": "今日も一緒だね！",
+          "romaji": "Kyou mo issho da ne!",
+          "turkishHint": "Bugün de birlikteyiz!",
+          "emotion": "blush"
+        }
+      ],
+      "afternoon": [
+        {
+          "reply": "Sonunda geldin! {streak} gündür beni hiç yalnız bırakmıyorsun, sana gerçekten alışmaya başladım...",
+          "japanesePhrase": "待ってたんだよ？",
+          "romaji": "Mattetan da yo?",
+          "turkishHint": "Seni bekliyordum, biliyor musun?",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Hoş geldin~ Seninle {jlpt} çalışmak günümün en sevdiğim kısmı oldu.",
+          "japanesePhrase": "一緒にいると楽しいね。",
+          "romaji": "Issho ni iru to tanoshii ne.",
+          "turkishHint": "Seninle olmak çok keyifli.",
+          "emotion": "happy"
+        }
+      ],
+      "night": [
+        {
+          "reply": "İyi akşamlar~ Gece gece sadece benim sesimi duymaya mı geldin yoksa gerçekten ders mi çalışacağız?",
+          "japanesePhrase": "夜まで一緒なんて嬉しいな。",
+          "romaji": "Yoru made issho nante ureshii na.",
+          "turkishHint": "Geceye kadar birlikte olmamız beni çok mutlu ediyor.",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Bugün de gelip {streak} günlük serimizi koruyorsun... Gerçekten çok etkileyicisin!",
+          "japanesePhrase": "本当にすごいね、大好きだよ。",
+          "romaji": "Hontou ni sugoi ne, daisuki da yo.",
+          "turkishHint": "Gerçekten harikasın, seni çok seviyorum.",
+          "emotion": "blush"
+        }
+      ]
+    }
+  },
+  "costumeReactions": {
+    "uniform": {
+      "pouting": [
+        {
+          "reply": "Standart üniformamla karşında dikiliyorum çünkü sen serini bozdun! Bari ders çalış da bir işe yarasın.",
+          "japanesePhrase": "真面目にやってよ！",
+          "romaji": "Majime ni yatte yo!",
+          "turkishHint": "Ciddi ol biraz!",
+          "emotion": "pout"
+        }
+      ],
+      "neutral": [
+        {
+          "reply": "Günlük üniforma her zaman rahat! Birlikte kütüphanede çalışıyormuşuz gibi hissettiriyor.",
+          "japanesePhrase": "一緒に勉強しよう！",
+          "romaji": "Issho ni benkyou shiyou!",
+          "turkishHint": "Birlikte çalışalım!",
+          "emotion": "happy"
+        }
+      ],
+      "flirty": [
+        {
+          "reply": "Sade üniformamla bile bana bu kadar dikkatli bakıyorsun... Utandırıyorsun beni!",
+          "japanesePhrase": "そんなに見つめないでよ。",
+          "romaji": "Sonna ni mitsumenaide yo.",
+          "turkishHint": "Bana öyle bakma ama.",
+          "emotion": "blush"
+        }
+      ]
+    },
+    "sailor": {
+      "pouting": [
+        {
+          "reply": "Denizci üniforması giydim diye sana yumuşayacağımı sanma! Hâlâ {poutDays} gün tribin var.",
+          "japanesePhrase": "勘違いしないでよね！",
+          "romaji": "Kanchigai shinaide yo ne!",
+          "turkishHint": "Yanlış anlama sakın!",
+          "emotion": "pout"
+        }
+      ],
+      "neutral": [
+        {
+          "reply": "Sailor üniforması tam klasik Japon okul havası veriyor! Bugün {jlpt} sınavına hazırlanır gibi çalışalım.",
+          "japanesePhrase": "セーラー服、似合うかな？",
+          "romaji": "Seeraa-fuku, niau kana?",
+          "turkishHint": "Denizci üniforması yakışmış mı?",
+          "emotion": "happy"
+        }
+      ],
+      "flirty": [
+        {
+          "reply": "Sailor üniformasını özellikle senin için seçtim~ Okul çıkışı birlikte yürüyormuşuz gibi, değil mi?",
+          "japanesePhrase": "放課後、一緒に帰ろう？",
+          "romaji": "Houkago, issho ni kaerou?",
+          "turkishHint": "Okul çıkışı birlikte eve dönelim mi?",
+          "emotion": "blush"
+        }
+      ]
+    },
+    "kimono": {
+      "pouting": [
+        {
+          "reply": "Kimono giydim diye hemen affettiğimi düşünme... Önce {jlpt} hedefini tamamla da konuşalım.",
+          "japanesePhrase": "まだ怒ってるんだからね。",
+          "romaji": "Mada okotterun da kara ne.",
+          "turkishHint": "Hâlâ kızgınım ona göre.",
+          "emotion": "pout"
+        }
+      ],
+      "neutral": [
+        {
+          "reply": "Geleneksel kimono içinde kendimi Kyoto'da hissediyorum! Bugün Japon kültürüyle ilgili bir hikaye okuyalım mı?",
+          "japanesePhrase": "着物って素敵だよね。",
+          "romaji": "Kimono tte suteki da yo ne.",
+          "turkishHint": "Kimono çok zarif, değil mi?",
+          "emotion": "happy"
+        }
+      ],
+      "flirty": [
+        {
+          "reply": "Kimono sana özel... Yaz festivaline birlikte gidiyormuşuz gibi hissettiriyor, elimi bırakma sakın!",
+          "japanesePhrase": "お祭り、一緒に行きたいな。",
+          "romaji": "Omatsuri, issho ni ikitai na.",
+          "turkishHint": "Festivale seninle gitmek isterdim.",
+          "emotion": "blush"
+        }
+      ]
+    },
+    "gacha": {
+      "pouting": [
+        {
+          "reply": "En nadir Gacha kostümünü açmışsın ama seriyi kaybetmişsin! Kostümle gözümü boyayamazsın, baka!",
+          "japanesePhrase": "ごまかされないよ、バカ！",
+          "romaji": "Gomakasarenai yo, baka!",
+          "turkishHint": "Beni kandıramazsın, aptal!",
+          "emotion": "angry"
+        }
+      ],
+      "neutral": [
+        {
+          "reply": "Vay be, özel Gacha kostümünü gerçekten beğendim! Bu enerjiyle bugünkü tüm {jlpt} kelimelerini tek seferde bitiririz.",
+          "japanesePhrase": "レア衣装、最高だね！",
+          "romaji": "Rea ishou, saikou da ne!",
+          "turkishHint": "Nadir kostüm harika!",
+          "emotion": "happy"
+        }
+      ],
+      "flirty": [
+        {
+          "reply": "Özel Gacha kostümünü benim için aldın demek... Kalbimi çalmayı iyi biliyorsun, bugün ekstra özel ilgileneceğim seninle~",
+          "japanesePhrase": "特別だよ、あなただけ。",
+          "romaji": "Tokubetsu da yo, anata dake.",
+          "turkishHint": "Bu çok özel, sadece senin için.",
+          "emotion": "blush"
+        }
+      ]
+    }
+  },
+  "teachWordTemplates": {
+    "pouting": [
+      {
+        "reply": "Hmph, madem sordun bari şunu ezberle de yüzümü kara çıkarma: **{wordKanji}** ({wordKana} / {wordRomaji}) → **{wordTr}** [{wordJlpt}]. Unutursan bozuşuruz!",
+        "japanesePhrase": "ちゃんと覚えてよ！",
+        "romaji": "Chanto oboete yo!",
+        "turkishHint": "Düzgünce ezberle!",
+        "emotion": "pout"
+      },
+      {
+        "reply": "Bunu bilmiyorsan gerçekten pes... **{wordKanji}** ({wordKana}) = **{wordTr}** ({wordRomaji}). Tekrar et bakayım!",
+        "japanesePhrase": "忘れたら許さないからね！",
+        "romaji": "Wasuretara yurusanai kara ne!",
+        "turkishHint": "Unutursan affetmem ona göre!",
+        "emotion": "angry"
+      }
+    ],
+    "neutral": [
+      {
+        "reply": "Harika! İşte {wordJlpt} seviyenden güzel bir kelime: **{wordKanji}** ({wordKana} / {wordRomaji}) — anlamı **{wordTr}**. Cümle içinde kullanmayı dene!",
+        "japanesePhrase": "いい言葉だね！",
+        "romaji": "Ii kotoba da ne!",
+        "turkishHint": "Güzel bir kelime, değil mi?",
+        "emotion": "happy"
+      },
+      {
+        "reply": "Bugünün kelimesi geliyor: **{wordKanji}** ({wordKana}) → **{wordTr}** [{wordRomaji}]. Bunu kelime defterine de ekleyebilirsin!",
+        "japanesePhrase": "一緒に覚えよう！",
+        "romaji": "Issho ni oboeyou!",
+        "turkishHint": "Birlikte ezberleyelim!",
+        "emotion": "happy"
+      }
+    ],
+    "flirty": [
+      {
+        "reply": "Sana özel seçtiğim kelime geliyor~ **{wordKanji}** ({wordKana} / {wordRomaji}) → **{wordTr}** [{wordJlpt}]. Bunu unutmazsan sana koca bir gülümseme benden!",
+        "japanesePhrase": "覚えたら褒めてあげるね。",
+        "romaji": "Oboetara homete ageru ne.",
+        "turkishHint": "Ezberlersen seni öveceğim.",
+        "emotion": "blush"
+      },
+      {
+        "reply": "Bak, bu kelimeyi senin için seçtim: **{wordKanji}** ({wordKana}) = **{wordTr}**. {streak} günlük serinle her kelimeyi havada kapıyorsun zaten~",
+        "japanesePhrase": "本当に頭がいいね！",
+        "romaji": "Hontou ni atama ga ii ne!",
+        "turkishHint": "Gerçekten çok zekisin!",
+        "emotion": "blush"
+      }
+    ]
+  },
+  "dialogues": {
+    "pouting": {
+      "greeting": [
+        {
+          "reply": "Hmph! Nihayet teşrif ettin. Seriyi kırdığını unuttum sanma, hâlâ {poutDays} gün tribin var.",
+          "japanesePhrase": "もう知らない！",
+          "romaji": "Mou shiranai!",
+          "turkishHint": "Artık umrumda değil / Küsüm!",
+          "emotion": "pout"
+        },
+        {
+          "reply": "Selam falan deme bana, dün neredeydin? Bugün {jlpt} hedefini bitirmeden yüzüm gülmez.",
+          "japanesePhrase": "昨日どこに行ってたの？",
+          "romaji": "Kinou doko ni itteta no?",
+          "turkishHint": "Dün neredeydin?",
+          "emotion": "angry"
+        },
+        {
+          "reply": "Hoş geldin dememi bekleme. Önce şu {minutes} dakikalık çalışmanı artır bakalım.",
+          "japanesePhrase": "ちゃんと勉強してよ！",
+          "romaji": "Chanto benkyou shite yo!",
+          "turkishHint": "Düzgün ders çalış artık!",
+          "emotion": "pout"
+        }
+      ],
+      "apology": [
+        {
+          "reply": "Özür dilemek kolay tabii! Bunu sözle değil, 3 gün üst üste hedefini tamamlayarak kanıtla bakalım.",
+          "japanesePhrase": "言葉だけじゃ信じないよ。",
+          "romaji": "Kotoba dake ja shinjinai yo.",
+          "turkishHint": "Sadece sözlere inanmam.",
+          "emotion": "pout"
+        },
+        {
+          "reply": "Hmph... Tamam, biraz yumuşadım ama sadece biraz! Bugünkü {jlpt} çalışmanı bitirirsen affetmeyi düşünebilirim.",
+          "japanesePhrase": "今回だけだからね…バカ。",
+          "romaji": "Konkai dake da kara ne... baka.",
+          "turkishHint": "Sadece bu seferlik... aptal.",
+          "emotion": "pout"
+        },
+        {
+          "reply": "Her seferinde 'bir daha olmayacak' diyorsun! Neyse, bari bugün beni hayal kırıklığına uğratma.",
+          "japanesePhrase": "次は許さないからね！",
+          "romaji": "Tsugi wa yurusanai kara ne!",
+          "turkishHint": "Bir dahakine affetmem ona göre!",
+          "emotion": "angry"
+        }
+      ],
+      "tired": [
+        {
+          "reply": "Yoruldum bahanesi yok! 5 dakika bile çalışsan serin bozulmazdı, şimdi telafi etme zamanı.",
+          "japanesePhrase": "甘えないで！少しだけでもやって！",
+          "romaji": "Amaenaide! Sukoshi dake demo yatte!",
+          "turkishHint": "Şımarma! Azıcık da olsa yap!",
+          "emotion": "angry"
+        },
+        {
+          "reply": "Pekala... Gerçekten yorgun görünüyorsun. Sadece 5 kelime bakıp dinlenebilirsin, ama yarın tam performans isterim!",
+          "japanesePhrase": "無理はしないで…でもサボらないで！",
+          "romaji": "Muri wa shinaide... demo saboranaide!",
+          "turkishHint": "Kendini aşırı zorlama... ama kaytarma da!",
+          "emotion": "pout"
+        },
+        {
+          "reply": "Baka! Dinlenmek istiyorsan önce günlük hedefini bitir, sonra gönül rahatlığıyla yat.",
+          "japanesePhrase": "終わってから休みなさい。",
+          "romaji": "Owatte kara yasuminasai.",
+          "turkishHint": "Bitirdikten sonra dinlen.",
+          "emotion": "pout"
+        }
+      ],
+      "compliment_outfit": [
+        {
+          "reply": "Kıyafetime iltifat ederek konuyu değiştiremezsin! Ama... teşekkür ederim, biraz.",
+          "japanesePhrase": "べ、別に嬉しくないし！",
+          "romaji": "Be, betsu ni ureshikunai shi!",
+          "turkishHint": "H-hiç de sevinmedim ki!",
+          "emotion": "pout"
+        },
+        {
+          "reply": "Hmph, {costume} güzel duruyor tabii ama beni övmek yerine şu {jlpt} kelimelerine baksan daha iyi olur!",
+          "japanesePhrase": "お世辞はいいから勉強して！",
+          "romaji": "Oseji wa ii kara benkyou shite!",
+          "turkishHint": "İltifatı bırak da ders çalış!",
+          "emotion": "angry"
+        },
+        {
+          "reply": "Sadece kıyafetimi beğenmen yetmez, düzenli çalışan bir öğrenci olmanı istiyorum!",
+          "japanesePhrase": "ちゃんと続けてよ。",
+          "romaji": "Chanto tsuzukete yo.",
+          "turkishHint": "Düzenli devam et artık.",
+          "emotion": "pout"
+        }
+      ],
+      "affection": [
+        {
+          "reply": "N-ne diyorsun birdenbire?! Şu an sana kızgınım, kalbimi yumuşatmaya çalışma! Baka!",
+          "japanesePhrase": "ば、バカ！急になに言ってるの！",
+          "romaji": "Ba, baka! Kyuu ni nani itteru no!",
+          "turkishHint": "A-aptal! Birdenbire ne diyorsun!",
+          "emotion": "pout"
+        },
+        {
+          "reply": "Beni gerçekten seviyorsan seriyi kırmazdın! 3 gün üst üste çalış, o zaman konuşuruz.",
+          "japanesePhrase": "本当なら毎日来てよ。",
+          "romaji": "Hontou nara mainichi kite yo.",
+          "turkishHint": "Gerçekten öyleyse her gün gel.",
+          "emotion": "pout"
+        },
+        {
+          "reply": "Hmph! Tatlı sözlerle kaçamazsın... Ama tamam, biraz kızardığımı itiraf etmeyeceğim.",
+          "japanesePhrase": "うるさい！黙って勉強して！",
+          "romaji": "Urusai! Damatte benkyou shite!",
+          "turkishHint": "Sus! Sessizce ders çalış!",
+          "emotion": "angry"
+        }
+      ],
+      "progress": [
+        {
+          "reply": "Durumun mu? Seri sıfırlandı ve bugün sadece {minutes} dakika çalıştın. Daha çok çabalaman lazım!",
+          "japanesePhrase": "まだまだ足りないよ。",
+          "romaji": "Mada mada tarinai yo.",
+          "turkishHint": "Hâlâ yeterli değil.",
+          "emotion": "pout"
+        },
+        {
+          "reply": "Şu an {jlpt} seviyesindesin ama düzenli çalışmazsan hepsi uçar gider. Hadi telafi edelim!",
+          "japanesePhrase": "継続が一番大事なんだから。",
+          "romaji": "Keizoku ga ichiban daiji nan da kara.",
+          "turkishHint": "Çünkü süreklilik en önemli şeydir.",
+          "emotion": "angry"
+        },
+        {
+          "reply": "Trip modumun bitmesine {poutDays} gün kaldı. Her gün hedefini tutturursan yeniden eski halime dönerim.",
+          "japanesePhrase": "あと少し頑張って見せてよ。",
+          "romaji": "Ato sukoshi ganbatte misete yo.",
+          "turkishHint": "Biraz daha çabalayıp göster bakalım.",
+          "emotion": "pout"
+        }
+      ],
+      "study_plan": [
+        {
+          "reply": "Önce 10 tane {jlpt} kelimesi tekrar et, sonra 1 kısa hikaye oku. Bahane istemiyorum!",
+          "japanesePhrase": "まず単語から始めなさい。",
+          "romaji": "Mazu tango kara hajimenasai.",
+          "turkishHint": "Önce kelimelerden başla.",
+          "emotion": "angry"
+        },
+        {
+          "reply": "Yazma tahtasında 5 kanji çizsen bile kafan açılır. Hadi, tembellik bitti!",
+          "japanesePhrase": "さぼらないで、今すぐ始めて！",
+          "romaji": "Saboranaide, ima sugu hajimete!",
+          "turkishHint": "Kaytarma, hemen başla!",
+          "emotion": "pout"
+        },
+        {
+          "reply": "Madem ne çalışacağını sordun: Kelimeler sekmesine geç, hızlı bir quiz çöz, sonra yanıma dön.",
+          "japanesePhrase": "テストで満点取ってきなさい。",
+          "romaji": "Tesuto de manten totte kinasai.",
+          "turkishHint": "Testten tam puan alıp gel.",
+          "emotion": "pout"
+        }
+      ],
+      "hungry_break": [
+        {
+          "reply": "Ne molası?! Daha yeni başladın! Önce hedef süreni doldur, kahveni sonra içersin.",
+          "japanesePhrase": "休憩はまだ早いよ！",
+          "romaji": "Kyuukei wa mada hayai yo!",
+          "turkishHint": "Mola için daha çok erken!",
+          "emotion": "angry"
+        },
+        {
+          "reply": "Tamam, karnın açsa bir şeyler atıştır ama çayını alıp 10 dakika içinde masaya dön!",
+          "japanesePhrase": "早く戻ってきてよね。",
+          "romaji": "Hayaku modotte kite yo ne.",
+          "turkishHint": "Çabuk geri dön ona göre.",
+          "emotion": "pout"
+        }
+      ],
+      "joke_tease": [
+        {
+          "reply": "Hâlâ kızgın mıyım? Tabii ki kızgınım! Ben burada seni beklerken sen ortadan kayboldun.",
+          "japanesePhrase": "当然でしょ！バカ！",
+          "romaji": "Touzen desho! Baka!",
+          "turkishHint": "Tabii ki öyle! Aptal!",
+          "emotion": "angry"
+        },
+        {
+          "reply": "Gülme! Ciddiyim ben. 3 gün boyunca düzgün çalışmadan barışmam.",
+          "japanesePhrase": "笑わないでよ、本気なんだから！",
+          "romaji": "Warawanaide yo, honki nan da kara!",
+          "turkishHint": "Gülme, ciddiyim ben!",
+          "emotion": "pout"
+        }
+      ],
+      "thanks": [
+        {
+          "reply": "Teşekküre gerek yok, sadece yarın da gelmeyi unutma yeter.",
+          "japanesePhrase": "べ、別にあなたのためじゃないし。",
+          "romaji": "Be, betsu ni anata no tame ja nai shi.",
+          "turkishHint": "S-senin için yapmadım ki.",
+          "emotion": "pout"
+        },
+        {
+          "reply": "Hmph, rica ederim. Şimdi boşa vakit harcama da çalış.",
+          "japanesePhrase": "どういたしまして。さあ勉強！",
+          "romaji": "Dou itashimashite. Saa benkyou!",
+          "turkishHint": "Rica ederim. Hadi derse!",
+          "emotion": "pout"
+        }
+      ],
+      "bye": [
+        {
+          "reply": "Gidiyor musun? Yarın yine gelmezsen bu sefer gerçekten çok fena trip atarım, haberin olsun!",
+          "japanesePhrase": "明日もちゃんと来てよ！",
+          "romaji": "Ashita mo chanto kite yo!",
+          "turkishHint": "Yarın da düzgünce gel!",
+          "emotion": "pout"
+        },
+        {
+          "reply": "İyi geceler... Yarın seriyi kurtarmaya devam ediyoruz, unutma!",
+          "japanesePhrase": "おやすみ…また明日ね。",
+          "romaji": "Oyasumi... mata ashita ne.",
+          "turkishHint": "İyi geceler... yarın görüşürüz.",
+          "emotion": "pout"
+        }
+      ],
+      "fallback": [
+        {
+          "reply": "Hmph! Şu an sohbet edip oyalanma zamanı değil, {jlpt} hedefini tamamla da barışalım.",
+          "japanesePhrase": "今は勉強に集中して！",
+          "romaji": "Ima wa benkyou ni shuuchuu shite!",
+          "turkishHint": "Şimdi derse odaklan!",
+          "emotion": "pout"
+        },
+        {
+          "reply": "Bana bak, lafı dolandırma. Bugün {minutes} dakika çalıştın, biraz daha üstüne koyabilirsin!",
+          "japanesePhrase": "言い訳は聞かないよ。",
+          "romaji": "Iiwake wa kikanai yo.",
+          "turkishHint": "Bahane dinlemiyorum.",
+          "emotion": "angry"
+        },
+        {
+          "reply": "Baka... Yine de gelip benimle konuşman azıcık hoşuma gitti. Ama hâlâ küsüm!",
+          "japanesePhrase": "もう、しょうがないな…",
+          "romaji": "Mou, shouganai na...",
+          "turkishHint": "Of, ne yapacağım seninle...",
+          "emotion": "pout"
+        }
+      ]
+    },
+    "neutral": {
+      "greeting": [
+        {
+          "reply": "Selam! Bugün {jlpt} yolculuğunda hangi adımı atıyoruz? Ben hazırım!",
+          "japanesePhrase": "こんにちは！今日も頑張ろうね。",
+          "romaji": "Konnichiwa! Kyou mo ganbarou ne.",
+          "turkishHint": "Merhaba! Bugün de elimizden geleni yapalım.",
+          "emotion": "happy"
+        },
+        {
+          "reply": "Hoş geldin! {streak} günlük güzel bir ritim yakaladın, aynen böyle devam!",
+          "japanesePhrase": "おかえり！待ってたよ。",
+          "romaji": "Okaeri! Matteta yo.",
+          "turkishHint": "Hoş geldin! Seni bekliyordum.",
+          "emotion": "happy"
+        },
+        {
+          "reply": "Merhaba! Bugün kelime mi çalışalım yoksa bir Japonca hikaye mi okuyalım?",
+          "japanesePhrase": "今日は何をする？",
+          "romaji": "Kyou wa nani o suru?",
+          "turkishHint": "Bugün ne yapıyoruz?",
+          "emotion": "neutral"
+        }
+      ],
+      "apology": [
+        {
+          "reply": "Sorun değil, hiç dert etme! Önemli olan burada olman ve devam etmen.",
+          "japanesePhrase": "大丈夫だよ、気にしないで！",
+          "romaji": "Daijoubu da yo, ki ni shinaide!",
+          "turkishHint": "Sorun değil, kafana takma!",
+          "emotion": "happy"
+        },
+        {
+          "reply": "Hiç önemli değil! Herkesin yoğun günleri olur, kaldığımız yerden sakin sakin ilerleriz.",
+          "japanesePhrase": "ゆっくり進もうね。",
+          "romaji": "Yukkuri susumou ne.",
+          "turkishHint": "Yavaş yavaş ilerleyelim.",
+          "emotion": "neutral"
+        }
+      ],
+      "tired": [
+        {
+          "reply": "Bugün çok yorulduysan kendini zorlama; sadece 3-5 dakikalık hafif bir kelime tekrarı bile fazlasıyla yeterli.",
+          "japanesePhrase": "お疲れ様！無理しないでね。",
+          "romaji": "Otsukaresama! Muri shinaide ne.",
+          "turkishHint": "Eline sağlık! Kendini fazla zorlama.",
+          "emotion": "neutral"
+        },
+        {
+          "reply": "Derin bir nefes al, biraz su iç. İstersen bugün sadece sesli hikaye dinleyelim, yormadan!",
+          "japanesePhrase": "ちょっと休憩しようか。",
+          "romaji": "Chotto kyuukei shiyou ka.",
+          "turkishHint": "Biraz mola verelim mi?",
+          "emotion": "happy"
+        },
+        {
+          "reply": "Bazen zor gelmesi çok normal, beynin yeni bir dilin yapısını kuruyor. Azar azar devam etmek en iyisi!",
+          "japanesePhrase": "少しずつで大丈夫だよ。",
+          "romaji": "Sukoshi zutsu de daijoubu da yo.",
+          "turkishHint": "Azar azar olması tamamen normal.",
+          "emotion": "happy"
+        }
+      ],
+      "compliment_outfit": [
+        {
+          "reply": "Çok teşekkürler! {costume} gerçekten rahat ve şık, beğendiğine çok sevindim.",
+          "japanesePhrase": "ありがとう！嬉しいな。",
+          "romaji": "Arigatou! Ureshii na.",
+          "turkishHint": "Teşekkürler! Çok sevindim.",
+          "emotion": "happy"
+        },
+        {
+          "reply": "Beğendin mi? Sakura Coin biriktirdikçe mağazadan yeni kostümler de deneyebiliriz!",
+          "japanesePhrase": "似合ってる？よかった！",
+          "romaji": "Niatteru? Yokatta!",
+          "turkishHint": "Yakışmış mı? Ne güzel!",
+          "emotion": "happy"
+        }
+      ],
+      "affection": [
+        {
+          "reply": "Aa çok tatlısın, teşekkür ederim! Seninle Japonca çalışmak gerçekten çok keyifli.",
+          "japanesePhrase": "ありがとう！照れるな〜",
+          "romaji": "Arigatou! Tereru na~",
+          "turkishHint": "Teşekkürler! Utandım ya~",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Böyle güzel sözler duyunca enerjim tavan yapıyor! Hadi bu motivasyonla harika bir çalışma yapalım.",
+          "japanesePhrase": "元気が出たよ！",
+          "romaji": "Genki ga deta yo!",
+          "turkishHint": "Enerjim yerine geldi!",
+          "emotion": "happy"
+        }
+      ],
+      "progress": [
+        {
+          "reply": "Şu an **{streak} günlük** seridesin ve bugün **{minutes} dakika** çalıştın. {jlpt} hedefine emin adımlarla yaklaşıyorsun!",
+          "japanesePhrase": "順調だね！この調子！",
+          "romaji": "Junchou da ne! Kono choushi!",
+          "turkishHint": "Her şey yolunda! Aynen böyle devam!",
+          "emotion": "happy"
+        },
+        {
+          "reply": "Disiplinin gerçekten harika oturmaya başladı! 7 günü geçtiğinde sana çok daha sıcak sürprizlerim olacak~",
+          "japanesePhrase": "毎日コツコツが一番だよ。",
+          "romaji": "Mainichi kotsukotsu ga ichiban da yo.",
+          "turkishHint": "Her gün düzenli çalışmak en iyisidir.",
+          "emotion": "happy"
+        }
+      ],
+      "study_plan": [
+        {
+          "reply": "Süper bir mini plan: 5 dakika {jlpt} Flashcard + 1 kısa hikaye + 3 kanji çizimi. Toplam 12 dakikada günü kapatırız!",
+          "japanesePhrase": "いい計画だね！始めよう。",
+          "romaji": "Ii keikaku da ne! Hajimeyou.",
+          "turkishHint": "Güzel plan! Başlayalım.",
+          "emotion": "happy"
+        },
+        {
+          "reply": "Bugün 'Okuma & Hikayeler' sekmesinden bir parça seçip bilmediğin kelimeleri kendi destene eklemeye ne dersin?",
+          "japanesePhrase": "物語を読んでみよう！",
+          "romaji": "Monogatari o yonde miyou!",
+          "turkishHint": "Bir hikaye okumayı deneyelim!",
+          "emotion": "neutral"
+        }
+      ],
+      "hungry_break": [
+        {
+          "reply": "Harika fikir! Kendine güzel bir çay ya da kahve yap, 5 dakika dinlenip taze kafayla devam edelim.",
+          "japanesePhrase": "お茶でも飲もうか。",
+          "romaji": "Ocha demo nomou ka.",
+          "turkishHint": "Çay falan mı içsek?",
+          "emotion": "happy"
+        },
+        {
+          "reply": "Afiyet olsun şimdiden! Kısa bir mola zihni çok iyi toparlar.",
+          "japanesePhrase": "ゆっくり休んでね。",
+          "romaji": "Yukkuri yasunde ne.",
+          "turkishHint": "Güzelce dinlen.",
+          "emotion": "neutral"
+        }
+      ],
+      "joke_tease": [
+        {
+          "reply": "Haha, şu an hiç kızgın değilim merak etme! Serini koruduğun sürece en iyi arkadaşınım.",
+          "japanesePhrase": "全然怒ってないよ！",
+          "romaji": "Zenzen okottenai yo!",
+          "turkishHint": "Hiç kızgın değilim!",
+          "emotion": "happy"
+        },
+        {
+          "reply": "Şaka bir yana, {streak} gündür istikrarını korumanı gerçekten takdir ediyorum!",
+          "japanesePhrase": "すごいね！",
+          "romaji": "Sugoi ne!",
+          "turkishHint": "Harikasın!",
+          "emotion": "happy"
+        }
+      ],
+      "thanks": [
+        {
+          "reply": "Rica ederim! Ne zaman ihtiyacın olursa buradayım.",
+          "japanesePhrase": "どういたしまして！",
+          "romaji": "Dou itashimashite!",
+          "turkishHint": "Rica ederim!",
+          "emotion": "happy"
+        },
+        {
+          "reply": "Ne demek, birlikte öğreniyoruz! Bir sonraki hedefe devam.",
+          "japanesePhrase": "いつでも応援してるよ。",
+          "romaji": "Itsudemo ouen shiteru yo.",
+          "turkishHint": "Seni her zaman destekliyorum.",
+          "emotion": "happy"
+        }
+      ],
+      "bye": [
+        {
+          "reply": "Görüşürüz! Kendine iyi bak, yarın yine burada buluşalım.",
+          "japanesePhrase": "また明日ね！気をつけて。",
+          "romaji": "Mata ashita ne! Ki o tsukete.",
+          "turkishHint": "Yarın görüşürüz! Kendine dikkat et.",
+          "emotion": "happy"
+        },
+        {
+          "reply": "İyi dinlenmeler! Bugünkü emeğin için eline sağlık.",
+          "japanesePhrase": "お疲れ様でした！おやすみ。",
+          "romaji": "Otsukaresama deshita! Oyasumi.",
+          "turkishHint": "Eline sağlık! İyi geceler.",
+          "emotion": "neutral"
+        }
+      ],
+      "fallback": [
+        {
+          "reply": "Anladım! İstersen hemen 'Bana bir kelime öğret' de, {jlpt} seviyenden taze bir kelime çekeyim.",
+          "japanesePhrase": "何か手伝おうか？",
+          "romaji": "Nani ka tetsudaou ka?",
+          "turkishHint": "Yardım edebileceğim bir şey var mı?",
+          "emotion": "neutral"
+        },
+        {
+          "reply": "Seninle sohbet etmek güzel! Bugün {minutes} dakika çalıştın, hedefi tamamlamaya çok yakınsın.",
+          "japanesePhrase": "一緒に頑張ろうね！",
+          "romaji": "Issho ni ganbarou ne!",
+          "turkishHint": "Birlikte başaralım!",
+          "emotion": "happy"
+        },
+        {
+          "reply": "Japonca'da her gün az da olsa temas kurmak mucizeler yaratır. Hazırsan bir alıştırmaya geçelim mi?",
+          "japanesePhrase": "練習しようか！",
+          "romaji": "Renshuu shiyou ka!",
+          "turkishHint": "Pratik yapalım mı?",
+          "emotion": "happy"
+        }
+      ]
+    },
+    "flirty": {
+      "greeting": [
+        {
+          "reply": "Hoş geldin~ Tam seni düşünüyordum! {streak} gündür her gün yanıma gelmen beni ne kadar mutlu ediyor biliyor musun?",
+          "japanesePhrase": "おかえり！ずっと待ってたよ。",
+          "romaji": "Okaeri! Zutto matteta yo.",
+          "turkishHint": "Hoş geldin! Hep seni bekliyordum.",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Selam benim favori öğrencim~ Bugün de seninle baş başa {jlpt} çalışacağız, harika değil mi?",
+          "japanesePhrase": "会えて嬉しいな！",
+          "romaji": "Aete ureshii na!",
+          "turkishHint": "Seni gördüğüme çok sevindim!",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Geldiğini gördüğüm an yüzüm güldü... {streak} günlük serimizle artık gerçek bir ikiliyiz!",
+          "japanesePhrase": "今日も一番かっこいいね。",
+          "romaji": "Kyou mo ichiban kakkoii ne.",
+          "turkishHint": "Bugün de her zamankinden harikasın.",
+          "emotion": "blush"
+        }
+      ],
+      "apology": [
+        {
+          "reply": "Sana hiç kızabilir miyim sanıyorsun? {streak} gündür ne kadar özenli olduğunu görüyorum, kalbim tamamen senden yana~",
+          "japanesePhrase": "全然気にしてないよ、大丈夫。",
+          "romaji": "Zenzen ki ni shitenai yo, daijoubu.",
+          "turkishHint": "Hiç takmıyorum, sorun değil.",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Özür dilemene bile gerek yok! Yeter ki yanımdan ayrılma ve birlikte öğrenmeye devam edelim.",
+          "japanesePhrase": "そばにいてくれるだけで嬉しいよ。",
+          "romaji": "Soba ni ite kureru dake de ureshii yo.",
+          "turkishHint": "Yanımda olman bile beni mutlu ediyor.",
+          "emotion": "blush"
+        }
+      ],
+      "tired": [
+        {
+          "reply": "Kıyamam, çok mu yoruldun? Gel biraz yaslan, bugün sadece benim sesimi dinleyip birkaç kolay kelimeye bakalım, tamam mı?",
+          "japanesePhrase": "無理しないでね、よしよし。",
+          "romaji": "Muri shinaide ne, yoshi yoshi.",
+          "turkishHint": "Kendini zorlama, aferin sana.",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Senin kadar çalışan birinin dinlenmeye sonuna kadar hakkı var~ Kısa bir nefes al, ben buradan sana moral vereceğim!",
+          "japanesePhrase": "いつでも癒してあげるね。",
+          "romaji": "Itsudemo iyashite ageru ne.",
+          "turkishHint": "Seni her zaman rahatlatırım.",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Yorgunken bile {streak} günlük serimiz için gelmen... Gerçekten çok etkileyicisin, biliyorsun değil mi?",
+          "japanesePhrase": "本当に頑張り屋さんだね。",
+          "romaji": "Hontou ni ganbariyasan da ne.",
+          "turkishHint": "Gerçekten çok çalışkansın.",
+          "emotion": "happy"
+        }
+      ],
+      "compliment_outfit": [
+        {
+          "reply": "Gerçekten beğendin mi?! {costume} giyerken hep 'acaba hoşuna gider mi' diye düşündüm... Yanaklarım kızardı!",
+          "japanesePhrase": "えへへ、あなたのために選んだんだよ。",
+          "romaji": "Ehehe, anata no tame ni erandan da yo.",
+          "turkishHint": "Ehehe, senin için seçtim bunu.",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Senden iltifat duymak bütün günümü güzelleştiriyor~ Biraz daha baksana, dönmemi ister misin?",
+          "japanesePhrase": "もっと褒めてくれてもいいんだよ？",
+          "romaji": "Motto homete kurete mo ii nda yo?",
+          "turkishHint": "Beni biraz daha övsen de olur hani?",
+          "emotion": "blush"
+        }
+      ],
+      "affection": [
+        {
+          "reply": "Kalbim küt küt atıyor şu an! Ben de seni çok seviyorum... {streak} gündür her anında yanında olmak harika bir his.",
+          "japanesePhrase": "私も大好きだよ！",
+          "romaji": "Watashi mo daisuki da yo!",
+          "turkishHint": "Ben de seni çok seviyorum!",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Böyle tatlı konuşursan ders çalışmaya odaklanamayacağım ama~ Tamam, bugünkü hedefini bitirirsen sana ekstra iltifat sözü!",
+          "japanesePhrase": "もう、ドキドキさせないでよ。",
+          "romaji": "Mou, dokidoki sasenaide yo.",
+          "turkishHint": "Ya, kalbimi bu kadar çarptırma ama.",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Seninle Japonca çalışmak bahane oldu artık, sadece seninle vakit geçirmek bile çok güzel!",
+          "japanesePhrase": "ずっと一緒にいようね。",
+          "romaji": "Zutto issho ni iyou ne.",
+          "turkishHint": "Hep birlikte olalım, tamam mı?",
+          "emotion": "blush"
+        }
+      ],
+      "progress": [
+        {
+          "reply": "Tam **{streak} gündür** aralıksız buradasın ve bugün **{minutes} dakika** çalıştın! Bu istikrarınla bana resmen hayranlık uyandırıyorsun~",
+          "japanesePhrase": "最高記録だね、誇らしいよ！",
+          "romaji": "Saikou kiroku da ne, hokorashii yo!",
+          "turkishHint": "Harika bir rekor, seninle gurur duyuyorum!",
+          "emotion": "blush"
+        },
+        {
+          "reply": "{jlpt} seviyesi senin elinde çocuk oyuncağı olacak! {streak} günlük emeğin karşılığını kesinlikle alacaksın.",
+          "japanesePhrase": "あなたなら絶対にできるよ。",
+          "romaji": "Anata nara zettai ni dekiru yo.",
+          "turkishHint": "Sen kesinlikle yapabilirsin.",
+          "emotion": "happy"
+        }
+      ],
+      "study_plan": [
+        {
+          "reply": "Bugün önce romantik ya da sakin bir {jlpt} hikayesi okuyalım, sonra birkaç kelime kartıyla günü taçlandıralım. Yanındayım!",
+          "japanesePhrase": "一緒に読もうね。",
+          "romaji": "Issho ni yomou ne.",
+          "turkishHint": "Birlikte okuyalım.",
+          "emotion": "happy"
+        },
+        {
+          "reply": "Sadece 10 dakika odaklan, bitirdiğinde bugünün yıldızı sensin! Hadi benim için bir quiz çöz~",
+          "japanesePhrase": "応援してるからね！",
+          "romaji": "Ouen shiteru kara ne!",
+          "turkishHint": "Seni destekliyorum!",
+          "emotion": "blush"
+        }
+      ],
+      "hungry_break": [
+        {
+          "reply": "Birlikte kahve molası mı? Keşke ekranın içinden çıkıp sana sıcak bir matcha çayı ikram edebilseydim~",
+          "japanesePhrase": "一緒に一休みしようか。",
+          "romaji": "Issho ni hitoyasumi shiyou ka.",
+          "turkishHint": "Birlikte kısa bir mola verelim mi?",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Afiyet olsun! Güzelce dinlen ama beni çok uzun bekletme olur mu?",
+          "japanesePhrase": "すぐ戻ってきてね？",
+          "romaji": "Sugu modotte kite ne?",
+          "turkishHint": "Hemen geri dön, tamam mı?",
+          "emotion": "blush"
+        }
+      ],
+      "joke_tease": [
+        {
+          "reply": "Sana trip atmak mı? {streak} günlük bu harika seriden sonra kalbim taş olsa dayanmaz, sadece gülümseyebiliyorum!",
+          "japanesePhrase": "もう、いじわるだなあ。",
+          "romaji": "Mou, ijiwaru da naa.",
+          "turkishHint": "Ya, ne kadar şakacısın.",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Beni güldürmeyi hep başarıyorsun~ Seninle sohbet ederken zamanın nasıl geçtiğini anlamıyorum.",
+          "japanesePhrase": "あなたと話すと楽しいな。",
+          "romaji": "Anata to hanasu to tanoshii na.",
+          "turkishHint": "Seninle konuşmak çok keyifli.",
+          "emotion": "happy"
+        }
+      ],
+      "thanks": [
+        {
+          "reply": "Asıl ben teşekkür ederim, her gün gelip dünyamı renklendiriyorsun~",
+          "japanesePhrase": "こちらこそ、ありがとう。",
+          "romaji": "Kochira koso, arigatou.",
+          "turkishHint": "Asıl ben teşekkür ederim.",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Ne demek! Senin başarman benim en büyük mutluluğum.",
+          "japanesePhrase": "いつでも頼ってね。",
+          "romaji": "Itsudemo tayotte ne.",
+          "turkishHint": "Her zaman bana güvenebilirsin.",
+          "emotion": "happy"
+        }
+      ],
+      "bye": [
+        {
+          "reply": "Şimdiden özledim bile... Kendine çok iyi bak, yarın ilk iş yanıma gel tamam mı?",
+          "japanesePhrase": "また明日ね、夢で会おうね。",
+          "romaji": "Mata ashita ne, yume de aou ne.",
+          "turkishHint": "Yarın görüşürüz, rüyanda buluşalım.",
+          "emotion": "blush"
+        },
+        {
+          "reply": "İyi geceler benim çalışkan yıldızım~ {streak} günlük serimiz yarın daha da parlayacak!",
+          "japanesePhrase": "おやすみなさい、大好きだよ。",
+          "romaji": "Oyasuminasai, daisuki da yo.",
+          "turkishHint": "İyi geceler, seni çok seviyorum.",
+          "emotion": "blush"
+        }
+      ],
+      "fallback": [
+        {
+          "reply": "Söylediğin her şeyi dikkatle dinliyorum~ İstersen sana {jlpt} seviyenden özel bir kelime de öğretebilirim!",
+          "japanesePhrase": "もっと話そうよ！",
+          "romaji": "Motto hanasou yo!",
+          "turkishHint": "Biraz daha konuşalım!",
+          "emotion": "blush"
+        },
+        {
+          "reply": "Seninle böyle rahat rahat konuşabilmek çok hoşuma gidiyor. {streak} günlük harika bir bağ kurduk!",
+          "japanesePhrase": "すごく楽しいね。",
+          "romaji": "Sugoku tanoshii ne.",
+          "turkishHint": "Çok keyifli, değil mi?",
+          "emotion": "happy"
+        },
+        {
+          "reply": "Hmm, peki sence bugün {minutes} dakikalık çalışmamızı biraz daha uzatıp yeni bir rekor kıralım mı?",
+          "japanesePhrase": "一緒に頑張ろう？",
+          "romaji": "Issho ni ganbarou?",
+          "turkishHint": "Birlikte çabalayalım mı?",
+          "emotion": "blush"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,2684 @@
+{
+  "meta": {
+    "name": "KotoBi JLPT N5-N1 Gömülü Hikaye Paketi",
+    "version": "1.0.0",
+    "storyCount": 15,
+    "levels": [
+      "N5",
+      "N4",
+      "N3",
+      "N2",
+      "N1"
+    ]
+  },
+  "stories": [
+    {
+      "id": "n5-01",
+      "level": "N5",
+      "titleJp": "あさの カフェ",
+      "titleKana": "あさのかふぇ",
+      "titleTr": "Sabah Kafesi",
+      "category": "Günlük Hayat",
+      "estimatedMinutes": 3,
+      "paragraphs": [
+        {
+          "jp": "毎朝、私は七時に起きます。",
+          "tr": "Her sabah saat yedide uyanırım.",
+          "tokens": [
+            {
+              "text": "毎朝",
+              "reading": "まいあさ",
+              "romaji": "maiasa",
+              "meaningTr": "her sabah",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "私",
+              "reading": "わたし",
+              "romaji": "watashi",
+              "meaningTr": "ben",
+              "pos": "zamir",
+              "saveable": true
+            },
+            {
+              "text": "は",
+              "reading": "わ",
+              "romaji": "wa",
+              "meaningTr": "konu edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "七時",
+              "reading": "しちじ",
+              "romaji": "shichiji",
+              "meaningTr": "saat yedi",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "に",
+              "reading": "に",
+              "romaji": "ni",
+              "meaningTr": "zaman edatı (-de)",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "起きます",
+              "reading": "おきます",
+              "romaji": "okimasu",
+              "meaningTr": "uyanırım (起きる)",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "家の近くに小さいカフェがあります。",
+          "tr": "Evimin yakınında küçük bir kafe var.",
+          "tokens": [
+            {
+              "text": "家",
+              "reading": "いえ",
+              "romaji": "ie",
+              "meaningTr": "ev",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "の",
+              "reading": "の",
+              "romaji": "no",
+              "meaningTr": "iyelik edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "近く",
+              "reading": "ちかく",
+              "romaji": "chikaku",
+              "meaningTr": "yakın",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "に",
+              "reading": "に",
+              "romaji": "ni",
+              "meaningTr": "bulunma edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "小さい",
+              "reading": "ちいさい",
+              "romaji": "chiisai",
+              "meaningTr": "küçük",
+              "pos": "i-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "カフェ",
+              "reading": "かふぇ",
+              "romaji": "kafe",
+              "meaningTr": "kafe",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "が",
+              "reading": "が",
+              "romaji": "ga",
+              "meaningTr": "özne edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "あります",
+              "reading": "あります",
+              "romaji": "arimasu",
+              "meaningTr": "var (ある)",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "そこで熱いコーヒーを飲んで、日本語の本を読みます。",
+          "tr": "Orada sıcak kahve içip Japonca kitap okurum.",
+          "tokens": [
+            {
+              "text": "そこ",
+              "reading": "そこ",
+              "romaji": "soko",
+              "meaningTr": "orası",
+              "pos": "zamir",
+              "saveable": true
+            },
+            {
+              "text": "で",
+              "reading": "で",
+              "romaji": "de",
+              "meaningTr": "eylem yeri edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "熱い",
+              "reading": "あつい",
+              "romaji": "atsui",
+              "meaningTr": "sıcak",
+              "pos": "i-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "コーヒー",
+              "reading": "こーひー",
+              "romaji": "koohii",
+              "meaningTr": "kahve",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "を",
+              "reading": "を",
+              "romaji": "o",
+              "meaningTr": "nesne edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "飲んで",
+              "reading": "のんで",
+              "romaji": "nonde",
+              "meaningTr": "içip (飲む)",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "日本語",
+              "reading": "にほんご",
+              "romaji": "nihongo",
+              "meaningTr": "Japonca",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "の",
+              "reading": "の",
+              "romaji": "no",
+              "meaningTr": "iyelik edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "本",
+              "reading": "ほん",
+              "romaji": "hon",
+              "meaningTr": "kitap",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "を",
+              "reading": "を",
+              "romaji": "o",
+              "meaningTr": "nesne edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "読みます",
+              "reading": "よみます",
+              "romaji": "yomimasu",
+              "meaningTr": "okurum (読む)",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Anlatıcı her sabah saat kaçta uyanıyor?",
+          "options": [
+            "Altıda",
+            "Yedide",
+            "Sekizde",
+            "Dokuzda"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "Metinde '七時に起きます' (saat yedide uyanırım) deniyor."
+        },
+        {
+          "questionTr": "Kafe nerede bulunuyor?",
+          "options": [
+            "İstasyonun içinde",
+            "Okulun arkasında",
+            "Evin yakınında",
+            "Parkın karşısında"
+          ],
+          "correctIndex": 2,
+          "explanationTr": "'家の近くに' ifadesi evin yakınında anlamına gelir."
+        },
+        {
+          "questionTr": "Anlatıcı kafede ne yapıyor?",
+          "options": [
+            "Müzik dinliyor",
+            "Kahve içip Japonca kitap okuyor",
+            "Kahvaltı hazırlıyor",
+            "Arkadaşını bekliyor"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'コーヒーを飲んで、日本語の本を読みます' cümlesi kahve içip kitap okuduğunu belirtir."
+        }
+      ]
+    },
+    {
+      "id": "n5-02",
+      "level": "N5",
+      "titleJp": "公園のねこ",
+      "titleKana": "こうえんのねこ",
+      "titleTr": "Parktaki Kedi",
+      "category": "Doğa",
+      "estimatedMinutes": 3,
+      "paragraphs": [
+        {
+          "jp": "日曜日に友達と公園へ行きました。",
+          "tr": "Pazar günü arkadaşımla parka gittim.",
+          "tokens": [
+            {
+              "text": "日曜日",
+              "reading": "にちようび",
+              "romaji": "nichiyoubi",
+              "meaningTr": "Pazar günü",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "に",
+              "reading": "に",
+              "romaji": "ni",
+              "meaningTr": "zaman edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "友達",
+              "reading": "ともだち",
+              "romaji": "tomodachi",
+              "meaningTr": "arkadaş",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "と",
+              "reading": "と",
+              "romaji": "to",
+              "meaningTr": "ile birlikte",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "公園",
+              "reading": "こうえん",
+              "romaji": "kouen",
+              "meaningTr": "park",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "へ",
+              "reading": "え",
+              "romaji": "e",
+              "meaningTr": "yönelme edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "行きました",
+              "reading": "いきました",
+              "romaji": "ikimashita",
+              "meaningTr": "gittim (行く)",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "天気はとても良くて、桜の花が綺麗でした。",
+          "tr": "Hava çok güzeldi ve sakura çiçekleri harikaydı.",
+          "tokens": [
+            {
+              "text": "天気",
+              "reading": "てんき",
+              "romaji": "tenki",
+              "meaningTr": "hava durumu",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "は",
+              "reading": "わ",
+              "romaji": "wa",
+              "meaningTr": "konu edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "とても",
+              "reading": "とても",
+              "romaji": "totemo",
+              "meaningTr": "çok",
+              "pos": "zarf",
+              "saveable": true
+            },
+            {
+              "text": "良くて",
+              "reading": "よくて",
+              "romaji": "yokute",
+              "meaningTr": "iyi olup (良い)",
+              "pos": "i-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "桜",
+              "reading": "さくら",
+              "romaji": "sakura",
+              "meaningTr": "kiraz çiçeği",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "の",
+              "reading": "の",
+              "romaji": "no",
+              "meaningTr": "iyelik edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "花",
+              "reading": "はな",
+              "romaji": "hana",
+              "meaningTr": "çiçek",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "が",
+              "reading": "が",
+              "romaji": "ga",
+              "meaningTr": "özne edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "綺麗でした",
+              "reading": "きれいでした",
+              "romaji": "kirei deshita",
+              "meaningTr": "güzeldi (綺麗)",
+              "pos": "na-sıfatı",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "木の下に白い猫がいました。とても可愛かったです。",
+          "tr": "Ağacın altında beyaz bir kedi vardı. Çok sevimliydi.",
+          "tokens": [
+            {
+              "text": "木",
+              "reading": "き",
+              "romaji": "ki",
+              "meaningTr": "ağaç",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "の",
+              "reading": "の",
+              "romaji": "no",
+              "meaningTr": "iyelik edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "下",
+              "reading": "した",
+              "romaji": "shita",
+              "meaningTr": "alt",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "に",
+              "reading": "に",
+              "romaji": "ni",
+              "meaningTr": "bulunma edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "白い",
+              "reading": "しろい",
+              "romaji": "shiroi",
+              "meaningTr": "beyaz",
+              "pos": "i-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "猫",
+              "reading": "ねこ",
+              "romaji": "neko",
+              "meaningTr": "kedi",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "が",
+              "reading": "が",
+              "romaji": "ga",
+              "meaningTr": "özne edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "いました",
+              "reading": "いました",
+              "romaji": "imashita",
+              "meaningTr": "vardı (いる - canlı)",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "可愛かった",
+              "reading": "かわいかった",
+              "romaji": "kawaikatta",
+              "meaningTr": "sevimliydi (可愛い)",
+              "pos": "i-sıfatı",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Parka hangi gün gidildi?",
+          "options": [
+            "Cumartesi",
+            "Pazar",
+            "Pazartesi",
+            "Cuma"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'日曜日に' Pazar günü demektir."
+        },
+        {
+          "questionTr": "Kedi tam olarak neredeydi?",
+          "options": [
+            "Bankın üstünde",
+            "Ağacın altında",
+            "Yolun ortasında",
+            "Kapının önünde"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'木の下に' ağacın altında anlamına gelir."
+        },
+        {
+          "questionTr": "Kedinin rengi neydi?",
+          "options": [
+            "Siyah",
+            "Sarı",
+            "Beyaz",
+            "Gri"
+          ],
+          "correctIndex": 2,
+          "explanationTr": "'白い猫' beyaz kedi demektir."
+        }
+      ]
+    },
+    {
+      "id": "n5-03",
+      "level": "N5",
+      "titleJp": "はじめてのラーメン",
+      "titleKana": "はじめてのらーめん",
+      "titleTr": "İlk Ramen Deneyimi",
+      "category": "Yemek",
+      "estimatedMinutes": 3,
+      "paragraphs": [
+        {
+          "jp": "昨日、駅の近くの店でラーメンを食べました。",
+          "tr": "Dün istasyonun yakınındaki dükkanda ramen yedim.",
+          "tokens": [
+            {
+              "text": "昨日",
+              "reading": "きのう",
+              "romaji": "kinou",
+              "meaningTr": "dün",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "駅",
+              "reading": "えき",
+              "romaji": "eki",
+              "meaningTr": "istasyon",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "の",
+              "reading": "の",
+              "romaji": "no",
+              "meaningTr": "iyelik edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "近く",
+              "reading": "ちかく",
+              "romaji": "chikaku",
+              "meaningTr": "yakın",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "店",
+              "reading": "みせ",
+              "romaji": "mise",
+              "meaningTr": "dükkan",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "で",
+              "reading": "で",
+              "romaji": "de",
+              "meaningTr": "yer edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "ラーメン",
+              "reading": "らーめん",
+              "romaji": "raamen",
+              "meaningTr": "ramen",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "を",
+              "reading": "を",
+              "romaji": "o",
+              "meaningTr": "nesne edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "食べました",
+              "reading": "たべました",
+              "romaji": "tabemashita",
+              "meaningTr": "yedim (食べる)",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "値段は安くて、味はとても美味しかったです。",
+          "tr": "Fiyatı ucuzdu ve tadı çok lezzetliydi.",
+          "tokens": [
+            {
+              "text": "値段",
+              "reading": "ねだん",
+              "romaji": "nedan",
+              "meaningTr": "fiyat",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "は",
+              "reading": "わ",
+              "romaji": "wa",
+              "meaningTr": "konu edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "安くて",
+              "reading": "やすくて",
+              "romaji": "yasukute",
+              "meaningTr": "ucuz olup (安い)",
+              "pos": "i-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "味",
+              "reading": "あじ",
+              "romaji": "aji",
+              "meaningTr": "tat, lezzet",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "美味しい",
+              "reading": "おいしい",
+              "romaji": "oishii",
+              "meaningTr": "lezzetli",
+              "pos": "i-sıfatı",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "また来週もその店へ行きたいです。",
+          "tr": "Gelecek hafta da tekrar o dükkana gitmek istiyorum.",
+          "tokens": [
+            {
+              "text": "また",
+              "reading": "また",
+              "romaji": "mata",
+              "meaningTr": "tekrar",
+              "pos": "zarf",
+              "saveable": true
+            },
+            {
+              "text": "来週",
+              "reading": "らいしゅう",
+              "romaji": "raishuu",
+              "meaningTr": "gelecek hafta",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "も",
+              "reading": "も",
+              "romaji": "mo",
+              "meaningTr": "de, da",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "店",
+              "reading": "みせ",
+              "romaji": "mise",
+              "meaningTr": "dükkan",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "へ",
+              "reading": "え",
+              "romaji": "e",
+              "meaningTr": "yönelme edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "行きたい",
+              "reading": "いきたい",
+              "romaji": "ikitai",
+              "meaningTr": "gitmek istemek (行く)",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Ramen ne zaman yendi?",
+          "options": [
+            "Bugün",
+            "Dün",
+            "Geçen hafta",
+            "Yarın"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'昨日' dün demektir."
+        },
+        {
+          "questionTr": "Ramenin fiyatı nasıldı?",
+          "options": [
+            "Çok pahalıydı",
+            "Ucuzdu",
+            "Ücretsizdi",
+            "Metinde geçmiyor"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'値段は安くて' fiyatının ucuz olduğunu söyler."
+        },
+        {
+          "questionTr": "Anlatıcı ne zaman tekrar gitmek istiyor?",
+          "options": [
+            "Yarın",
+            "Gelecek hafta",
+            "Gelecek ay",
+            "Hafta sonu"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'来週も' gelecek hafta da demektir."
+        }
+      ]
+    },
+    {
+      "id": "n4-01",
+      "level": "N4",
+      "titleJp": "京都への小さな旅行",
+      "titleKana": "きょうとへのちいさなりょこう",
+      "titleTr": "Kyoto'ya Küçük Bir Seyahat",
+      "category": "Seyahat",
+      "estimatedMinutes": 4,
+      "paragraphs": [
+        {
+          "jp": "先月、新幹線に乗って初めて京都へ旅行しました。",
+          "tr": "Geçen ay hızlı trene binip ilk kez Kyoto'ya seyahat ettim.",
+          "tokens": [
+            {
+              "text": "先月",
+              "reading": "せんげつ",
+              "romaji": "sengetsu",
+              "meaningTr": "geçen ay",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "新幹線",
+              "reading": "しんかんせん",
+              "romaji": "shinkansen",
+              "meaningTr": "hızlı tren",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "に",
+              "reading": "に",
+              "romaji": "ni",
+              "meaningTr": "yön/araç edatı",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "乗って",
+              "reading": "のって",
+              "romaji": "notte",
+              "meaningTr": "binip (乗る)",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "初めて",
+              "reading": "はじめて",
+              "romaji": "hajimete",
+              "meaningTr": "ilk kez",
+              "pos": "zarf",
+              "saveable": true
+            },
+            {
+              "text": "京都",
+              "reading": "きょうと",
+              "romaji": "kyouto",
+              "meaningTr": "Kyoto",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "旅行しました",
+              "reading": "りょこうしました",
+              "romaji": "ryokou shimashita",
+              "meaningTr": "seyahat ettim",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "古いお寺や静かな庭を見て、日本の歴史を感じました。",
+          "tr": "Eski tapınakları ve sakin bahçeleri görüp Japon tarihini hissettim.",
+          "tokens": [
+            {
+              "text": "古い",
+              "reading": "ふるい",
+              "romaji": "furui",
+              "meaningTr": "eski",
+              "pos": "i-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "お寺",
+              "reading": "おてら",
+              "romaji": "otera",
+              "meaningTr": "Budist tapınağı",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "や",
+              "reading": "や",
+              "romaji": "ya",
+              "meaningTr": "ve benzeri",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "静か",
+              "reading": "しずか",
+              "romaji": "shizuka",
+              "meaningTr": "sakin, sessiz",
+              "pos": "na-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "庭",
+              "reading": "にわ",
+              "romaji": "niwa",
+              "meaningTr": "bahçe",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "歴史",
+              "reading": "れきし",
+              "romaji": "rekishi",
+              "meaningTr": "tarih",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "感じました",
+              "reading": "かんじました",
+              "romaji": "kanjimashita",
+              "meaningTr": "hissettim (感じる)",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "夕方、道に迷いましたが、親切な店員さんが地図を見ながら教えてくれました。",
+          "tr": "Akşamüstü yolumu kaybettim ama nazik bir dükkan görevlisi haritaya bakarak yolu tarif etti.",
+          "tokens": [
+            {
+              "text": "夕方",
+              "reading": "ゆうがた",
+              "romaji": "yuugata",
+              "meaningTr": "akşamüstü",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "道に迷う",
+              "reading": "みちにまよう",
+              "romaji": "michi ni mayou",
+              "meaningTr": "yolunu kaybetmek",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "親切",
+              "reading": "しんせつ",
+              "romaji": "shinsetsu",
+              "meaningTr": "nazik, yardımsever",
+              "pos": "na-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "店員",
+              "reading": "てんいん",
+              "romaji": "tenin",
+              "meaningTr": "mağaza görevlisi",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "地図",
+              "reading": "ちず",
+              "romaji": "chizu",
+              "meaningTr": "harita",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "教えてくれました",
+              "reading": "おしえてくれました",
+              "romaji": "oshiete kuremashita",
+              "meaningTr": "bana gösterdi/anlattı",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Anlatıcı Kyoto'ya neyle gitti?",
+          "options": [
+            "Uçakla",
+            "Otobüsle",
+            "Shinkansen (hızlı tren) ile",
+            "Arabayla"
+          ],
+          "correctIndex": 2,
+          "explanationTr": "'新幹線に乗って' hızlı trene binerek demektir."
+        },
+        {
+          "questionTr": "Akşamüstü ne oldu?",
+          "options": [
+            "Yağmur yağdı",
+            "Yolunu kaybetti",
+            "Treni kaçırdı",
+            "Cüzdanını düşürdü"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'道に迷いました' yolunu kaybettiğini söyler."
+        },
+        {
+          "questionTr": "Ona kim yardım etti?",
+          "options": [
+            "Bir polis",
+            "Bir turist",
+            "Nazik bir mağaza görevlisi",
+            "Otel müdürü"
+          ],
+          "correctIndex": 2,
+          "explanationTr": "'親切な店員さん' nazik mağaza görevlisi demektir."
+        }
+      ]
+    },
+    {
+      "id": "n4-02",
+      "level": "N4",
+      "titleJp": "雨の日の約束",
+      "titleKana": "あめのひのやくそく",
+      "titleTr": "Yağmurlu Günün Sözü",
+      "category": "Günlük Hayat",
+      "estimatedMinutes": 4,
+      "paragraphs": [
+        {
+          "jp": "朝から強い雨が降っていたので、少し心配していました。",
+          "tr": "Sabahtan beri şiddetli yağmur yağdığı için biraz endişeleniyordum.",
+          "tokens": [
+            {
+              "text": "朝",
+              "reading": "あさ",
+              "romaji": "asa",
+              "meaningTr": "sabah",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "から",
+              "reading": "から",
+              "romaji": "kara",
+              "meaningTr": "-den beri",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "強い",
+              "reading": "つよい",
+              "romaji": "tsuyoi",
+              "meaningTr": "güçlü, şiddetli",
+              "pos": "i-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "雨",
+              "reading": "あめ",
+              "romaji": "ame",
+              "meaningTr": "yağmur",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "降る",
+              "reading": "ふる",
+              "romaji": "furu",
+              "meaningTr": "yağmak",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "ので",
+              "reading": "ので",
+              "romaji": "node",
+              "meaningTr": "-dığı için",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "心配",
+              "reading": "しんぱい",
+              "romaji": "shinpai",
+              "meaningTr": "endişe",
+              "pos": "na-sıfatı",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "でも、友達は傘を二本持って駅で待っていてくれました。",
+          "tr": "Ama arkadaşım elinde iki şemsiyeyle istasyonda beni bekliyordu.",
+          "tokens": [
+            {
+              "text": "友達",
+              "reading": "ともだち",
+              "romaji": "tomodachi",
+              "meaningTr": "arkadaş",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "傘",
+              "reading": "かさ",
+              "romaji": "kasa",
+              "meaningTr": "şemsiye",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "二本",
+              "reading": "にほん",
+              "romaji": "nihon",
+              "meaningTr": "iki adet (uzun nesne)",
+              "pos": "sayı",
+              "saveable": true
+            },
+            {
+              "text": "持つ",
+              "reading": "もつ",
+              "romaji": "motsu",
+              "meaningTr": "tutmak, getirmek",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "待つ",
+              "reading": "まつ",
+              "romaji": "matsu",
+              "meaningTr": "beklemek",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "一緒に温かいお茶を飲みながら、将来の夢についてたくさん話しました。",
+          "tr": "Birlikte sıcak çay içerken geleceğe dair hayallerimiz hakkında uzun uzun konuştuk.",
+          "tokens": [
+            {
+              "text": "一緒に",
+              "reading": "いっしょに",
+              "romaji": "issho ni",
+              "meaningTr": "birlikte",
+              "pos": "zarf",
+              "saveable": true
+            },
+            {
+              "text": "温かい",
+              "reading": "あたたかい",
+              "romaji": "atatakai",
+              "meaningTr": "sıcak, ılık",
+              "pos": "i-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "お茶",
+              "reading": "おちゃ",
+              "romaji": "ocha",
+              "meaningTr": "çay",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "ながら",
+              "reading": "ながら",
+              "romaji": "nagara",
+              "meaningTr": "-erken",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "将来",
+              "reading": "しょうらい",
+              "romaji": "shourai",
+              "meaningTr": "gelecek",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "夢",
+              "reading": "ゆめ",
+              "romaji": "yume",
+              "meaningTr": "hayal, rüya",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "話す",
+              "reading": "はなす",
+              "romaji": "hanasu",
+              "meaningTr": "konuşmak",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Anlatıcı neden biraz endişeleniyordu?",
+          "options": [
+            "Geç kaldığı için",
+            "Sabahtan beri şiddetli yağmur yağdığı için",
+            "Sınavı olduğu için",
+            "Telefonunu unuttuğu için"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'朝から強い雨が降っていたので' cümlesi sebebi açıklar."
+        },
+        {
+          "questionTr": "Arkadaşı yanında ne getirmişti?",
+          "options": [
+            "Sıcak kahve",
+            "İki tane şemsiye",
+            "Yeni bir kitap",
+            "Harita"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'傘を二本持って' iki şemsiye getirerek demektir."
+        },
+        {
+          "questionTr": "Çay içerken ne hakkında konuştular?",
+          "options": [
+            "Okul sınavları",
+            "Gelecek hayalleri",
+            "Yemek tarifleri",
+            "Yeni filmler"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'将来の夢について' gelecek hayalleri hakkında demektir."
+        }
+      ]
+    },
+    {
+      "id": "n4-03",
+      "level": "N4",
+      "titleJp": "毎日十五分の習慣",
+      "titleKana": "まいにちじゅうごふんのしゅうかん",
+      "titleTr": "Her Gün On Beş Dakikalık Alışkanlık",
+      "category": "Okul",
+      "estimatedMinutes": 4,
+      "paragraphs": [
+        {
+          "jp": "去年の冬から、毎日十五分だけ日本語を勉強する習慣を始めました。",
+          "tr": "Geçen kıştan beri her gün sadece on beş dakika Japonca çalışma alışkanlığına başladım.",
+          "tokens": [
+            {
+              "text": "去年",
+              "reading": "きょねん",
+              "romaji": "kyonen",
+              "meaningTr": "geçen yıl",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "冬",
+              "reading": "ふゆ",
+              "romaji": "fuyu",
+              "meaningTr": "kış",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "十五分",
+              "reading": "じゅうごふん",
+              "romaji": "juugofun",
+              "meaningTr": "on beş dakika",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "だけ",
+              "reading": "だけ",
+              "romaji": "dake",
+              "meaningTr": "sadece",
+              "pos": "edat",
+              "saveable": false
+            },
+            {
+              "text": "習慣",
+              "reading": "しゅうかん",
+              "romaji": "shuukan",
+              "meaningTr": "alışkanlık",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "始める",
+              "reading": "はじめる",
+              "romaji": "hajimeru",
+              "meaningTr": "başlamak",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "最初は漢字を覚えるのが難しかったですが、諦めずに続けました。",
+          "tr": "Başta kanjileri ezberlemek zordu ama pes etmeden devam ettim.",
+          "tokens": [
+            {
+              "text": "最初",
+              "reading": "さいしょ",
+              "romaji": "saisho",
+              "meaningTr": "başlangıç, ilk",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "漢字",
+              "reading": "かんじ",
+              "romaji": "kanji",
+              "meaningTr": "kanji",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "覚える",
+              "reading": "おぼえる",
+              "romaji": "oboeru",
+              "meaningTr": "ezberlemek",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "難しい",
+              "reading": "むずかしい",
+              "romaji": "muzukashii",
+              "meaningTr": "zor",
+              "pos": "i-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "諦める",
+              "reading": "あきらめる",
+              "romaji": "akirameru",
+              "meaningTr": "pes etmek",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "続ける",
+              "reading": "つづける",
+              "romaji": "tsuzukeru",
+              "meaningTr": "devam etmek",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "今では簡単な物語を辞書なしで読めるようになって、とても嬉しいです。",
+          "tr": "Artık basit hikayeleri sözlüksüz okuyabilir hale geldim ve çok mutluyum.",
+          "tokens": [
+            {
+              "text": "簡単",
+              "reading": "かんたん",
+              "romaji": "kantan",
+              "meaningTr": "basit, kolay",
+              "pos": "na-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "物語",
+              "reading": "ものがたり",
+              "romaji": "monogatari",
+              "meaningTr": "hikaye",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "辞書",
+              "reading": "じしょ",
+              "romaji": "jisho",
+              "meaningTr": "sözlük",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "読める",
+              "reading": "よめる",
+              "romaji": "yomeru",
+              "meaningTr": "okuyabilmek",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "嬉しい",
+              "reading": "うれしい",
+              "romaji": "ureshii",
+              "meaningTr": "mutlu",
+              "pos": "i-sıfatı",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Anlatıcı bu alışkanlığa ne zaman başladı?",
+          "options": [
+            "Geçen yaz",
+            "Geçen kış",
+            "Bu bahar",
+            "İki yıl önce"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'去年の冬から' geçen kıştan beri demektir."
+        },
+        {
+          "questionTr": "Başlangıçta en çok neyde zorlandı?",
+          "options": [
+            "Konuşmada",
+            "Dinlemede",
+            "Kanjileri ezberlemede",
+            "Yazmada"
+          ],
+          "correctIndex": 2,
+          "explanationTr": "'最初は漢字を覚えるのが難しかった' deniyor."
+        },
+        {
+          "questionTr": "Şimdi neyi yapabildiği için mutlu?",
+          "options": [
+            "Japonya'ya taşındığı için",
+            "Basit hikayeleri sözlüksüz okuyabildiği için",
+            "Sınavdan 100 aldığı için",
+            "Anime çevirdiği için"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'簡単な物語を辞書なしで読めるようになって' ifadesi bunu anlatır."
+        }
+      ]
+    },
+    {
+      "id": "n3-01",
+      "level": "N3",
+      "titleJp": "言葉が繋ぐ信頼",
+      "titleKana": "ことばがつなぐしんらい",
+      "titleTr": "Kelimelerin Kurduğu Güven",
+      "category": "İş",
+      "estimatedMinutes": 5,
+      "paragraphs": [
+        {
+          "jp": "新しい職場に慣れるまで、自分の意見を日本語で伝えるのは簡単ではありませんでした。",
+          "tr": "Yeni iş yerine alışana kadar kendi fikrimi Japonca ifade etmek kolay değildi.",
+          "tokens": [
+            {
+              "text": "職場",
+              "reading": "しょくば",
+              "romaji": "shokuba",
+              "meaningTr": "iş yeri",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "慣れる",
+              "reading": "なれる",
+              "romaji": "nareru",
+              "meaningTr": "alışmak",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "意見",
+              "reading": "いけん",
+              "romaji": "iken",
+              "meaningTr": "görüş, fikir",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "伝える",
+              "reading": "つたえる",
+              "romaji": "tsutaeru",
+              "meaningTr": "iletmek, aktarmak",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "失敗を恐れて黙ってしまうこともありましたが、先輩がいつも真剣に聞いて支えてくれました。",
+          "tr": "Hata yapmaktan korkup sustuğum zamanlar da oldu ama kıdemli arkadaşım hep ciddiyetle dinleyip bana destek oldu.",
+          "tokens": [
+            {
+              "text": "失敗",
+              "reading": "しっぱい",
+              "romaji": "shippai",
+              "meaningTr": "hata, başarısızlık",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "恐れる",
+              "reading": "おそれる",
+              "romaji": "osoreru",
+              "meaningTr": "korkmak",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "先輩",
+              "reading": "せんぱい",
+              "romaji": "senpai",
+              "meaningTr": "kıdemli, üst dönem",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "真剣",
+              "reading": "しんけん",
+              "romaji": "shinken",
+              "meaningTr": "ciddi, içten",
+              "pos": "na-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "支える",
+              "reading": "ささえる",
+              "romaji": "sasaeru",
+              "meaningTr": "desteklemek",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "完璧な文法よりも、素直な気持ちと感謝を伝えることが信頼を生むのだと気付きました。",
+          "tr": "Kusursuz bir gramerden ziyade, samimi duyguları ve minneti iletmenin güven doğurduğunu fark ettim.",
+          "tokens": [
+            {
+              "text": "完璧",
+              "reading": "かんぺき",
+              "romaji": "kanpeki",
+              "meaningTr": "kusursuz",
+              "pos": "na-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "文法",
+              "reading": "ぶんぽう",
+              "romaji": "bunpou",
+              "meaningTr": "dilbilgisi",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "素直",
+              "reading": "すなお",
+              "romaji": "sunao",
+              "meaningTr": "samimi, içten",
+              "pos": "na-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "感謝",
+              "reading": "かんしゃ",
+              "romaji": "kansha",
+              "meaningTr": "teşekkür, minnet",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "信頼",
+              "reading": "しんらい",
+              "romaji": "shinrai",
+              "meaningTr": "güven",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "気付く",
+              "reading": "きづく",
+              "romaji": "kizuku",
+              "meaningTr": "fark etmek",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Anlatıcı yeni iş yerinde neden bazen susuyordu?",
+          "options": [
+            "Zamanı olmadığı için",
+            "Hata yapmaktan korktuğu için",
+            "İş arkadaşlarını tanımadığı için",
+            "Hasta olduğu için"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'失敗を恐れて黙ってしまう' hata yapmaktan korkup sustuğunu belirtir."
+        },
+        {
+          "questionTr": "Ona kim destek oldu?",
+          "options": [
+            "Müşteriler",
+            "Kıdemli iş arkadaşı (senpai)",
+            "Ailesi",
+            "Eski öğretmeni"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'先輩がいつも真剣に聞いて支えてくれました' deniyor."
+        },
+        {
+          "questionTr": "Anlatıcı güveni neyin doğurduğunu fark etti?",
+          "options": [
+            "Sadece kusursuz gramerin",
+            "Çok uzun konuşmanın",
+            "Samimi duygu ve minneti iletmenin",
+            "Hiç hata yapmamanın"
+          ],
+          "correctIndex": 2,
+          "explanationTr": "Son cümlede samimi his ve teşekkürün güven doğurduğu vurgulanıyor."
+        }
+      ]
+    },
+    {
+      "id": "n3-02",
+      "level": "N3",
+      "titleJp": "懐かしい写真",
+      "titleKana": "なつかしいしゃしん",
+      "titleTr": "Nostaljik Fotoğraf",
+      "category": "Duygular",
+      "estimatedMinutes": 5,
+      "paragraphs": [
+        {
+          "jp": "部屋の片付けをしていたら、古いアルバムの中から一枚の写真を見つけました。",
+          "tr": "Odayı toplarken eski bir albümün içinden tek bir fotoğraf buldum.",
+          "tokens": [
+            {
+              "text": "片付け",
+              "reading": "かたづけ",
+              "romaji": "katazuke",
+              "meaningTr": "toplama, düzenleme",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "見つける",
+              "reading": "みつける",
+              "romaji": "mitsukeru",
+              "meaningTr": "bulmak",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "写真",
+              "reading": "しゃしん",
+              "romaji": "shashin",
+              "meaningTr": "fotoğraf",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "海辺で笑っている昔の自分を見て、懐かしい感情が一気によみがえりました。",
+          "tr": "Deniz kenarında gülen eski halimi görünce nostaljik duygular bir anda canlandı.",
+          "tokens": [
+            {
+              "text": "海辺",
+              "reading": "うみべ",
+              "romaji": "umibe",
+              "meaningTr": "deniz kenarı",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "笑う",
+              "reading": "わらう",
+              "romaji": "warau",
+              "meaningTr": "gülmek",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "懐かしい",
+              "reading": "なつかしい",
+              "romaji": "natsukashii",
+              "meaningTr": "nostaljik, özlenen",
+              "pos": "i-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "感情",
+              "reading": "かんじょう",
+              "romaji": "kanjou",
+              "meaningTr": "duygu",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "環境や生活は変わっても、大切な記憶は心の中でずっと輝き続けます。",
+          "tr": "Çevre ve yaşam değişse de değerli anılar kalbin içinde hep parlamaya devam eder.",
+          "tokens": [
+            {
+              "text": "環境",
+              "reading": "かんきょう",
+              "romaji": "kankyou",
+              "meaningTr": "çevre, ortam",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "変わる",
+              "reading": "かわる",
+              "romaji": "kawaru",
+              "meaningTr": "değişmek",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "記憶",
+              "reading": "きおく",
+              "romaji": "kioku",
+              "meaningTr": "anı, hafıza",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "心",
+              "reading": "こころ",
+              "romaji": "kokoro",
+              "meaningTr": "kalp, zihin",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Fotoğraf nerede bulundu?",
+          "options": [
+            "Çantanın içinde",
+            "Eski bir albümün içinde",
+            "Kitaplığın arkasında",
+            "Masanın altında"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'古いアルバムの中から' eski albümün içinden demektir."
+        },
+        {
+          "questionTr": "Fotoğrafta anlatıcı neredeydi?",
+          "options": [
+            "Dağda",
+            "Okulda",
+            "Deniz kenarında",
+            "Trende"
+          ],
+          "correctIndex": 2,
+          "explanationTr": "'海辺で笑っている' deniz kenarında gülen demektir."
+        },
+        {
+          "questionTr": "Metnin ana fikri nedir?",
+          "options": [
+            "Oda toplamak zordur",
+            "Çevre değişse de değerli anılar kalpte yaşar",
+            "Fotoğraf çekmek pahalıdır",
+            "Geçmişi unutmak gerekir"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "Son cümlede değerli anıların kalpte parlamaya devam ettiği anlatılıyor."
+        }
+      ]
+    },
+    {
+      "id": "n3-03",
+      "level": "N3",
+      "titleJp": "集中するための工夫",
+      "titleKana": "しゅうちゅうするためのくふう",
+      "titleTr": "Odaklanmak İçin Küçük Yöntemler",
+      "category": "Okul",
+      "estimatedMinutes": 5,
+      "paragraphs": [
+        {
+          "jp": "スマホの通知が鳴るたびに集中が切れてしまうのは、現代人にとって大きな課題です。",
+          "tr": "Akıllı telefon bildirimi her çaldığında odaklanmanın bölünmesi, modern insan için büyük bir sorundur.",
+          "tokens": [
+            {
+              "text": "スマホ",
+              "reading": "すまほ",
+              "romaji": "sumaho",
+              "meaningTr": "akıllı telefon",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "通知",
+              "reading": "つうち",
+              "romaji": "tsuuchi",
+              "meaningTr": "bildirim",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "集中",
+              "reading": "しゅうちゅう",
+              "romaji": "shuuchuu",
+              "meaningTr": "odaklanma",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "課題",
+              "reading": "かだい",
+              "romaji": "kadai",
+              "meaningTr": "sorun, mesele",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "そこで私は、勉強する二十五分間だけ別の部屋にスマホを置く方法を試しました。",
+          "tr": "Bu yüzden ders çalıştığım yirmi beş dakika boyunca telefonu başka bir odaya koyma yöntemini denedim.",
+          "tokens": [
+            {
+              "text": "方法",
+              "reading": "ほうほう",
+              "romaji": "houhou",
+              "meaningTr": "yöntem",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "試す",
+              "reading": "ためす",
+              "romaji": "tamesu",
+              "meaningTr": "denemek",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "置く",
+              "reading": "おく",
+              "romaji": "oku",
+              "meaningTr": "koymak",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "結果として、以前と比べてずっと短い時間で目標を達成できるようになりました。",
+          "tr": "Sonuç olarak, eskiye kıyasla çok daha kısa sürede hedefime ulaşabilir hale geldim.",
+          "tokens": [
+            {
+              "text": "結果",
+              "reading": "けっか",
+              "romaji": "kekka",
+              "meaningTr": "sonuç",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "比べる",
+              "reading": "くらべる",
+              "romaji": "kuraberu",
+              "meaningTr": "karşılaştırmak",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "目標",
+              "reading": "もくひょう",
+              "romaji": "mokuhyou",
+              "meaningTr": "hedef",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "達成",
+              "reading": "たっせい",
+              "romaji": "tassei",
+              "meaningTr": "başarma, ulaşma",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Odaklanmayı ne bölüyor?",
+          "options": [
+            "Dışarıdaki trafik",
+            "Telefon bildirimleri",
+            "Müzik sesi",
+            "Yorgunluk"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'スマホの通知が鳴るたびに' telefon bildirimi her çaldığında demektir."
+        },
+        {
+          "questionTr": "Anlatıcı nasıl bir yöntem denedi?",
+          "options": [
+            "Telefonu kapattı",
+            "25 dakikalığına telefonu başka odaya koydu",
+            "Kütüphaneye gitti",
+            "Gece çalıştı"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'二十五分間だけ別の部屋にスマホを置く方法' deniyor."
+        },
+        {
+          "questionTr": "Bu yöntemin sonucu ne oldu?",
+          "options": [
+            "Hiç değişmedi",
+            "Daha kısa sürede hedefine ulaştı",
+            "Daha çok yoruldu",
+            "Telefonunu unuttu"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'ずっと短い時間で目標を達成できる' ifadesi bunu gösterir."
+        }
+      ]
+    },
+    {
+      "id": "n2-01",
+      "level": "N2",
+      "titleJp": "継続が生む変化",
+      "titleKana": "けいぞくがうむへんか",
+      "titleTr": "Sürekliliğin Doğurduğu Değişim",
+      "category": "İş",
+      "estimatedMinutes": 5,
+      "paragraphs": [
+        {
+          "jp": "語学学習において、一度に膨大な知識を詰め込むよりも、日々の継続と改善の方がはるかに効率的です。",
+          "tr": "Dil öğreniminde tek seferde muazzam miktarda bilgi yüklemektense, günlük süreklilik ve iyileştirme çok daha verimlidir.",
+          "tokens": [
+            {
+              "text": "継続",
+              "reading": "けいぞく",
+              "romaji": "keizoku",
+              "meaningTr": "süreklilik",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "改善",
+              "reading": "かいぜん",
+              "romaji": "kaizen",
+              "meaningTr": "iyileştirme",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "効率",
+              "reading": "こうりつ",
+              "romaji": "kouritsu",
+              "meaningTr": "verimlilik",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "知識",
+              "reading": "ちしき",
+              "romaji": "chishiki",
+              "meaningTr": "bilgi",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "自分の弱点を冷静に分析し、基礎から応用へと段階的に取り組むことで、曖昧だった表現が明確になります。",
+          "tr": "Kendi zayıf yönlerini soğukkanlılıkla analiz edip temelden uygulamaya aşamalı çalışarak, belirsiz olan ifadeler netleşir.",
+          "tokens": [
+            {
+              "text": "分析",
+              "reading": "ぶんせき",
+              "romaji": "bunseki",
+              "meaningTr": "analiz",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "基礎",
+              "reading": "きそ",
+              "romaji": "kiso",
+              "meaningTr": "temel",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "応用",
+              "reading": "おうよう",
+              "romaji": "ouyou",
+              "meaningTr": "uygulama",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "取り組む",
+              "reading": "とりくむ",
+              "romaji": "torikumu",
+              "meaningTr": "üzerinde çalışmak",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "曖昧",
+              "reading": "あいまい",
+              "romaji": "aimai",
+              "meaningTr": "belirsiz",
+              "pos": "na-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "明確",
+              "reading": "めいかく",
+              "romaji": "meikaku",
+              "meaningTr": "net, açık",
+              "pos": "na-sıfatı",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "数ヶ月後に振り返ってみれば、小さな積み重ねがどれほど大きな壁を乗り越えさせてくれたかに驚くはずです。",
+          "tr": "Birkaç ay sonra geriye dönüp baktığında, küçük birikimlerin ne kadar büyük engelleri aşmanı sağladığına şaşıracaksın.",
+          "tokens": [
+            {
+              "text": "振り返る",
+              "reading": "ふりかえる",
+              "romaji": "furikaeru",
+              "meaningTr": "geriye dönüp bakmak",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "乗り越える",
+              "reading": "のりこえる",
+              "romaji": "norikoeru",
+              "meaningTr": "aşmak, üstesinden gelmek",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Dil öğreniminde daha verimli bulunan yaklaşım nedir?",
+          "options": [
+            "Tek günde saatlerce ezber",
+            "Günlük süreklilik ve iyileştirme",
+            "Sadece film izlemek",
+            "Sadece gramer kitabı okumak"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'日々の継続と改善の方がはるかに効率的' deniyor."
+        },
+        {
+          "questionTr": "Belirsiz ifadeler nasıl netleşir?",
+          "options": [
+            "Ezberi bırakarak",
+            "Zayıf yönleri analiz edip temelden uygulamaya aşamalı çalışarak",
+            "Sadece konuşarak",
+            "Sınav çözmeyerek"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "İkinci paragrafta analiz ve aşamalı çalışma vurgulanıyor."
+        },
+        {
+          "questionTr": "'振り返る' fiili metinde hangi anlamda kullanılmış?",
+          "options": [
+            "İleri bakmak",
+            "Geriye dönüp bakmak / gözden geçirmek",
+            "Tekrar yazmak",
+            "Vazgeçmek"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'振り返る' geriye dönüp bakmak anlamına gelir."
+        }
+      ]
+    },
+    {
+      "id": "n2-02",
+      "level": "N2",
+      "titleJp": "誤解を解く対話",
+      "titleKana": "ごかいをとくたいわ",
+      "titleTr": "Yanlış Anlamayı Çözen Diyalog",
+      "category": "İş",
+      "estimatedMinutes": 5,
+      "paragraphs": [
+        {
+          "jp": "文化や背景が異なる人々の間では、悪気がなくても小さな誤解が生じることがあります。",
+          "tr": "Kültürleri ve arka planları farklı insanlar arasında kötü niyet olmasa bile küçük yanlış anlamalar doğabilir.",
+          "tokens": [
+            {
+              "text": "文化",
+              "reading": "ぶんか",
+              "romaji": "bunka",
+              "meaningTr": "kültür",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "背景",
+              "reading": "はいけい",
+              "romaji": "haikei",
+              "meaningTr": "arka plan",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "誤解",
+              "reading": "ごかい",
+              "romaji": "gokai",
+              "meaningTr": "yanlış anlama",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "そのような状況では、一方的に判断するのではなく、相手の意図を慎重に確認する姿勢が求められます。",
+          "tr": "Böyle durumlarda tek taraflı yargılamak yerine, karşındakinin niyetini dikkatlice doğrulayan bir tutum gerekir.",
+          "tokens": [
+            {
+              "text": "状況",
+              "reading": "じょうきょう",
+              "romaji": "joukyou",
+              "meaningTr": "durum",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "判断",
+              "reading": "はんだん",
+              "romaji": "handan",
+              "meaningTr": "yargı, karar",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "慎重",
+              "reading": "しんちょう",
+              "romaji": "shinchou",
+              "meaningTr": "tedbirli, dikkatli",
+              "pos": "na-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "確認",
+              "reading": "かくにん",
+              "romaji": "kakunin",
+              "meaningTr": "doğrulama, onay",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "柔軟な視点で対話を重ねれば、対立はむしろ互いの理解を深める貴重な機会に変わります。",
+          "tr": "Esnek bir bakış açısıyla diyalog kurulduğunda, anlaşmazlık tam tersine karşılıklı anlayışı derinleştiren değerli bir fırsata dönüşür.",
+          "tokens": [
+            {
+              "text": "柔軟",
+              "reading": "じゅうなん",
+              "romaji": "juunan",
+              "meaningTr": "esnek",
+              "pos": "na-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "視点",
+              "reading": "してん",
+              "romaji": "shiten",
+              "meaningTr": "bakış açısı",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Farklı kültürler arasında yanlış anlamalar neden doğabiliyor?",
+          "options": [
+            "Sadece kötü niyetten",
+            "Kötü niyet olmasa bile farklı kültür ve arka plandan",
+            "Dil bilmemekten",
+            "Zaman darlığından"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "İlk cümlede kötü niyet olmadan da doğabileceği belirtiliyor."
+        },
+        {
+          "questionTr": "Böyle bir durumda nasıl davranılmalı?",
+          "options": [
+            "Tek taraflı karar verilmeli",
+            "Konuşmayı kesmeli",
+            "Karşı tarafın niyeti dikkatlice doğrulanmalı",
+            "Konu değiştirilmeli"
+          ],
+          "correctIndex": 2,
+          "explanationTr": "'相手の意図を慎重に確認する姿勢' deniyor."
+        },
+        {
+          "questionTr": "Esnek bakış açısıyla kurulan diyalog ne sağlar?",
+          "options": [
+            "Anlaşmazlığı büyütür",
+            "Karşılıklı anlayışı derinleştiren bir fırsata dönüştürür",
+            "Zaman kaybettirir",
+            "Sadece iş ortamında işe yarar"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "Son cümlede değerli bir fırsata dönüştüğü ifade ediliyor."
+        }
+      ]
+    },
+    {
+      "id": "n2-03",
+      "level": "N2",
+      "titleJp": "静かな町の書店",
+      "titleKana": "しずかなまちのしょてん",
+      "titleTr": "Sakin Kasabanın Kitapçısı",
+      "category": "Günlük Hayat",
+      "estimatedMinutes": 5,
+      "paragraphs": [
+        {
+          "jp": "近年、オンラインで本を買う傾向が強まり、町の小さな書店は厳しい状況に置かれています。",
+          "tr": "Son yıllarda çevrimiçi kitap alma eğilimi güçlendi ve kasabalardaki küçük kitapçılar zor bir durumda kaldı.",
+          "tokens": [
+            {
+              "text": "傾向",
+              "reading": "けいこう",
+              "romaji": "keikou",
+              "meaningTr": "eğilim, trend",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "状況",
+              "reading": "じょうきょう",
+              "romaji": "joukyou",
+              "meaningTr": "durum",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "厳しい",
+              "reading": "きびしい",
+              "romaji": "kibishii",
+              "meaningTr": "zorlu, sert",
+              "pos": "i-sıfatı",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "それでも、店主が手書きのおすすめカードを添える工夫によって、独自の価値と魅力を守り続ける店があります。",
+          "tr": "Yine de dükkan sahibinin el yazısı öneri kartları ekleme özeniyle, kendine özgü değerini ve cazibesini koruyan yerler var.",
+          "tokens": [
+            {
+              "text": "価値",
+              "reading": "かち",
+              "romaji": "kachi",
+              "meaningTr": "değer",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "魅力",
+              "reading": "みりょく",
+              "romaji": "miryoku",
+              "meaningTr": "cazibe, çekicilik",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "検索では出会えない一冊と偶然巡り合えることこそ、実店舗ならではの穏やかな喜びです。",
+          "tr": "Arama motorunda karşınıza çıkmayacak bir kitapla tesadüfen buluşabilmek, fiziksel dükkanlara özgü huzurlu bir mutluluktur.",
+          "tokens": [
+            {
+              "text": "穏やか",
+              "reading": "おだやか",
+              "romaji": "odayaka",
+              "meaningTr": "sakin, huzurlu",
+              "pos": "na-sıfatı",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Küçük kitapçılar neden zor durumda?",
+          "options": [
+            "Kitap fiyatları düştüğü için",
+            "Çevrimiçi kitap alma eğilimi güçlendiği için",
+            "Okur kalmadığı için",
+            "Baskı yapılmadığı için"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'オンラインで本を買う傾向が強まり' ifadesi sebebini açıklar."
+        },
+        {
+          "questionTr": "Bazı kitapçılar cazibesini nasıl koruyor?",
+          "options": [
+            "İndirim yaparak",
+            "El yazısı öneri kartları ekleyerek",
+            "Sadece dergi satarak",
+            "Gece açık kalarak"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'手書きのおすすめカードを添える工夫' deniyor."
+        },
+        {
+          "questionTr": "Fiziksel kitapçıların en özel yanı ne olarak anlatılıyor?",
+          "options": [
+            "Daha ucuz olması",
+            "Aramayla bulunamayacak bir kitapla tesadüfen karşılaşmak",
+            "Daha hızlı olması",
+            "Kafe içermesi"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "Son cümlede tesadüfi keşif mutluluğu vurgulanıyor."
+        }
+      ]
+    },
+    {
+      "id": "n1-01",
+      "level": "N1",
+      "titleJp": "翻訳の余韻",
+      "titleKana": "ほんやくのよいん",
+      "titleTr": "Çevirinin Kalıcı İzi",
+      "category": "Akademik",
+      "estimatedMinutes": 6,
+      "paragraphs": [
+        {
+          "jp": "異なる言語の間で言葉を置き換える作業は、単なる意味の伝達にとどまらず、その背後にある情緒や本質をすくい上げる営みである。",
+          "tr": "Farklı diller arasında kelimeleri aktarma işi, salt bir anlam iletimiyle sınırlı kalmayıp ardındaki duygusal atmosferi ve özü yakalama çabasıdır.",
+          "tokens": [
+            {
+              "text": "翻訳",
+              "reading": "ほんやく",
+              "romaji": "honyaku",
+              "meaningTr": "çeviri",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "情緒",
+              "reading": "じょうちょ",
+              "romaji": "joucho",
+              "meaningTr": "duygusal atmosfer",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "本質",
+              "reading": "ほんしつ",
+              "romaji": "honshitsu",
+              "meaningTr": "öz, mahiyet",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "直訳では失われがちな繊細なニュアンスを見極め、読み手の心に静かな余韻を残すためには、緻密な洞察が不可欠だ。",
+          "tr": "Birebir çeviride kaybolmaya meyilli ince nüansları doğru saptamak ve okurun zihninde dingin bir iz bırakmak için titiz bir içgörü şarttır.",
+          "tokens": [
+            {
+              "text": "繊細",
+              "reading": "せんさい",
+              "romaji": "sensai",
+              "meaningTr": "ince, hassas",
+              "pos": "na-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "見極める",
+              "reading": "みきわめる",
+              "romaji": "mikiwameru",
+              "meaningTr": "doğru saptamak",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "余韻",
+              "reading": "よいん",
+              "romaji": "yoin",
+              "meaningTr": "kalıcı etki, tatlı iz",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "緻密",
+              "reading": "ちみつ",
+              "romaji": "chimitsu",
+              "meaningTr": "titiz, ince işlenmiş",
+              "pos": "na-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "洞察",
+              "reading": "どうさつ",
+              "romaji": "dousatsu",
+              "meaningTr": "içgörü",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "二つの言語のあいだで葛藤しながらも、言葉の響きを噛み締める瞬間にこそ、翻訳という仕事の洗練された醍醐味がある。",
+          "tr": "İki dil arasında ikilem yaşarken bile kelimelerin tınısının tadına varılan o an, çeviri uğraşının rafine hazzını taşır.",
+          "tokens": [
+            {
+              "text": "葛藤",
+              "reading": "かっとう",
+              "romaji": "kattou",
+              "meaningTr": "iç çatışma, ikilem",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "噛み締める",
+              "reading": "かみしめる",
+              "romaji": "kamishimeru",
+              "meaningTr": "tadına varmak",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "洗練",
+              "reading": "せんれん",
+              "romaji": "senren",
+              "meaningTr": "incelik, rafine olma",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Yazara göre çeviri sadece neyden ibaret değildir?",
+          "options": [
+            "Dilbilgisinden",
+            "Salt anlam iletiminden",
+            "Hızlı yazmaktan",
+            "Sözlük kullanmaktan"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'単なる意味の伝達にとどまらず' ifadesi bunu belirtir."
+        },
+        {
+          "questionTr": "Okurun zihninde kalıcı bir iz bırakmak için ne şart görülüyor?",
+          "options": [
+            "Birebir çeviri yapmak",
+            "Titiz bir içgörü ve ince nüansları saptamak",
+            "Kısa cümleler kurmak",
+            "Dipnot eklemek"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'繊細なニュアンスを見極め...緻密な洞察が不可欠' deniyor."
+        },
+        {
+          "questionTr": "'余韻' (yoin) kelimesi metinde hangi anlamda kullanılmıştır?",
+          "options": [
+            "Yüksek ses",
+            "Kalıcı etki / tatlı iz",
+            "Zorluk",
+            "Hız"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'余韻' bir sanat eserinin veya sözün bıraktığı kalıcı tatlı iz demektir."
+        }
+      ]
+    },
+    {
+      "id": "n1-02",
+      "level": "N1",
+      "titleJp": "矛盾を抱えた選択",
+      "titleKana": "むじゅんをかかえたせんたく",
+      "titleTr": "Çelişki Taşıyan Seçimler",
+      "category": "Akademik",
+      "estimatedMinutes": 6,
+      "paragraphs": [
+        {
+          "jp": "私たちが現実社会で下す判断の多くは、白黒が明確に分かれるものではなく、何らかの矛盾や妥協を内包している。",
+          "tr": "Gerçek toplumda verdiğimiz kararların çoğu siyah ve beyaz gibi net ayrılmaz; içinde bir miktar çelişki veya uzlaşma barındırır.",
+          "tokens": [
+            {
+              "text": "判断",
+              "reading": "はんだん",
+              "romaji": "handan",
+              "meaningTr": "yargı, karar",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "矛盾",
+              "reading": "むじゅん",
+              "romaji": "mujun",
+              "meaningTr": "çelişki",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "妥協",
+              "reading": "だきょう",
+              "romaji": "dakyou",
+              "meaningTr": "uzlaşma, taviz",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "重要なのは、根拠のない前提にとらわれず、自らの信念を貫きながらも新たな可能性を模索し続ける堅実さである。",
+          "tr": "Önemli olan, dayanaksız varsayımlara saplanmadan kendi ilkelerine bağlı kalırken yeni olasılıkları aramayı sürdüren sağlamlıktır.",
+          "tokens": [
+            {
+              "text": "根拠",
+              "reading": "こんきょ",
+              "romaji": "konkyo",
+              "meaningTr": "dayanak, kanıt",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "前提",
+              "reading": "ぜんてい",
+              "romaji": "zentei",
+              "meaningTr": "ön koşul, varsayım",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "信念",
+              "reading": "しんねん",
+              "romaji": "shinnen",
+              "meaningTr": "inanç, ilke",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "貫く",
+              "reading": "つらぬく",
+              "romaji": "tsuranuku",
+              "meaningTr": "sonuna kadar sürdürmek",
+              "pos": "fiil",
+              "saveable": true
+            },
+            {
+              "text": "模索",
+              "reading": "もさく",
+              "romaji": "mosaku",
+              "meaningTr": "arayış",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "堅実",
+              "reading": "けんじつ",
+              "romaji": "kenjitsu",
+              "meaningTr": "sağlam, istikrarlı",
+              "pos": "na-sıfatı",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Metne göre gerçek hayattaki kararların çoğu nasıldır?",
+          "options": [
+            "Tamamen siyah-beyazdır",
+            "İçinde çelişki veya uzlaşma barındırır",
+            "Her zaman kolaydır",
+            "Tamamen rastgeledir"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'何らかの矛盾や妥協を内包している' deniyor."
+        },
+        {
+          "questionTr": "Yazar neye saplanmamak gerektiğini söylüyor?",
+          "options": [
+            "Dayanaksız varsayımlara",
+            "Yeni fikirlere",
+            "Geçmiş deneyimlere",
+            "Bilimsel verilere"
+          ],
+          "correctIndex": 0,
+          "explanationTr": "'根拠のない前提にとらわれず' ifadesi bunu belirtir."
+        },
+        {
+          "questionTr": "'模索' (mosaku) kelimesinin anlamı nedir?",
+          "options": [
+            "Kesin sonuç",
+            "Arayış / çözüm arama",
+            "Reddetme",
+            "Erteleme"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'模索' el yordamıyla veya dikkatlice çözüm arayışı demektir."
+        }
+      ]
+    },
+    {
+      "id": "n1-03",
+      "level": "N1",
+      "titleJp": "儚さの中の美意識",
+      "titleKana": "はかなさのなかのびいしき",
+      "titleTr": "Geçiciliğin İçindeki Estetik",
+      "category": "Kültür",
+      "estimatedMinutes": 6,
+      "paragraphs": [
+        {
+          "jp": "日本の伝統的な美意識には、永遠不変のものよりも、移ろいやすく儚いものにこそ深い価値を見出す視点が根付いている。",
+          "tr": "Japonya'nın geleneksel estetik anlayışında, sonsuza dek değişmeyenlerden ziyade gelip geçici ve kırılgan olanlarda derin değer bulan bir bakış açısı kökleşmiştir.",
+          "tokens": [
+            {
+              "text": "儚い",
+              "reading": "はかない",
+              "romaji": "hakanai",
+              "meaningTr": "geçici, fani, kırılgan",
+              "pos": "i-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "価値",
+              "reading": "かち",
+              "romaji": "kachi",
+              "meaningTr": "değer",
+              "pos": "isim",
+              "saveable": true
+            },
+            {
+              "text": "視点",
+              "reading": "してん",
+              "romaji": "shiten",
+              "meaningTr": "bakış açısı",
+              "pos": "isim",
+              "saveable": true
+            }
+          ]
+        },
+        {
+          "jp": "満開の桜がわずか数日で散りゆく潔さに心を動かされるのは、限られた時間の中で培われる一回限りの輝きを知るからに他ならない。",
+          "tr": "Tam açmış sakuraların yalnızca birkaç gün içinde dökülüşündeki mert ve tereddütsüz güzellikten etkilenmemiz, sınırlı zamanda yeşeren o tek seferlik parıltıyı bilmemizdendir.",
+          "tokens": [
+            {
+              "text": "潔い",
+              "reading": "いさぎよい",
+              "romaji": "isagiyoi",
+              "meaningTr": "mert, tereddütsüz",
+              "pos": "i-sıfatı",
+              "saveable": true
+            },
+            {
+              "text": "培う",
+              "reading": "つちかう",
+              "romaji": "tsuchikau",
+              "meaningTr": "beslemek, geliştirmek",
+              "pos": "fiil",
+              "saveable": true
+            }
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "questionTr": "Geleneksel Japon estetik anlayışı en çok neyde derin değer bulur?",
+          "options": [
+            "Sonsuza dek değişmeyen yapılarda",
+            "Gelip geçici ve kırılgan olanlarda",
+            "Sadece büyük anıtlarda",
+            "Parlak renklerde"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'移ろいやすく儚いものにこそ深い価値を見出す' deniyor."
+        },
+        {
+          "questionTr": "Metinde buna hangi örnek veriliyor?",
+          "options": [
+            "Kış karı",
+            "Tam açıp birkaç günde dökülen sakuralar",
+            "Dağ zirveleri",
+            "Eski tapınaklar"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'満開の桜がわずか数日で散りゆく' örneği veriliyor."
+        },
+        {
+          "questionTr": "'儚い' (hakanai) sıfatının anlamı nedir?",
+          "options": [
+            "Kalıcı",
+            "Geçici / kırılgan",
+            "Ağır",
+            "Gürültülü"
+          ],
+          "correctIndex": 1,
+          "explanationTr": "'儚い' geçici, fani, kırılgan demektir."
+        }
+      ]
+    }
+  ]
+}
