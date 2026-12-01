@@ -44,11 +44,19 @@ fun KotobiLogoBadge(
 ) {
     val context = LocalContext.current
     val logoBitmap = remember(context) {
-        try {
-            BitmapFactory.decodeResource(context.resources, R.drawable.kotobi_logo)?.asImageBitmap()
-        } catch (_: Exception) {
-            null
+    try {
+        val options = BitmapFactory.Options().apply {
+            inScaled = false
+            inSampleSize = 16
         }
+
+        BitmapFactory.decodeResource(
+            context.resources,
+            R.drawable.kotobi_logo,
+            options
+        )?.asImageBitmap()
+    } catch (_: Exception) {
+        null
     }
 
     val shape = RoundedCornerShape(cornerRadius)
