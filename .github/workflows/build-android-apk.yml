@@ -19,13 +19,19 @@ jobs:
       - name: Gradle hazırla
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Kotobi logosunu Android ikonu yap (varsa)
+      - name: Kotobi logosunu Android ikonu yap
         run: |
+          python3 -m pip install --quiet pillow
           python3 - << 'PYEOF'
           import os
           from PIL import Image
 
-          candidates = ["public/kotobi-logo.jpg", "public/kotobi-logo.png", "kotobi-logo.jpg", "app/src/main/assets/kotobi-logo.jpg"]
+          candidates = [
+              "src/assets/kotobi-logo.jpg",
+              "public/kotobi-logo.jpg",
+              "kotobi-logo.jpg",
+              "app/src/main/assets/kotobi-logo.jpg"
+          ]
           logo_path = next((p for p in candidates if os.path.exists(p)), None)
           if logo_path:
               im = Image.open(logo_path).convert("RGBA")
@@ -39,10 +45,15 @@ jobs:
               for folder, sz in sizes.items():
                   out_dir = os.path.join("app/src/main/res", folder)
                   os.makedirs(out_dir, exist_ok=True)
+                  # Çakışma olmaması için varsa eski webp ikonlarını temizle
+                  for old in ["ic_launcher.webp", "ic_launcher_round.webp"]:
+                      old_p = os.path.join(out_dir, old)
+                      if os.path.exists(old_p):
+                          os.remove(old_p)
                   resized = im.resize((sz, sz), Image.Resampling.LANCZOS)
                   resized.save(os.path.join(out_dir, "ic_launcher.png"))
                   resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
-              print("Logo işlendi:", logo_path)
+              print("Kotobi ikonu başarıyla işlendi:", logo_path)
           else:
               print("Logo dosyası bulunamadı, mevcut ikon korunuyor.")
           PYEOF
