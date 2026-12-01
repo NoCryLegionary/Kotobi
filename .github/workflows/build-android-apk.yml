@@ -10,46 +10,22 @@ jobs:
       - name: Depoyu çek
         uses: actions/checkout@v4
 
-      - name: Node.js 22 kur
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Java 21 kur (Android Gradle için)
-        uses: actions/setup-java@v4
+      - name: Java 21 kur
+        uses: actions/setup-java@v5
         with:
           distribution: "temurin"
           java-version: "21"
 
-      - name: 4 VRM modelini APK içine çevrimdışı göm
-        run: |
-          mkdir -p public/models
-          cp -f app/src/main/assets/models/*.vrm public/models/
-          # APK içinde CDN yerine doğrudan yerel /models/*.vrm yolunu kullan
-          if [ -f src/data/costumes.ts ]; then
-            sed -i 's|https://cdn.jsdelivr.net/gh/NoCryLegionary/Kotobi@main/app/src/main/assets/models/|./models/|g' src/data/costumes.ts
-            sed -i 's|?v=[0-9]*||g' src/data/costumes.ts
-          fi
+      - name: Gradle hazırla
+        uses: gradle/actions/setup-gradle@v4
 
-      - name: Web uygulamasını derle
-        run: |
-          npm install
-          npm run build
-
-      - name: Capacitor Android projesini oluştur
-        run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          rm -rf android
-          npx cap add android
-          npx cap sync android
-
-      - name: Kotobi logosunu Android uygulama ikonu yap
+      - name: Kotobi logosunu Android ikonu yap (varsa)
         run: |
           python3 - << 'PYEOF'
           import os
           from PIL import Image
 
-          candidates = ["public/kotobi-logo.jpg", "public/kotobi-logo.png", "src/assets/kotobi-logo.jpg"]
+          candidates = ["public/kotobi-logo.jpg", "public/kotobi-logo.png", "kotobi-logo.jpg", "app/src/main/assets/kotobi-logo.jpg"]
           logo_path = next((p for p in candidates if os.path.exists(p)), None)
           if logo_path:
               im = Image.open(logo_path).convert("RGBA")
@@ -61,26 +37,28 @@ jobs:
                   "mipmap-xxxhdpi": 192
               }
               for folder, sz in sizes.items():
-                  out_dir = os.path.join("android/app/src/main/res", folder)
+                  out_dir = os.path.join("app/src/main/res", folder)
                   os.makedirs(out_dir, exist_ok=True)
                   resized = im.resize((sz, sz), Image.Resampling.LANCZOS)
                   resized.save(os.path.join(out_dir, "ic_launcher.png"))
                   resized.save(os.path.join(out_dir, "ic_launcher_round.png"))
-                  resized.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
-              print("Kotobi ikonu başarıyla işlendi:", logo_path)
+              print("Logo işlendi:", logo_path)
           else:
-              print("Logo dosyası bulunamadı, varsayılan ikon kullanılacak.")
+              print("Logo dosyası bulunamadı, mevcut ikon korunuyor.")
           PYEOF
 
-      - name: Android APK derle
+      - name: Native Android APK derle
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle assembleDebug --stacktrace
+          fi
 
       - name: APK dosyasını indirilebilir olarak yükle
         uses: actions/upload-artifact@v4
         with:
           name: Kotobi-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/*.apk
           retention-days: 14
