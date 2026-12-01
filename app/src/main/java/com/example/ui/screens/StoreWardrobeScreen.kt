@@ -167,91 +167,85 @@ fun StoreWardrobeScreen(
             }
         }
 
-        // Live 3D Wardrobe Showcase Stage
+        // Live 3D Wardrobe Showcase Stage (unobstructed full-body head-to-toe view)
         WashiCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("store_3d_stage_card"),
             contentPadding = PaddingValues(0.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(270.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-                                MaterialTheme.colorScheme.surfaceContainerLowest
-                            )
-                        )
-                    )
-            ) {
-                // Subtle Japanese kanji watermark
-                Text(
-                    text = previewCostume.accentLabelJp,
-                    style = JapaneseTextStyles.Watermark,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Box(
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 12.dp, end = 18.dp)
-                )
-
-                VrmAvatarCanvas(
-                    costumeId = previewCostume.id,
-                    lookAtX = lookAtX,
-                    lookAtY = lookAtY,
-                    dragTilt = 0f,
-                    greetingTrigger = greetingTrigger,
-                    emotion = emotion,
-                    isSpeaking = isSpeaking,
-                    isShowcaseMode = true,
-                    interceptTouchesInWebView = true,
-                    modifier = Modifier.fillMaxSize()
-                )
-
-                // Top-left previewing status badge
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val isEquipped = previewCostume.id == state.selectedCostumeId
-                    KotoBiPillBadge(
-                        text = if (isEquipped) {
-                            stringResource(R.string.store_equipped_badge)
-                        } else {
-                            stringResource(R.string.store_previewing_badge)
-                        },
-                        containerColor = if (isEquipped) {
-                            MaterialTheme.colorScheme.secondaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.primaryContainer
-                        },
-                        contentColor = if (isEquipped) {
-                            MaterialTheme.colorScheme.secondary
-                        } else {
-                            MaterialTheme.colorScheme.primary
-                        },
-                        icon = if (isEquipped) Icons.Filled.CheckCircle else Icons.Filled.Checkroom
-                    )
-                }
-
-                // Bottom title & lookAt interaction hint
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
                         .fillMaxWidth()
+                        .height(340.dp)
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0f),
-                                    MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.94f)
+                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                                    MaterialTheme.colorScheme.surfaceContainerLowest
                                 )
                             )
                         )
+                ) {
+                    // Subtle Japanese kanji watermark
+                    Text(
+                        text = previewCostume.accentLabelJp,
+                        style = JapaneseTextStyles.Watermark,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = 12.dp, end = 18.dp)
+                    )
+
+                    VrmAvatarCanvas(
+                        costumeId = previewCostume.id,
+                        lookAtX = lookAtX,
+                        lookAtY = lookAtY,
+                        dragTilt = 0f,
+                        greetingTrigger = greetingTrigger,
+                        emotion = emotion,
+                        isSpeaking = isSpeaking,
+                        isShowcaseMode = true,
+                        interceptTouchesInWebView = true,
+                        modifier = Modifier.fillMaxSize()
+                    )
+
+                    // Top-left previewing status badge
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        val isEquipped = previewCostume.id == state.selectedCostumeId
+                        KotoBiPillBadge(
+                            text = if (isEquipped) {
+                                stringResource(R.string.store_equipped_badge)
+                            } else {
+                                stringResource(R.string.store_previewing_badge)
+                            },
+                            containerColor = if (isEquipped) {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.primaryContainer
+                            },
+                            contentColor = if (isEquipped) {
+                                MaterialTheme.colorScheme.secondary
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
+                            icon = if (isEquipped) Icons.Filled.CheckCircle else Icons.Filled.Checkroom
+                        )
+                    }
+                }
+
+                // Title & lookAt interaction hint cleanly below the 3D stage (never covers shoes)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainerLowest)
                         .padding(horizontal = 16.dp, vertical = 12.dp)
                 ) {
                     Row(

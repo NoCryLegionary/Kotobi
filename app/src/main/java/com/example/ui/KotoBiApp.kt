@@ -66,15 +66,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -89,9 +92,11 @@ import com.example.R
 import com.example.model.KotoBiTab
 import com.example.model.StudyTimerStatus
 import com.example.model.UserProgressState
+import com.example.overlay.AndroidOverlayBridge
 import com.example.ui.components.FloatingCompanionOverlay
 import com.example.ui.components.KotoBiPillBadge
 import com.example.ui.components.KotoBiSettingsDialog
+import com.example.ui.components.KotobiLogoBadge
 import com.example.ui.components.WashiIconBadge
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ReadingScreen
@@ -156,12 +161,18 @@ private val KotoBiDestinations = listOf(
 
 @Composable
 fun KotoBiApp(
+    overlayOpenChatNonce: Int = 0,
+    overlayReturnedNonce: Int = 0,
     viewModel: KotoBiViewModel = viewModel()
 ) {
+    val context = LocalContext.current
     val progressState by viewModel.progressState.collectAsStateWithLifecycle()
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val timerStatus by viewModel.timerStatus.collectAsStateWithLifecycle()
     val streakBannerVisible by viewModel.streakCompletedBannerVisible.collectAsStateWithLifecycle()
+    val storyRewardBannerVisible by viewModel.storyRewardBannerVisible.collectAsStateWithLifecycle()
+    val openChatNonce by viewModel.openChatFromOverlayNonce.collectAsStateWithLifecycle()
+    val returnedFromOverlayNonce by viewModel.returnedFromOverlayNonce.collectAsStateWithLifecycle()
     val lookAt by viewModel.companionLookAt.collectAsStateWithLifecycle()
     val companionEmotion by viewModel.companionEmotion.collectAsStateWithLifecycle()
     val companionChatState by viewModel.companionChatState.collectAsStateWithLifecycle()
@@ -169,17 +180,59 @@ fun KotoBiApp(
     val lifecycleOwner = LocalLifecycleOwner.current
 
     var showSettingsDialog by remember { mutableStateOf(false) }
+    var logoPerchBounds by remember { mutableStateOf<Rect?>(null) }
+    var hasOverlayPermission by remember {
+        mutableStateOf(AndroidOverlayBridge.canDrawOverlays(context))
+    }
+    val latestProgressState by rememberUpdatedState(progressState)
+
+    LaunchedEffect(overlayOpenChatNonce) {
+        if (overlayOpenChatNonce > 0) {
+            viewModel.handleOverlayIntent(openChat = true, returnedFromOverlay = false)
+        }
+    }
+
+    LaunchedEffect(overlayReturnedNonce) {
+        if (overlayReturnedNonce > 0) {
+            viewModel.handleOverlayIntent(openChat = false, returnedFromOverlay = true)
+        }
+    }
 
     LaunchedEffect(showSettingsDialog) {
         viewModel.setSettingsOpen(showSettingsDialog)
+        if (showSettingsDialog) {
+            hasOverlayPermission = AndroidOverlayBridge.canDrawOverlays(context)
+        }
     }
 
-    // Pause study timer automatically when app moves to background, resume on foreground
-    DisposableEffect(lifecycleOwner) {
+    // Pause study timer in background & seamlessly hand off 3D companion to Android Overlay if enabled
+    DisposableEffect(lifecycleOwner, context) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_RESUME -> viewModel.onAppForegroundChanged(true)
-                Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP -> viewModel.onAppForegroundChanged(false)
+                Lifecycle.Event.ON_RESUME -> {
+                    viewModel.onAppForegroundChanged(true)
+                    hasOverlayPermission = AndroidOverlayBridge.canDrawOverlays(context)
+                    // Stop external overlay while inside KotoBi so in-app companion has sole ownership
+                    AndroidOverlayBridge.setOverlayEnabled(context, enabled = false)
+                }
+                Lifecycle.Event.ON_PAUSE -> {
+                    viewModel.onAppForegroundChanged(false)
+                }
+                Lifecycle.Event.ON_STOP -> {
+                    viewModel.onAppForegroundChanged(false)
+                    val s = latestProgressState
+                    if (s.androidOverlayEnabled && AndroidOverlayBridge.canDrawOverlays(context)) {
+                        AndroidOverlayBridge.setOverlayEnabled(
+                            context = context,
+                            enabled = true,
+                            costumeId = s.selectedCostumeId,
+                            mood = s.companionMood,
+                            streakDays = s.streakDays,
+                            poutDaysLeft = s.poutDaysLeft,
+                            roamingEnabled = s.autonomousRoamingEnabled
+                        )
+                    }
+                }
                 else -> Unit
             }
         }
@@ -191,6 +244,18 @@ fun KotoBiApp(
 
     BackHandler(enabled = selectedTab != KotoBiTab.HOME) {
         viewModel.selectTab(KotoBiTab.HOME)
+    }
+
+    val companionQuickReplies = remember(progressState.companionMood) {
+        viewModel.getCompanionQuickReplies(progressState.companionMood)
+    }
+    val companionOpeningGreeting = remember(
+        progressState.companionMood,
+        progressState.streakDays,
+        progressState.poutDaysLeft,
+        progressState.selectedCostumeId
+    ) {
+        viewModel.getCompanionTimeGreeting(progressState)
     }
 
     // Observe all user touch/key interactions without consuming them to reset idle timer AND drive 3D LookAt
@@ -232,7 +297,8 @@ fun KotoBiApp(
                         selectedTab = selectedTab,
                         state = progressState,
                         onSelectTab = viewModel::selectTab,
-                        onOpenSettings = { showSettingsDialog = true }
+                        onOpenSettings = { showSettingsDialog = true },
+                        onLogoBoundsChanged = { logoPerchBounds = it }
                     )
                     VerticalDivider(
                         thickness = 1.dp,
@@ -264,7 +330,8 @@ fun KotoBiApp(
                     topBar = {
                         KotoBiMobileTopBar(
                             state = progressState,
-                            onOpenSettings = { showSettingsDialog = true }
+                            onOpenSettings = { showSettingsDialog = true },
+                            onLogoBoundsChanged = { logoPerchBounds = it }
                         )
                     },
                     bottomBar = {
@@ -295,42 +362,76 @@ fun KotoBiApp(
                     emotion = companionEmotion,
                     isSpeaking = speakingText != null,
                     chatUiState = companionChatState,
+                    quickReplies = companionQuickReplies,
+                    openingGreeting = companionOpeningGreeting,
+                    onRequestTapGreeting = { viewModel.getCompanionTapGreeting(latestProgressState) },
                     lookAtX = lookAt.first,
                     lookAtY = lookAt.second,
                     bottomInsetDp = if (useSidebar) 20f else 92f,
+                    logoPerchBounds = logoPerchBounds,
+                    externalOpenChatNonce = openChatNonce,
+                    externalDismissedFromOverlayNonce = returnedFromOverlayNonce,
                     onSendMessage = viewModel::sendCompanionMessage,
                     onClearChat = viewModel::clearCompanionChat,
                     onDismissChatError = viewModel::clearCompanionChatError,
                     onApplyDevPreset = viewModel::applyMoodDevPreset,
                     onSpeakJapanese = { text -> viewModel.speakJapanese(text) },
-                    onOpenWardrobe = { viewModel.selectTab(KotoBiTab.STORE) }
+                    onOpenWardrobe = { viewModel.selectTab(KotoBiTab.STORE) },
+                    onTripleTapReturnHome = { viewModel.selectTab(KotoBiTab.HOME) }
                 )
             }
         }
 
-        // Celebratory terracotta notification when today's streak goal is completed
-        AnimatedVisibility(
-            visible = streakBannerVisible,
-            enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
-            exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut(),
+        // Celebratory terracotta notification when today's streak goal or a story (+15 Sakura Coin) is completed
+        Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .padding(horizontal = 16.dp, vertical = 12.dp)
-                .widthIn(max = 460.dp)
+                .widthIn(max = 460.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            StreakCompletedNotificationBanner(
-                streakDays = progressState.streakDays,
-                onDismiss = viewModel::dismissStreakBanner
-            )
+            AnimatedVisibility(
+                visible = streakBannerVisible,
+                enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut()
+            ) {
+                StreakCompletedNotificationBanner(
+                    streakDays = progressState.streakDays,
+                    onDismiss = viewModel::dismissStreakBanner
+                )
+            }
+
+            AnimatedVisibility(
+                visible = storyRewardBannerVisible,
+                enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut()
+            ) {
+                StoryRewardNotificationBanner(
+                    onDismiss = viewModel::dismissStoryRewardBanner
+                )
+            }
         }
     }
 
     if (showSettingsDialog) {
         KotoBiSettingsDialog(
             showFloatingCompanion = progressState.showFloatingCompanion,
+            autonomousRoamingEnabled = progressState.autonomousRoamingEnabled,
+            androidOverlayEnabled = progressState.androidOverlayEnabled,
+            hasOverlayPermission = hasOverlayPermission,
             dailyGoalMinutes = progressState.dailyGoalMinutes,
             onToggleFloatingCompanion = viewModel::setShowFloatingCompanion,
+            onToggleAutonomousRoaming = viewModel::setAutonomousRoamingEnabled,
+            onToggleAndroidOverlay = { enabled ->
+                viewModel.setAndroidOverlayEnabled(enabled)
+                if (!enabled) {
+                    AndroidOverlayBridge.setOverlayEnabled(context, enabled = false)
+                }
+            },
+            onRequestOverlayPermission = {
+                AndroidOverlayBridge.openOverlayPermissionSettings(context)
+            },
             onSelectDailyGoal = viewModel::updateDailyGoal,
             onDismiss = { showSettingsDialog = false }
         )
@@ -380,6 +481,62 @@ private fun StreakCompletedNotificationBanner(
             IconButton(
                 onClick = onDismiss,
                 modifier = Modifier.testTag("dismiss_streak_banner_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.home_goal_cancel),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StoryRewardNotificationBanner(
+    onDismiss: () -> Unit
+) {
+    Surface(
+        onClick = onDismiss,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("story_reward_banner"),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary),
+        shadowElevation = 6.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            WashiIconBadge(
+                icon = Icons.Filled.LocalFlorist,
+                containerColor = MaterialTheme.colorScheme.secondary,
+                iconColor = MaterialTheme.colorScheme.onSecondary,
+                size = 40.dp
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.story_reward_banner),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.secondary
+                )
+                Text(
+                    text = stringResource(R.string.store_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("dismiss_story_reward_banner_button")
             ) {
                 Icon(
                     imageVector = Icons.Filled.Close,
@@ -507,7 +664,8 @@ private fun KotoBiTabContent(
 @Composable
 private fun KotoBiMobileTopBar(
     state: UserProgressState,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onLogoBoundsChanged: (Rect) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -518,7 +676,7 @@ private fun KotoBiMobileTopBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+                .padding(start = 18.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -526,19 +684,11 @@ private fun KotoBiMobileTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MaterialTheme.colorScheme.primary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "言",
-                        style = JapaneseTextStyles.SubtleLabel.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                }
+                KotobiLogoBadge(
+                    size = 38.dp,
+                    cornerRadius = 11.dp,
+                    onBoundsChanged = onLogoBoundsChanged
+                )
                 Column {
                     Text(
                         text = stringResource(R.string.app_name),
@@ -546,8 +696,8 @@ private fun KotoBiMobileTopBar(
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "言葉と日々",
-                        style = JapaneseTextStyles.Furigana,
+                        text = stringResource(R.string.kotobi_brand_subtitle),
+                        style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -644,7 +794,8 @@ private fun KotoBiDesktopSidebar(
     selectedTab: KotoBiTab,
     state: UserProgressState,
     onSelectTab: (KotoBiTab) -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onLogoBoundsChanged: (Rect) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -665,21 +816,14 @@ private fun KotoBiDesktopSidebar(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.weight(1f)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.primary),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "言",
-                            style = JapaneseTextStyles.SubtleLabel.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
-                    }
+                    KotobiLogoBadge(
+                        size = 42.dp,
+                        cornerRadius = 12.dp,
+                        onBoundsChanged = onLogoBoundsChanged
+                    )
                     Column {
                         Text(
                             text = stringResource(R.string.app_name),
@@ -687,9 +831,11 @@ private fun KotoBiDesktopSidebar(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "言葉と日々",
-                            style = JapaneseTextStyles.Furigana,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = stringResource(R.string.kotobi_brand_subtitle),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

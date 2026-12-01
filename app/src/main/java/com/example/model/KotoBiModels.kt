@@ -177,7 +177,8 @@ data class StoryToken(
     val romaji: String,
     val meaningTr: String,
     val grammarRoleTr: String,
-    val isPunctuation: Boolean = false
+    val isPunctuation: Boolean = false,
+    val saveable: Boolean = !isPunctuation
 )
 
 data class StorySentence(
@@ -339,6 +340,7 @@ data class CostumeItem(
     val nameJp: String,
     val descriptionTr: String,
     val modelUrl: String,
+    val fallbackModelUrl: String = "",
     val pricing: CostumePricing,
     val tagTr: String,
     val accentLabelJp: String
@@ -374,11 +376,23 @@ enum class CompanionTestPreset {
     FLIRTY_DAY_14
 }
 
+enum class VrmPoseMode(val code: String) {
+    IDLE("idle"),
+    WALK("walk"),
+    SIT_SWING("sit_swing")
+}
+
+data class CompanionQuickReply(
+    val label: String,
+    val text: String
+)
+
 data class CompanionChatMessage(
     val id: String,
     val isUser: Boolean,
     val reply: String,
     val japanesePhrase: String = "",
+    val romaji: String = "",
     val turkishHint: String = "",
     val emotion: CompanionEmotion = CompanionEmotion.NEUTRAL,
     val timestampMillis: Long
@@ -387,6 +401,7 @@ data class CompanionChatMessage(
 data class CompanionReplyPayload(
     val reply: String,
     val japanesePhrase: String,
+    val romaji: String = "",
     val turkishHint: String,
     val emotion: CompanionEmotion
 )
@@ -410,6 +425,8 @@ data class UserProgressState(
     val unlockedCostumeIds: Set<String> = setOf("uniform"),
     val selectedCostumeId: String = "uniform",
     val showFloatingCompanion: Boolean = true,
+    val autonomousRoamingEnabled: Boolean = true,
+    val androidOverlayEnabled: Boolean = false,
     val learnedWordIds: Set<String> = emptySet(),
     val readStoryIds: Set<String> = emptySet(),
     val practicedCharacterIds: Set<String> = emptySet(),

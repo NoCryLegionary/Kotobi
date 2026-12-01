@@ -239,10 +239,25 @@
     <string name="settings_title">Ayarlar</string>
     <string name="settings_cd">Ayarları aç</string>
     <string name="settings_companion_title">Karakteri Ekranda Göster</string>
-    <string name="settings_companion_subtitle">Sağ alt köşede yüzen 3D anime karakterini göster veya gizle</string>
+    <string name="settings_companion_subtitle">Yüzen 3D anime karakterini göster veya gizle</string>
+    <string name="settings_roaming_title">Karakter Ekranda Kendi Kendine Gezsin</string>
+    <string name="settings_roaming_subtitle">Yuki ekran kenarlarında gezinir, Kotobi logosuna oturup ayak sallar</string>
+    <string name="settings_overlay_title">Uygulama Dışında Telefon Ekranında Gezsin (Android Overlay)</string>
+    <string name="settings_overlay_subtitle_granted">Diğer uygulamaların üzerinde görünme izni aktif — 2 tıkla KotoBi\'yi aç, 3 tıkla geri dön</string>
+    <string name="settings_overlay_subtitle_needs_perm">Android \"Diğer uygulamaların üzerinde göster\" izni gerekir; açınca izin ekranı açılır</string>
+    <string name="settings_overlay_grant_action">İzni Aç</string>
     <string name="settings_goal_title">Günlük Çalışma Hedefi</string>
     <string name="settings_goal_subtitle">Aktif alıştırmalarda tamamlanacak hedef süre (+5 Sakura Coin)</string>
     <string name="settings_close">Tamam</string>
+
+    <!-- Floating Companion Gestures & Logo -->
+    <string name="kotobi_brand_subtitle">Kotobi — Japonca Öğren</string>
+    <string name="kotobi_logo_cd">Kotobi logosu</string>
+    <string name="companion_returned_pill">Karakter KotoBi\'ye geri döndü (tekrar çağırmak için dokun)</string>
+    <string name="companion_perch_badge">Logo üstünde izliyor</string>
+    <string name="story_reward_banner">Hikaye tamamlandı! (+15 Sakura Coin)</string>
+    <string name="overlay_notification_title">Yuki ekranda geziniyor</string>
+    <string name="overlay_notification_text">2 tıkla KotoBi\'yi aç, 3 tıkla uygulamaya geri gönder</string>
 
     <!-- VRM Loader -->
     <string name="vrm_loading_model">3D model yükleniyor…</string>

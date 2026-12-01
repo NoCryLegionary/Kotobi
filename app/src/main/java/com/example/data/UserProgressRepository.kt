@@ -44,6 +44,7 @@ private const val TAG = "UserProgressRepo"
 private const val MILLIS_PER_DAY = 86_400_000L
 private const val DEFAULT_DAILY_GOAL_MINUTES = 15
 private const val DAILY_GOAL_SAKURA_COIN_REWARD = 5
+private const val STORY_COMPLETE_SAKURA_COIN_REWARD = 15
 private const val MAX_COMPANION_CHAT_MESSAGES = 20
 
 private val Context.kotobiLocalStorage: DataStore<Preferences> by preferencesDataStore(
@@ -64,6 +65,8 @@ class UserProgressRepository(private val context: Context) {
         val UNLOCKED_COSTUME_IDS = stringSetPreferencesKey("unlocked_costume_ids")
         val SELECTED_COSTUME_ID = stringPreferencesKey("selected_costume_id")
         val SHOW_FLOATING_COMPANION = booleanPreferencesKey("show_floating_companion")
+        val AUTONOMOUS_ROAMING_ENABLED = booleanPreferencesKey("autonomous_roaming_enabled")
+        val ANDROID_OVERLAY_ENABLED = booleanPreferencesKey("android_overlay_enabled")
         val LEARNED_WORD_IDS = stringSetPreferencesKey("learned_word_ids")
         val READ_STORY_IDS = stringSetPreferencesKey("read_story_ids")
         val PRACTICED_CHARACTER_IDS = stringSetPreferencesKey("practiced_character_ids")
@@ -142,6 +145,8 @@ class UserProgressRepository(private val context: Context) {
             unlockedCostumeIds = unlockedCostumes,
             selectedCostumeId = selectedCostume,
             showFloatingCompanion = prefs[Keys.SHOW_FLOATING_COMPANION] ?: true,
+            autonomousRoamingEnabled = prefs[Keys.AUTONOMOUS_ROAMING_ENABLED] ?: true,
+            androidOverlayEnabled = prefs[Keys.ANDROID_OVERLAY_ENABLED] ?: false,
             learnedWordIds = prefs[Keys.LEARNED_WORD_IDS] ?: emptySet(),
             readStoryIds = prefs[Keys.READ_STORY_IDS] ?: emptySet(),
             practicedCharacterIds = prefs[Keys.PRACTICED_CHARACTER_IDS] ?: emptySet(),
@@ -343,6 +348,18 @@ class UserProgressRepository(private val context: Context) {
     suspend fun setShowFloatingCompanion(show: Boolean) {
         context.kotobiLocalStorage.edit { prefs ->
             prefs[Keys.SHOW_FLOATING_COMPANION] = show
+        }
+    }
+
+    suspend fun setAutonomousRoamingEnabled(enabled: Boolean) {
+        context.kotobiLocalStorage.edit { prefs ->
+            prefs[Keys.AUTONOMOUS_ROAMING_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setAndroidOverlayEnabled(enabled: Boolean) {
+        context.kotobiLocalStorage.edit { prefs ->
+            prefs[Keys.ANDROID_OVERLAY_ENABLED] = enabled
         }
     }
 
@@ -570,16 +587,27 @@ class UserProgressRepository(private val context: Context) {
         }
     }
 
-    suspend fun markStoryRead(storyId: String, storyTitle: String, readMinutes: Int) {
+    /**
+     * Marks a story as read and awards +15 Sakura Coin on its first-time completion.
+     * @return true if this was the first time completing the story (and +15 coins were awarded).
+     */
+    suspend fun markStoryRead(storyId: String, storyTitle: String, readMinutes: Int): Boolean {
+        var awardedCoins = false
         context.kotobiLocalStorage.edit { prefs ->
             val current = prefs[Keys.READ_STORY_IDS]?.toMutableSet() ?: mutableSetOf()
-            current.add(storyId)
+            val isFirstCompletion = current.add(storyId)
             prefs[Keys.READ_STORY_IDS] = current
             prefs[Keys.LAST_READ_STORY_ID] = storyId
             prefs[Keys.LAST_ACTIVITY_TAB] = KotoBiTab.READING.route
             prefs[Keys.LAST_ACTIVITY_TITLE] = storyTitle
             prefs[Keys.LAST_ACTIVITY_SUBTITLE] = "Okuma & Hikayeler • $readMinutes dk okuma"
+            if (isFirstCompletion) {
+                prefs[Keys.SAKURA_COINS] =
+                    (prefs[Keys.SAKURA_COINS] ?: 0).coerceAtLeast(0) + STORY_COMPLETE_SAKURA_COIN_REWARD
+                awardedCoins = true
+            }
         }
+        return awardedCoins
     }
 
     suspend fun markCharacterPracticed(charId: String, character: String, meaningTr: String) {
@@ -975,6 +1003,7 @@ class UserProgressRepository(private val context: Context) {
                         isUser = obj.optBoolean("isUser", false),
                         reply = reply,
                         japanesePhrase = obj.optString("japanesePhrase", ""),
+                        romaji = obj.optString("romaji", ""),
                         turkishHint = obj.optString("turkishHint", ""),
                         emotion = CompanionEmotion.fromCode(obj.optString("emotion")),
                         timestampMillis = obj.optLong("timestampMillis", 0L)
@@ -997,6 +1026,7 @@ class UserProgressRepository(private val context: Context) {
                     put("isUser", msg.isUser)
                     put("reply", msg.reply)
                     put("japanesePhrase", msg.japanesePhrase)
+                    put("romaji", msg.romaji)
                     put("turkishHint", msg.turkishHint)
                     put("emotion", msg.emotion.code)
                     put("timestampMillis", msg.timestampMillis)

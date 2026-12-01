@@ -1304,8 +1304,23 @@ object ReadingContent {
         )
     )
 
+    @Volatile
+    private var loadedJsonStories: List<ReadingStory>? = null
+
+    fun initialize(context: android.content.Context) {
+        if (loadedJsonStories == null) {
+            val fromJson = StoriesRepository.loadStories(context)
+            if (fromJson.isNotEmpty()) {
+                loadedJsonStories = fromJson
+            }
+        }
+    }
+
+    val activeStories: List<ReadingStory>
+        get() = loadedJsonStories ?: stories
+
     fun allStories(customStories: List<ReadingStory>): List<ReadingStory> =
-        customStories + stories
+        customStories + activeStories
 
     fun storiesFor(
         level: JlptLevel,

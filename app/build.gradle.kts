@@ -66,7 +66,7 @@ android {
   testOptions { unitTests { isIncludeAndroidResources = true } }
   sourceSets {
     getByName("main") {
-      assets.srcDir("src/data")
+      assets.srcDir("../src/data")
     }
   }
   dependenciesInfo {

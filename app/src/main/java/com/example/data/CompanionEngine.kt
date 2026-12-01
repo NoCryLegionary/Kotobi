@@ -1,375 +1,789 @@
 package com.example.data
 
+import android.content.Context
+import android.util.Log
 import com.example.model.CompanionEmotion
 import com.example.model.CompanionMood
+import com.example.model.CompanionQuickReply
 import com.example.model.CompanionReplyPayload
 import com.example.model.UserProgressState
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Calendar
 import java.util.Locale
-import java.util.concurrent.atomic.AtomicInteger
+
+private const val TAG = "CompanionEngine"
+
+private data class DialogueLine(
+    val reply: String,
+    val japanesePhrase: String,
+    val romaji: String,
+    val turkishHint: String,
+    val emotion: CompanionEmotion
+)
+
+private data class CompanionDialoguePack(
+    val quickReplies: Map<String, List<CompanionQuickReply>>,
+    val intentKeywords: Map<String, List<String>>,
+    val timeGreetings: Map<String, Map<String, List<DialogueLine>>>,
+    val costumeReactions: Map<String, Map<String, List<DialogueLine>>>,
+    val teachWordTemplates: Map<String, List<DialogueLine>>,
+    val dialogues: Map<String, Map<String, List<DialogueLine>>>
+)
 
 /**
- * 100% offline local companion personality engine (companionEngine).
- * Drives Yuki's Turkish + Japanese dialogue, mood state machine (Trip / Normal / Cilveli),
- * quick reaction chips, and 3D VRM facial expressions with zero external API calls.
+ * 100% offline, zero-AI Two-Layer Companion Behaviour & Dialogue Engine:
+ *
+ * - **Layer 1 (`companionDialogues.json`)**:
+ *   Mood-aware (`pouting`, `neutral`, `flirty`) quick replies, hourly `timeGreetings`,
+ *   4 costume reactions (`uniform`, `sailor`, `kimono`, `gacha`), 12 intent rules + dialogues,
+ *   and `teachWordTemplates`. Interpolates `{streak}`, `{minutes}`, `{jlpt}`, `{costume}`,
+ *   `{poutDays}`, `{wordKanji}`, `{wordKana}`, `{wordRomaji}`, `{wordTr}`, `{wordJlpt}`, and
+ *   remembers the last 5 replies to avoid repetition.
+ *
+ * - **Layer 2 (Topic Extraction + 6.3 MB `dictionary.json` Instant Sentence Generator)**:
+ *   Lazily indexes all 39,004+ offline words via [OfflineDictionaryRepository], normalizes
+ *   Turkish diacritics & strips suffixes, answers `"X ne demek?"` / `"X japonca nasıl?"`,
+ *   synthesizes POS & mood-aware contextual responses for `"X istiyorum"`, `"X seviyorum"`,
+ *   `"X yedim/içtim/yaptım/gördüm"`, and keeps short-term memory (`lastTopic`, `lastWord`)
+ *   for follow-ups (`"bir tane daha"`, `"okunuşu ne?"`, `"örnek ver"`).
  */
-class CompanionEngine {
+class CompanionEngine(private val context: Context) {
 
-    private val trLocale = Locale("tr", "TR")
-    private val turnCounter = AtomicInteger(0)
+    @Volatile
+    private var cachedPack: CompanionDialoguePack? = null
 
-    private enum class ChatIntent {
-        GREETING,
-        MOTIVATION,
-        APOLOGY,
-        COSTUME,
-        WORD_TIP,
-        STREAK_STATUS,
-        TIRED_OR_HARD,
-        COMPLIMENT_FLIRT,
-        GOODBYE,
-        GENERAL
+    private val recentReplies = ArrayDeque<String>(6)
+    private var lastTopic: String? = null
+    private var lastWord: DictWord? = null
+    private var teachWordIndex: Int = 0
+
+    private val stopWords = setOf(
+        "ben", "sen", "biz", "siz", "bu", "su", "o", "bir", "ve", "ile", "icin", "gibi", "ama",
+        "fakat", "cok", "az", "daha", "en", "mi", "mu", "mı", "mü", "ne", "nasil", "neden",
+        "demek", "japonca", "turkce", "kelime", "kelimesi", "anlami", "nedir", "soyle", "yaz",
+        "istiyorum", "isterim", "seviyorum", "severim", "bayiliyorum", "yedim", "ictim", "yaptim",
+        "gordum", "aldim", "gittim", "okudum", "bugun", "dun", "yarin", "simdi", "biraz", "bana",
+        "sana", "yuki", "lutfen", "hadi", "ya", "da", "de", "ki", "var", "yok", "oldu", "olsun"
+    )
+
+    private val drinkKeywords = setOf(
+        "kahve", "cay", "su", "sut", "meyve suyu", "kola", "limonata", "matcha", "bira", "sarap",
+        "sake", "espresso", "latte", "icecek", "soda", "ayran"
+    )
+
+    private val foodKeywords = setOf(
+        "ramen", "susi", "sushi", "yemek", "pilav", "ekmek", "pasta", "kek", "dondurma", "elma",
+        "muz", "cilek", "balık", "balik", "et", "tavuk", "corba", "pizza", "hamburger", "cikolata",
+        "tatli", "kahvalti", "onigiri", "mochi", "udon", "soba", "tempura", "curry", "kori"
+    )
+
+    fun getQuickReplies(mood: CompanionMood): List<CompanionQuickReply> {
+        val pack = loadPack()
+        return pack.quickReplies[mood.code].orEmpty()
+    }
+
+    fun getTimeGreeting(state: UserProgressState): CompanionReplyPayload {
+        val pack = loadPack()
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        val period = when (hour) {
+            in 5..11 -> "morning"
+            in 12..17 -> "afternoon"
+            else -> "night"
+        }
+        val lines = pack.timeGreetings[state.companionMood.code]?.get(period).orEmpty()
+        val chosen = pickNonRepeating(lines) ?: fallbackLineForMood(state.companionMood)
+        return materialize(chosen, state)
+    }
+
+    fun getCostumeReaction(costumeId: String, state: UserProgressState): CompanionReplyPayload {
+        val pack = loadPack()
+        val lines = pack.costumeReactions[costumeId]?.get(state.companionMood.code).orEmpty()
+        val chosen = pickNonRepeating(lines) ?: fallbackLineForMood(state.companionMood)
+        return materialize(chosen, state)
+    }
+
+    /**
+     * Concise mood-appropriate greeting for Single Tap on the floating 3D companion.
+     */
+    fun getTapGreeting(state: UserProgressState): CompanionReplyPayload {
+        val pool = when (state.companionMood) {
+            CompanionMood.POUTING -> listOf(
+                DialogueLine("Humph! Dokunup durma, ders çalış! ({poutDays} gün tribin var)", "ちょっと！勉強してよ！", "Chotto! Benkyou shite yo!", "Hey! Ders çalış artık!", CompanionEmotion.POUT),
+                DialogueLine("B-baka! Serini kurtarmadan bana öyle sevimli davranma!", "バカ！もう知らない！", "Baka! Mou shiranai!", "Şapşal! Küsüm sana!", CompanionEmotion.ANGRY),
+                DialogueLine("Gözüm üstünde... Bugün {minutes} dk yaptın, devam et!", "ちゃんと見てるからね！", "Chanto miteru kara ne!", "Seni yakından izliyorum!", CompanionEmotion.POUT)
+            )
+            CompanionMood.NEUTRAL -> listOf(
+                DialogueLine("Merhaba! Bugün {jlpt} çalışmaya hazır mısın?", "こんにちは！頑張ろうね！", "Konnichiwa! Ganbarou ne!", "Merhaba! Gayret edelim!", CompanionEmotion.HAPPY),
+                DialogueLine("Selam! İki kez dokunursan sohbeti açabiliriz!", "やあ！今日もいい調子だね！", "Yaa! Kyou mo ii choushi da ne!", "Selam! Bugün de harika gidiyorsun!", CompanionEmotion.HAPPY),
+                DialogueLine("Yanındayım! Biraz kelime veya hikaye bakalım mı?", "一緒に勉強しよう！", "Issho ni benkyou shiyou!", "Birlikte çalışalım!", CompanionEmotion.HAPPY)
+            )
+            CompanionMood.FLIRTY -> listOf(
+                DialogueLine("Hehe~ Beni çağırdığını biliyordum! {streak} günlük serimiz harika ✨", "呼んだ？会いたかったよ！", "Yonda? Aitakatta yo!", "Beni mi çağırdın? Seni özlemiştim!", CompanionEmotion.BLUSH),
+                DialogueLine("Bana dokununca kalbim hızlanıyor~ Bugün de hep yanındayım!", "えへへ、ずっとそばにいるよ。", "Ehehe, zutto soba ni iru yo.", "Hehe, hep yanındayım.", CompanionEmotion.BLUSH),
+                DialogueLine("Seninle çalışmak en sevdiğim şey~ 2 tıkla sohbete gel!", "今日も大好きだよ！", "Kyou mo daisuki da yo!", "Bugün de seni çok seviyorum!", CompanionEmotion.BLUSH)
+            )
+        }
+        val chosen = pickNonRepeating(pool) ?: pool.first()
+        return materialize(chosen, state)
     }
 
     fun generateReply(
         userMessage: String,
         state: UserProgressState
     ): CompanionReplyPayload {
-        val intent = detectIntent(userMessage)
-        val costume = CostumeCatalog.byId(state.selectedCostumeId)
-        val turn = turnCounter.getAndIncrement()
+        val pack = loadPack()
+        val dict = OfflineDictionaryRepository.getIndex(context)
+        val norm = OfflineDictionaryRepository.normalizeTurkish(userMessage)
+        val ascii = OfflineDictionaryRepository.foldTurkishDiacritics(norm)
 
-        return when (state.companionMood) {
-            CompanionMood.POUTING -> buildPoutingReply(intent, state, costume.nameTr, turn)
-            CompanionMood.NEUTRAL -> buildNeutralReply(intent, state, costume.nameTr, turn)
-            CompanionMood.FLIRTY -> buildFlirtyReply(intent, state, costume.nameTr, turn)
+        // 0. Short-term memory follow-ups ("okunuşu ne?", "örnek ver", "bir tane daha")
+        handleFollowUp(ascii, state, pack, dict)?.let { return it }
+
+        // 1. Dictionary explicit query ("X ne demek?", "X japonca nasıl?", "japonca X")
+        handleDictionaryQuery(userMessage, norm, ascii, state, dict)?.let { return it }
+
+        // 2. Contextual pattern generator ("X istiyorum", "X seviyorum", "X yedim/içtim/yaptım/gördüm")
+        handleContextualTopicSentence(norm, ascii, state, dict)?.let { return it }
+
+        // 3. Layer 1: Intent detection against companionDialogues.json (12 intents)
+        val matchedIntent = detectIntentFromPack(ascii, pack)
+        if (matchedIntent != null) {
+            if (matchedIntent == "teach_word") {
+                return buildTeachWordReply(state, pack, dict)
+            }
+            if (matchedIntent == "compliment_outfit") {
+                val costumeLines = pack.costumeReactions[state.selectedCostumeId]?.get(state.companionMood.code).orEmpty()
+                val intentLines = pack.dialogues[state.companionMood.code]?.get("compliment_outfit").orEmpty()
+                val combined = (costumeLines + intentLines)
+                pickNonRepeating(combined)?.let { return materialize(it, state) }
+            }
+            val lines = pack.dialogues[state.companionMood.code]?.get(matchedIntent).orEmpty()
+            pickNonRepeating(lines)?.let { return materialize(it, state) }
         }
+
+        // 4. Layer 2 fallback: Extract any recognizable topic word from the 6.3 MB dictionary!
+        extractTopicWord(norm, dict)?.let { (topicTr, word) ->
+            lastTopic = topicTr
+            lastWord = word
+            return buildTopicCommentReply(topicTr, word, state)
+        }
+
+        // 5. Layer 1 fallback lines from companionDialogues.json
+        val fallbackLines = pack.dialogues[state.companionMood.code]?.get("fallback").orEmpty()
+        val chosen = pickNonRepeating(fallbackLines) ?: fallbackLineForMood(state.companionMood)
+        return materialize(chosen, state)
     }
 
-    private fun detectIntent(raw: String): ChatIntent {
-        val text = raw.lowercase(trLocale)
-        return when {
-            containsAny(text, "özür", "ozur", "kusura", "affet", "barış", "baris", "pardon", "gomen", "sumimasen") ->
-                ChatIntent.APOLOGY
-            containsAny(text, "kostüm", "kostum", "kıyafet", "kiyafet", "üniforma", "uniforma", "kimono", "sailor", "gacha", "yakış", "yakis", "giy") ->
-                ChatIntent.COSTUME
-            containsAny(text, "kelime", "ifade", "öğret", "ogret", "ders", "jlpt", "kanji", "gramer", "dilbilgisi", "cümle", "cumle") ->
-                ChatIntent.WORD_TIP
-            containsAny(text, "motivasyon", "motive", "cesaret", "destek", "gaz", "çalışam", "calisam", "ganbatte") ->
-                ChatIntent.MOTIVATION
-            containsAny(text, "seri", "streak", "süre", "sure", "hedef", "ilerleme", "kaç gün", "kac gun") ->
-                ChatIntent.STREAK_STATUS
-            containsAny(text, "yoruldum", "zor", "bıktım", "biktim", "yapamıyorum", "yapamiyorum", "uykum", "sıkıldım", "sikildim") ->
-                ChatIntent.TIRED_OR_HARD
-            containsAny(text, "seviyorum", "tatlı", "tatli", "güzel", "guzel", "harikasın", "harikasin", "aşk", "ask", "kawaii", "suki", "canım", "canim") ->
-                ChatIntent.COMPLIMENT_FLIRT
-            containsAny(text, "görüşürüz", "gorusuruz", "hoşça", "hosca", "bay", "iyi geceler", "oyasumi", "mata ne", "çıkıyorum", "cikiyorum") ->
-                ChatIntent.GOODBYE
-            containsAny(text, "merhaba", "selam", "nasılsın", "nasilsin", "günaydın", "gunaydin", "iyi akşamlar", "konnichiwa", "ohayou", "hey", "naber") ->
-                ChatIntent.GREETING
-            else -> ChatIntent.GENERAL
-        }
-    }
-
-    private fun buildPoutingReply(
-        intent: ChatIntent,
+    private fun handleFollowUp(
+        ascii: String,
         state: UserProgressState,
-        costumeName: String,
-        turn: Int
-    ): CompanionReplyPayload {
-        val daysLeft = state.poutDaysLeft.coerceAtLeast(1)
-        val studied = state.formattedStudiedTime
-        val goal = state.formattedGoalTime
+        pack: CompanionDialoguePack,
+        dict: DictionaryIndex
+    ): CompanionReplyPayload? {
+        val prevWord = lastWord
+        val isAnother = ascii.contains("bir tane daha") || ascii.contains("baska kelime") ||
+            ascii.contains("yenisini") || ascii == "daha" || ascii == "devam"
+        if (isAnother) {
+            return buildTeachWordReply(state, pack, dict)
+        }
 
-        return when (intent) {
-            ChatIntent.GREETING -> pick(
-                turn,
+        val isReadingQuery = ascii.contains("okunusu") || ascii.contains("nasil okun") || ascii.contains("romaji") || ascii.contains("telaffuz")
+        if (isReadingQuery && prevWord != null) {
+            val romaji = prevWord.romaji.ifBlank { prevWord.kana }
+            val reply = when (state.companionMood) {
+                CompanionMood.POUTING -> "Az önce söyledim ya! **${prevWord.kanji}** kelimesi **${prevWord.kana}** (*$romaji*) diye okunur. Dikkatli dinle, baka!"
+                CompanionMood.NEUTRAL -> "**${prevWord.kanji}** kelimesinin okunuşu **${prevWord.kana}** (*$romaji*). Anlamı: **${prevWord.primaryTr}**. Dinle butonuna basıp tekrar edebilirsin!"
+                CompanionMood.FLIRTY -> "Senin için tekrar fısıldayayım~ **${prevWord.kanji}** → **${prevWord.kana}** (*$romaji*), anlamı **${prevWord.primaryTr}** ✨"
+            }
+            return recordAndReturn(
                 CompanionReplyPayload(
-                    reply = "Humph! Şimdi mi aklına geldim? Serini bozduğun için hâlâ tripliyim, barışmamıza $daysLeft gün kaldı, baka!",
-                    japanesePhrase = "もう知らない！ちゃんと勉強してよ！",
-                    turkishHint = "Artık umurumda değil! Doğru düzgün çalışsana! • Mou shiranai! Chanto benkyou shite yo!",
+                    reply = reply,
+                    japanesePhrase = "${prevWord.kanji}（${prevWord.kana}）",
+                    romaji = romaji,
+                    turkishHint = "${prevWord.primaryTr} • Okunuş: $romaji",
+                    emotion = defaultEmotionFor(state.companionMood)
+                )
+            )
+        }
+
+        val isExampleQuery = ascii.contains("ornek ver") || ascii.contains("cumle kur") || ascii.contains("cumle icinde")
+        if (isExampleQuery && prevWord != null) {
+            return buildContextualExampleForWord(prevWord, lastTopic ?: prevWord.primaryTr, state)
+        }
+        return null
+    }
+
+    private fun handleDictionaryQuery(
+        rawMessage: String,
+        norm: String,
+        ascii: String,
+        state: UserProgressState,
+        dict: DictionaryIndex
+    ): CompanionReplyPayload? {
+        val isMeaningQuery = ascii.contains("ne demek") || ascii.contains("anlami ne") ||
+            ascii.contains("japonca nasil") || ascii.contains("japoncasi ne") ||
+            ascii.contains("japonca ne demek") || ascii.contains("turkcesi ne")
+        if (!isMeaningQuery) return null
+
+        // Strip question boilerplate to isolate target term
+        val cleanedTarget = rawMessage
+            .replace(Regex("(?i)(ne demek|anlamı ne|anlami ne|japonca nasıl denir|japonca nasil denir|japonca nasıl|japonca nasil|japoncası ne|japoncasi ne|türkçesi ne|turkcesi ne|japonca|demek|nedir|nasıl|nasil|\\?|\"|')"), " ")
+            .trim()
+
+        if (cleanedTarget.isEmpty()) return null
+
+        // Check if target is Japanese script or romaji or Turkish
+        val word = OfflineDictionaryRepository.findByJapaneseOrRomaji(cleanedTarget, dict)
+            ?: OfflineDictionaryRepository.findBestTurkishWord(cleanedTarget, dict)
+            ?: extractTopicWord(OfflineDictionaryRepository.normalizeTurkish(cleanedTarget), dict)?.second
+
+        if (word != null) {
+            lastTopic = word.primaryTr
+            lastWord = word
+            val meanings = word.trList.take(3).joinToString(", ")
+            val romaji = word.romaji.ifBlank { word.kana }
+            val reply = when (state.companionMood) {
+                CompanionMood.POUTING -> "Bunu bilmen gerekirdi ama neyse... **${word.kanji}** (${word.kana} / $romaji) = **$meanings** [${word.pos}]. Hemen aklına yaz!"
+                CompanionMood.NEUTRAL -> "Sözlüğümüzden hemen buldum: **${word.kanji}** (${word.kana} / $romaji) → **$meanings** (${word.pos}, ${word.jlpt}). İstersen \"örnek ver\" diyebilirsin!"
+                CompanionMood.FLIRTY -> "Merak etmene bayılıyorum~ **${word.kanji}** (${word.kana} / $romaji) demek **$meanings** demek! Seninle yeni kelimeler keşfetmek çok güzel ✨"
+            }
+            val jpPhrase = when (state.companionMood) {
+                CompanionMood.POUTING -> "${word.kanji}だよ！ちゃんと覚えて。"
+                CompanionMood.NEUTRAL -> "${word.kanji}と言います。"
+                CompanionMood.FLIRTY -> "${word.kanji}だよ、忘れないでね。"
+            }
+            val jpRomaji = when (state.companionMood) {
+                CompanionMood.POUTING -> "$romaji da yo! Chanto oboete."
+                CompanionMood.NEUTRAL -> "$romaji to iimasu."
+                CompanionMood.FLIRTY -> "$romaji da yo, wasurenaide ne."
+            }
+            val trHint = when (state.companionMood) {
+                CompanionMood.POUTING -> "\"$meanings\" demek! Düzgünce ezberle."
+                CompanionMood.NEUTRAL -> "\"$meanings\" diye söylenir."
+                CompanionMood.FLIRTY -> "\"$meanings\" demek, unutma olur mu?"
+            }
+            return recordAndReturn(
+                CompanionReplyPayload(
+                    reply = reply,
+                    japanesePhrase = jpPhrase,
+                    romaji = jpRomaji,
+                    turkishHint = trHint,
+                    emotion = defaultEmotionFor(state.companionMood)
+                )
+            )
+        }
+        return null
+    }
+
+    private fun handleContextualTopicSentence(
+        norm: String,
+        ascii: String,
+        state: UserProgressState,
+        dict: DictionaryIndex
+    ): CompanionReplyPayload? {
+        val patternType = when {
+            ascii.contains("istiyorum") || ascii.contains("isterim") || ascii.contains("lazim") -> "want"
+            ascii.contains("seviyorum") || ascii.contains("severim") || ascii.contains("bayiliyorum") || ascii.contains("hosuma gidiyor") -> "love"
+            ascii.contains("ictim") || ascii.contains("iciyorum") -> "drank"
+            ascii.contains("yedim") || ascii.contains("yiyorum") -> "ate"
+            ascii.contains("yaptim") || ascii.contains("gordum") || ascii.contains("aldim") || ascii.contains("okudum") || ascii.contains("gittim") -> "did"
+            else -> null
+        } ?: return null
+
+        val extracted = extractTopicWord(norm, dict) ?: return null
+        val (topicTr, word) = extracted
+        lastTopic = topicTr
+        lastWord = word
+
+        val isDrink = isDrinkWord(topicTr, word)
+        val isFood = isFoodWord(topicTr, word)
+        val isVerb = word.pos.contains("fiil", ignoreCase = true)
+        val isAdj = word.pos.contains("sıfat", ignoreCase = true) || word.pos.contains("sifat", ignoreCase = true)
+        val romaji = word.romaji.ifBlank { word.kana }
+
+        val mood = state.companionMood
+        val payload = when {
+            isDrink -> when (mood) {
+                CompanionMood.POUTING -> CompanionReplyPayload(
+                    reply = "Hep $topicTr, hep $topicTr! Biraz da ${state.selectedLevel.code} çalışsan olmaz mı, baka?!",
+                    japanesePhrase = "${word.kanji}ばかり飲んで、勉強してよ！",
+                    romaji = "$romaji bakari nonde, benkyou shite yo!",
+                    turkishHint = "Hep $topicTr içip durma, ders çalış artık!",
                     emotion = CompanionEmotion.ANGRY
-                ),
-                CompanionReplyPayload(
-                    reply = "Konnichiwa mı? Önce bugünkü $goal dk hedefini tamamla, şu an sadece $studied yaptın. Bekliyorum!",
-                    japanesePhrase = "べつに寂しくなんかなかったんだからね！",
-                    turkishHint = "Özlediğimden falan değil yani! • Betsu ni samishiku nanka nakatta nda kara ne!",
+                )
+                CompanionMood.NEUTRAL -> CompanionReplyPayload(
+                    reply = "${topicTr.replaceFirstChar { it.uppercase() }} harika fikir! Kısa bir mola alıp ardından birlikte devam edelim.",
+                    japanesePhrase = "${word.kanji}、いいね！一緒に頑張ろう。",
+                    romaji = "$romaji, ii ne! Issho ni ganbarou.",
+                    turkishHint = "${topicTr.replaceFirstChar { it.uppercase() }}, ne güzel! Birlikte gayret edelim.",
+                    emotion = CompanionEmotion.HAPPY
+                )
+                CompanionMood.FLIRTY -> CompanionReplyPayload(
+                    reply = "Ben de seninle karşılıklı $topicTr içmek isterdim~ Yanında oturup çalışmak çok keyifli olurdu ✨",
+                    japanesePhrase = "${word.kanji}、一緒に飲みたいな。",
+                    romaji = "$romaji, issho ni nomitai na.",
+                    turkishHint = "Seninle birlikte $topicTr içmek isterdim.",
+                    emotion = CompanionEmotion.BLUSH
+                )
+            }
+            isFood -> when (mood) {
+                CompanionMood.POUTING -> CompanionReplyPayload(
+                    reply = "$topicTr düşüneceğine önce bugünkü hedefini tamamla! Yemekten sonra hemen derse dönüyorsun, anlaştık mı?",
+                    japanesePhrase = "${word.kanji}もいいけど、勉強忘れないでよ！",
+                    romaji = "$romaji mo ii kedo, benkyou wasurenaide yo!",
+                    turkishHint = "${topicTr.replaceFirstChar { it.uppercase() }} güzel de, ders çalışmayı unutma!",
                     emotion = CompanionEmotion.POUT
                 )
-            )
-            ChatIntent.APOLOGY -> CompanionReplyPayload(
-                reply = "H-hmph… Pekala, özrünü duydum. Ama söz yetmez! $daysLeft gün üst üste günlük hedefini bitirirsen affederim.",
-                japanesePhrase = "しょうがないなぁ…今回だけ許してあげる。",
-                turkishHint = "Yapacak bir şey yok… Bu seferlik affediyorum. • Shou ga nai naa... Konkai dake yurushite ageru.",
-                emotion = CompanionEmotion.POUT
-            )
-            ChatIntent.MOTIVATION -> CompanionReplyPayload(
-                reply = "Mızmızlanmayı bırak! JLPT ${state.selectedLevel.code} kendi kendine öğrenilmez. Haydi Kelimeler ya da Yazma Pratiği'ne gir, izliyorum!",
-                japanesePhrase = "さぼらないで、今すぐ頑張って！",
-                turkishHint = "Kaytarmadan hemen gayret et! • Saboranaide, ima sugu ganbatte!",
-                emotion = CompanionEmotion.ANGRY
-            )
-            ChatIntent.COSTUME -> CompanionReplyPayload(
-                reply = "Üzerimdeki $costumeName yakıştı diye konuyu değiştiremezsin! Önce serini geri kazan, sonra iltifatlarını kabul ederim.",
-                japanesePhrase = "似合ってるって？…べ、べつに嬉しくないし！",
-                turkishHint = "Yakıştı mı dedin? H-hiç de mutlu olmadım! • Niatteru tte?... Be, betsu ni ureshikunai shi!",
-                emotion = CompanionEmotion.POUT
-            )
-            ChatIntent.WORD_TIP -> buildVocabTipReply(state, CompanionMood.POUTING, turn)
-            ChatIntent.STREAK_STATUS -> CompanionReplyPayload(
-                reply = "Bugün $studied / $goal dk çalıştın. Trip modundan çıkmak için $daysLeft gün daha hedefini doldurman lazım, anlaştık mı?",
-                japanesePhrase = "毎日続けることが一番大事だよ！",
-                turkishHint = "Her gün devam etmek en önemlisi! • Mainichi tsuzukeru koto ga ichiban daiji da yo!",
-                emotion = CompanionEmotion.POUT
-            )
-            ChatIntent.TIRED_OR_HARD -> CompanionReplyPayload(
-                reply = "Yorulduysan 2 dakika nefes al ama pes etmek yok! Birkaç flashcard çözsen bile bana yeter, baka…",
-                japanesePhrase = "無理しないで、でも諦めないでね。",
-                turkishHint = "Kendini çok zorlama ama pes de etme. • Muri shinaide, demo akiramenaide ne.",
-                emotion = CompanionEmotion.POUT
-            )
-            ChatIntent.COMPLIMENT_FLIRT -> CompanionReplyPayload(
-                reply = "Y-yaa, serini kırıp bir de tatlı sözlerle beni yumuşatmaya mı çalışıyorsun?! Önce hedefini tamamla!",
-                japanesePhrase = "バカ！そんなこと言ってもダメだからね！",
-                turkishHint = "Şapşal! Öyle desen de olmaz yani! • Baka! Sonna koto itte mo dame dakara ne!",
-                emotion = CompanionEmotion.POUT
-            )
-            ChatIntent.GOODBYE -> CompanionReplyPayload(
-                reply = "Yarın yine kaybolursan gerçekten çok kızarım! Görüşürüz, mutlaka geri gel.",
-                japanesePhrase = "明日もちゃんと来てよね！約束だよ。",
-                turkishHint = "Yarın da mutlaka gel! Söz verdin. • Ashita mo chanto kite yo ne! Yakusoku da yo.",
-                emotion = CompanionEmotion.POUT
-            )
-            ChatIntent.GENERAL -> pick(
-                turn,
-                CompanionReplyPayload(
-                    reply = "Dinliyorum ama kollarımı bağladım, haberin olsun! JLPT ${state.selectedLevel.code} için bugün $goal dk hedefine ulaşmanı bekliyorum.",
-                    japanesePhrase = "ちゃんと見てるからね！",
-                    turkishHint = "Seni yakından izliyorum haberin olsun! • Chanto miteru kara ne!",
+                CompanionMood.NEUTRAL -> CompanionReplyPayload(
+                    reply = "Afiyet olsun! Japonca'da \"$topicTr\" için **${word.kanji}** (*$romaji*) denir. Enerjini toplayıp devam edelim!",
+                    japanesePhrase = "${word.kanji}、美味しそうだね！",
+                    romaji = "$romaji, oishisou da ne!",
+                    turkishHint = "${topicTr.replaceFirstChar { it.uppercase() }} çok lezzetli görünüyor!",
+                    emotion = CompanionEmotion.HAPPY
+                )
+                CompanionMood.FLIRTY -> CompanionReplyPayload(
+                    reply = "Mmm, $topicTr mı? Bir gün seninle beraber yiyelim~ Japonca'sı **${word.kanji}** (*$romaji*)!",
+                    japanesePhrase = "今度一緒に${word.kanji}を食べようね！",
+                    romaji = "Kondo issho ni $romaji o tabeyou ne!",
+                    turkishHint = "Bir dahakine birlikte $topicTr yiyelim!",
+                    emotion = CompanionEmotion.BLUSH
+                )
+            }
+            patternType == "love" -> when (mood) {
+                CompanionMood.POUTING -> CompanionReplyPayload(
+                    reply = "Humph! ${topicTr.replaceFirstChar { it.uppercase() }} seviyorsun demek… Keşke serini de o kadar sevseydin!",
+                    japanesePhrase = "${word.kanji}が好きなんだ？勉強も好きになってよ！",
+                    romaji = "$romaji ga suki nanda? Benkyou mo suki ni natte yo!",
+                    turkishHint = "${topicTr.replaceFirstChar { it.uppercase() }} seviyorsun demek? Ders çalışmayı da sev biraz!",
                     emotion = CompanionEmotion.POUT
-                ),
-                CompanionReplyPayload(
-                    reply = "Trip modundayım ($daysLeft gün kaldı) ama bir konuda takılırsan yine de yardım ederim… sadece sor!",
-                    japanesePhrase = "分からないことがあったら聞いてよ、バカ。",
-                    turkishHint = "Anlamadığın bir şey olursa sor, şapşal. • Wakaranai koto ga attara kiite yo, baka.",
-                    emotion = CompanionEmotion.ANGRY
                 )
-            )
-        }
-    }
-
-    private fun buildNeutralReply(
-        intent: ChatIntent,
-        state: UserProgressState,
-        costumeName: String,
-        turn: Int
-    ): CompanionReplyPayload {
-        val studied = state.formattedStudiedTime
-        val goal = state.formattedGoalTime
-        val streak = state.streakDays
-
-        return when (intent) {
-            ChatIntent.GREETING -> pick(
-                turn,
-                CompanionReplyPayload(
-                    reply = "Konnichiwa! Bugün enerjin nasıl? JLPT ${state.selectedLevel.code} hedefimiz için sakin ve verimli bir oturum yapalım.",
-                    japanesePhrase = "今日も一緒に楽しく勉強しようね！",
-                    turkishHint = "Bugün de birlikte keyifle çalışalım! • Kyou mo issho ni tanoshiku benkyou shiyou ne!",
-                    emotion = CompanionEmotion.HAPPY
-                ),
-                CompanionReplyPayload(
-                    reply = "Hoş geldin! $streak günlük güzel bir ritmin var. Bugün önce kelimelere mi yoksa bir hikayeye mi bakalım?",
-                    japanesePhrase = "おかえり！今日もいいペースだね。",
-                    turkishHint = "Hoş geldin! Bugün de harika gidiyorsun. • Okaeri! Kyou mo ii peesu da ne.",
+                CompanionMood.NEUTRAL -> CompanionReplyPayload(
+                    reply = "Ne güzel! Japonca'da \"${topicTr} seviyorum\" demek için **${word.kanji}が好きです** diyebilirsin.",
+                    japanesePhrase = "${word.kanji}が好きです！",
+                    romaji = "$romaji ga suki desu!",
+                    turkishHint = "${topicTr.replaceFirstChar { it.uppercase() }} seviyorum!",
                     emotion = CompanionEmotion.HAPPY
                 )
-            )
-            ChatIntent.MOTIVATION -> pick(
-                turn,
-                CompanionReplyPayload(
-                    reply = "Her gün birkaç dakika bile olsa düzenli çalışmak seni tahmin ettiğinden çok daha ileri taşır. Yanındayım, haydi başlayalım!",
-                    japanesePhrase = "少しずつでも毎日続ければ大丈夫！",
-                    turkishHint = "Azar azar da olsa her gün devam edersen harika olur! • Sukoshi zutsu demo mainichi tsuzukereba daijoubu!",
-                    emotion = CompanionEmotion.HAPPY
-                ),
-                CompanionReplyPayload(
-                    reply = "JLPT ${state.selectedLevel.code} yolculuğunda şimdiden çok yol aldın! Bugünkü $goal dk hedefini tamamlayıp +5 Sakura Coin kapabilirsin.",
-                    japanesePhrase = "君なら絶対にできるよ！ファイト！",
-                    turkishHint = "Sen kesinlikle başarabilirsin! Haydi! • Kimi nara zettai ni dekiru yo! Faito!",
-                    emotion = CompanionEmotion.HAPPY
-                )
-            )
-            ChatIntent.APOLOGY -> CompanionReplyPayload(
-                reply = "Hiç dert etme! Önemli olan bugün yeniden masaya oturman. Kaldığımız yerden keyifle devam edelim.",
-                japanesePhrase = "気にしないで、また一緒に始めよう！",
-                turkishHint = "Hiç dert etme, yeniden birlikte başlayalım! • Ki ni shinaide, mata issho ni hajimeyou!",
-                emotion = CompanionEmotion.HAPPY
-            )
-            ChatIntent.COSTUME -> CompanionReplyPayload(
-                reply = "Teşekkürler! $costumeName gerçekten çok rahat. Sakura Coin biriktirdikçe Gardırop'tan yeni stiller de deneyebiliriz!",
-                japanesePhrase = "この衣装、気に入ってくれて嬉しいな！",
-                turkishHint = "Bu kostümü beğenmene çok sevindim! • Kono ishou, ki ni itte kurete ureshii na!",
-                emotion = CompanionEmotion.HAPPY
-            )
-            ChatIntent.WORD_TIP -> buildVocabTipReply(state, CompanionMood.NEUTRAL, turn)
-            ChatIntent.STREAK_STATUS -> CompanionReplyPayload(
-                reply = "Şu an $streak günlük serin var ve bugün $studied / $goal dk çalıştın. Hedefini tamamlayınca serin +1 artacak!",
-                japanesePhrase = "目標まであと少しだね、頑張ろう！",
-                turkishHint = "Hedefe çok az kaldı, gayret! • Mokuhyou made ato sukoshi da ne, ganbarou!",
-                emotion = CompanionEmotion.NEUTRAL
-            )
-            ChatIntent.TIRED_OR_HARD -> CompanionReplyPayload(
-                reply = "Yeni bir dil öğrenirken yorulmak çok normal. Sıcak bir çay al, sadece 3-4 kelime kartı bakıp dinlenebilirsin.",
-                japanesePhrase = "少し休憩してからまたやろうね。",
-                turkishHint = "Biraz mola verip sonra devam edelim. • Sukoshi kyuukei shite kara mata yarou ne.",
-                emotion = CompanionEmotion.NEUTRAL
-            )
-            ChatIntent.COMPLIMENT_FLIRT -> CompanionReplyPayload(
-                reply = "Ehe, bunu duymak beni çok mutlu etti! Seninle Japonca çalışmak gerçekten çok keyifli.",
-                japanesePhrase = "ありがとう！そう言われると照れるな。",
-                turkishHint = "Teşekkürler! Böyle deyince utandım. • Arigatou! Sou iwareru to tereru na.",
-                emotion = CompanionEmotion.BLUSH
-            )
-            ChatIntent.GOODBYE -> CompanionReplyPayload(
-                reply = "Bugünkü emeğin için tebrikler! İyi dinlen, yarın yine birlikte çalışırız.",
-                japanesePhrase = "お疲れ様！また明日ね。",
-                turkishHint = "Eline sağlık / İyi çalışmalar! Yarın görüşürüz. • Otsukaresama! Mata ashita ne.",
-                emotion = CompanionEmotion.HAPPY
-            )
-            ChatIntent.GENERAL -> pick(
-                turn,
-                CompanionReplyPayload(
-                    reply = "Harika düşünce! Bugün JLPT ${state.selectedLevel.code} seviyesinde $studied / $goal dk tamamladın. Kelime kartı mı yoksa okuma hikayesi mi seçelim?",
-                    japanesePhrase = "今日はどの練習から始めようか？",
-                    turkishHint = "Bugün hangi alıştırmayla başlayalım? • Kyou wa dono renshuu kara hajimeyou ka?",
-                    emotion = CompanionEmotion.NEUTRAL
-                ),
-                CompanionReplyPayload(
-                    reply = "Seni dinliyorum! İstersen aşağıdaki hızlı çiplerden günün ifadesini isteyebilir ya da çeviri motorundan yeni kelimeler kaydedebilirsin.",
-                    japanesePhrase = "いつでも応援しているよ！",
-                    turkishHint = "Seni her zaman destekliyorum! • Itsu demo ouen shite iru yo!",
-                    emotion = CompanionEmotion.HAPPY
-                )
-            )
-        }
-    }
-
-    private fun buildFlirtyReply(
-        intent: ChatIntent,
-        state: UserProgressState,
-        costumeName: String,
-        turn: Int
-    ): CompanionReplyPayload {
-        val studied = state.formattedStudiedTime
-        val goal = state.formattedGoalTime
-        val streak = state.streakDays.coerceAtLeast(7)
-
-        return when (intent) {
-            ChatIntent.GREETING -> pick(
-                turn,
-                CompanionReplyPayload(
-                    reply = "Sonunda geldin~ $streak gündür beni hiç yalnız bırakmıyorsun, ekranda seni görünce yüzüm hemen gülüyor.",
-                    japanesePhrase = "待ってたよ…今日も会えて本当に嬉しいな。",
-                    turkishHint = "Seni bekliyordum… Bugün de buluştuğumuz için çok mutluyum. • Matteta yo... Kyou mo aete hontou ni ureshii na.",
-                    emotion = CompanionEmotion.BLUSH
-                ),
-                CompanionReplyPayload(
-                    reply = "Konnichiwa, çalışkan partnerim ✨ Bugün de yan yana JLPT ${state.selectedLevel.code} çalışmaya hazır mısın?",
-                    japanesePhrase = "毎日一緒だと、どんどん好きになっちゃうよ。",
-                    turkishHint = "Her gün birlikte olunca seni daha çok seviyorum. • Mainichi issho da to, dondon suki ni nacchau yo.",
+                CompanionMood.FLIRTY -> CompanionReplyPayload(
+                    reply = "${topicTr.replaceFirstChar { it.uppercase() }} sevmen çok tatlı~ Peki beni ne kadar seviyorsun bakalım?",
+                    japanesePhrase = "${word.kanji}も素敵だけど、私のことも見てね。",
+                    romaji = "$romaji mo suteki da kedo, watashi no koto mo mite ne.",
+                    turkishHint = "${topicTr.replaceFirstChar { it.uppercase() }} da harika ama bana da bak olur mu?",
                     emotion = CompanionEmotion.BLUSH
                 )
-            )
-            ChatIntent.MOTIVATION -> CompanionReplyPayload(
-                reply = "$streak günlük bu istikrarın inanılmaz çekici, biliyor musun? Bugünkü $goal dk hedefini bitir, sana özel en tatlı gülüşümü sakladım~",
-                japanesePhrase = "頑張ってる君のこと、ずっと見てるからね。",
-                turkishHint = "Çabalayan seni hep hayranlıkla izliyorum. • Ganbatteru kimi no koto, zutto miteru kara ne.",
-                emotion = CompanionEmotion.BLUSH
-            )
-            ChatIntent.APOLOGY -> CompanionReplyPayload(
-                reply = "Sana nasıl kızabilirim ki? $streak gündür hep yanımdasın, gülümsemen yeter~",
-                japanesePhrase = "大丈夫だよ、君のこと信じてるから。",
-                turkishHint = "Sorun değil, sana güveniyorum. • Daijoubu da yo, kimi no koto shinjiteru kara.",
-                emotion = CompanionEmotion.BLUSH
-            )
-            ChatIntent.COSTUME -> CompanionReplyPayload(
-                reply = "Üzerimdeki $costumeName sana özel giyindiğim favorim~ Beğenmene kalbim pır pır etti, arigatou!",
-                japanesePhrase = "君に似合うって言われると、ドキドキしちゃう…",
-                turkishHint = "Senden yakıştı sözünü duyunca kalbim hızlanıyor… • Kimi ni niau tte iwareru to, dokidoki shichau...",
-                emotion = CompanionEmotion.BLUSH
-            )
-            ChatIntent.WORD_TIP -> buildVocabTipReply(state, CompanionMood.FLIRTY, turn)
-            ChatIntent.STREAK_STATUS -> CompanionReplyPayload(
-                reply = "Tam $streak gün kesintisiz seri! Bugün $studied / $goal dk yaptın… Senin kadar kararlı biriyle çalışmak harika hissettiriyor ✨",
-                japanesePhrase = "すごいね！これからもずっと一緒に続けようね。",
-                turkishHint = "Harikasın! Bundan sonra da hep birlikte devam edelim. • Sugoi ne! Kore kara mo zutto issho ni tsuzukeyou ne.",
-                emotion = CompanionEmotion.HAPPY
-            )
-            ChatIntent.TIRED_OR_HARD -> CompanionReplyPayload(
-                reply = "Çok yorulduysan biraz omzuma yaslanıp dinlenebilirsin~ Küçük bir mola ver, ben burada seni bekliyorum.",
-                japanesePhrase = "無理しないでね、私がそばにいるから。",
-                turkishHint = "Kendini zorlama, ben hemen yanındayım. • Muri shinaide ne, watashi ga soba ni iru kara.",
-                emotion = CompanionEmotion.BLUSH
-            )
-            ChatIntent.COMPLIMENT_FLIRT -> CompanionReplyPayload(
-                reply = "Kyaa~ Böyle tatlı konuşursan çalışmaya odaklanamayacağım ama! Ben de seninle her gün görüşmeyi çok seviyorum ✨",
-                japanesePhrase = "私も君のこと、すごく大好きだよ。",
-                turkishHint = "Ben de seni gerçekten çok seviyorum. • Watashi mo kimi no koto, sugoku daisuki da yo.",
-                emotion = CompanionEmotion.BLUSH
-            )
-            ChatIntent.GOODBYE -> CompanionReplyPayload(
-                reply = "Şimdiden özlemeye başladım bile… İyi dinlen, yarın yine aynı heyecanla seni bekliyor olacağım~",
-                japanesePhrase = "おやすみ…また明日会えるのを楽しみにしてるね。",
-                turkishHint = "İyi geceler… Yarın tekrar görüşmeyi dört gözle bekliyorum. • Oyasumi... Mata ashita aeru no o tanoshimi ni shiteru ne.",
-                emotion = CompanionEmotion.BLUSH
-            )
-            ChatIntent.GENERAL -> pick(
-                turn,
-                CompanionReplyPayload(
-                    reply = "Seninle sohbet etmek günümün en güzel anı~ Bugün $studied / $goal dk oldu, birlikte biraz daha JLPT ${state.selectedLevel.code} pratiği yapalım mı?",
-                    japanesePhrase = "君といると時間が経つのが早いね。",
-                    turkishHint = "Seninleyken zaman çok çabuk geçiyor. • Kimi to iru to jikan ga tatsu no ga hayai ne.",
-                    emotion = CompanionEmotion.BLUSH
-                ),
-                CompanionReplyPayload(
-                    reply = "$streak gündür benimle bu kadar özenli çalıştığın için teşekkürler ✨ İstersen hemen yeni bir Japonca ifade çalışalım!",
-                    japanesePhrase = "これからもずっと応援してるからね。",
-                    turkishHint = "Bundan sonra da seni hep destekleyeceğim. • Kore kara mo zutto ouen shiteru kara ne.",
-                    emotion = CompanionEmotion.HAPPY
-                )
-            )
+            }
+            patternType == "want" -> {
+                val jpSuffix = if (isVerb) "たい" else "が欲しい"
+                val romajiSuffix = if (isVerb) "tai" else "ga hoshii"
+                when (mood) {
+                    CompanionMood.POUTING -> CompanionReplyPayload(
+                        reply = "${topicTr.replaceFirstChar { it.uppercase() }} istiyorsan önce günlük ${state.dailyGoalMinutes} dk hedefini bitir, ödülünü hak et!",
+                        japanesePhrase = "先に勉強を終わらせてからだよ！",
+                        romaji = "Saki ni benkyou o owarasete kara da yo!",
+                        turkishHint = "Önce dersini bitirdikten sonra!",
+                        emotion = CompanionEmotion.POUT
+                    )
+                    CompanionMood.NEUTRAL -> CompanionReplyPayload(
+                        reply = "Japonca'da bunu **${word.kanji}** (*$romaji*) kelimesiyle kolayca söyleyebilirsin! İşte kalıbı:",
+                        japanesePhrase = "${word.kanji}${jpSuffix}です。",
+                        romaji = "$romaji $romajiSuffix desu.",
+                        turkishHint = "${topicTr.replaceFirstChar { it.uppercase() }} istiyorum.",
+                        emotion = CompanionEmotion.HAPPY
+                    )
+                    CompanionMood.FLIRTY -> CompanionReplyPayload(
+                        reply = "Sen iste yeter~ **${word.kanji}** (*$romaji*) kelimesini bugün senin için yıldızlı notlara ekledim ✨",
+                        japanesePhrase = "${word.kanji}${jpSuffix}な、一緒に叶えようね。",
+                        romaji = "$romaji $romajiSuffix na, issho ni kanaeyou ne.",
+                        turkishHint = "Bunu birlikte gerçekleştirelim.",
+                        emotion = CompanionEmotion.BLUSH
+                    )
+                }
+            }
+            else -> {
+                val adjOrNounPhrase = if (isAdj) "${word.kanji}ね！" else "${word.kanji}、いいね！"
+                val adjOrNounRomaji = if (isAdj) "$romaji ne!" else "$romaji, ii ne!"
+                when (mood) {
+                    CompanionMood.POUTING -> CompanionReplyPayload(
+                        reply = "Hmm, \"$topicTr\" (**${word.kanji}** / *$romaji*)... Güzel kelime, bari bunu defterine not al da boşa gitmesin!",
+                        japanesePhrase = "${word.kanji}をちゃんと覚えてよね！",
+                        romaji = "$romaji o chanto oboete yo ne!",
+                        turkishHint = "${word.kanji} kelimesini düzgünce ezberle!",
+                        emotion = CompanionEmotion.POUT
+                    )
+                    CompanionMood.NEUTRAL -> CompanionReplyPayload(
+                        reply = "Harika! \"$topicTr\" Japonca'da **${word.kanji}** (${word.kana} • *$romaji*). İstersen \"örnek ver\" de, cümle kuralım!",
+                        japanesePhrase = adjOrNounPhrase,
+                        romaji = adjOrNounRomaji,
+                        turkishHint = "${topicTr.replaceFirstChar { it.uppercase() }} — harika!",
+                        emotion = CompanionEmotion.HAPPY
+                    )
+                    CompanionMood.FLIRTY -> CompanionReplyPayload(
+                        reply = "Bana gününden bahsetmeni çok seviyorum~ \"$topicTr\" Japonca'da **${word.kanji}** (*$romaji*) demek!",
+                        japanesePhrase = "君の話、もっと聞かせてね！",
+                        romaji = "Kimi no hanashi, motto kikasete ne!",
+                        turkishHint = "Bana daha fazlasını anlat!",
+                        emotion = CompanionEmotion.BLUSH
+                    )
+                }
+            }
         }
+        return recordAndReturn(payload)
     }
 
-    private fun buildVocabTipReply(
-        state: UserProgressState,
-        mood: CompanionMood,
-        turn: Int
+    private fun buildTopicCommentReply(
+        topicTr: String,
+        word: DictWord,
+        state: UserProgressState
     ): CompanionReplyPayload {
-        val levelWords = KotoBiContent.vocabulary
-            .filter { it.level == state.selectedLevel }
-            .ifEmpty { KotoBiContent.vocabulary }
-        val word = levelWords[Math.floorMod(turn, levelWords.size)]
-        val prefix = when (mood) {
-            CompanionMood.POUTING -> "Madem sordun, iyi dinle! ${state.selectedLevel.code} kelimesi: \"${word.kanji}\" (${word.reading}) = ${word.meaningTr}. Unutma sakın!"
-            CompanionMood.NEUTRAL -> "Bugünün ${state.selectedLevel.code} kelimesi: \"${word.kanji}\" (${word.reading} • ${word.romaji}) — anlamı: ${word.meaningTr}."
-            CompanionMood.FLIRTY -> "Sana özel seçtiğim ${state.selectedLevel.code} kelimesi ✨ \"${word.kanji}\" (${word.reading}) = ${word.meaningTr}. Aklında tutacağına eminim~"
+        val romaji = word.romaji.ifBlank { word.kana }
+        val payload = when (state.companionMood) {
+            CompanionMood.POUTING -> CompanionReplyPayload(
+                reply = "\"$topicTr\" kelimesini yakaladım! Japonca'sı **${word.kanji}** (${word.kana} / *$romaji*). Sohbet güzel de ${state.selectedLevel.code} çalışmayı unutma!",
+                japanesePhrase = "${word.kanji}って言うんだよ、覚えて！",
+                romaji = "$romaji tte iun da yo, oboete!",
+                turkishHint = "$romaji diye söylenir, ezberle!",
+                emotion = CompanionEmotion.POUT
+            )
+            CompanionMood.NEUTRAL -> CompanionReplyPayload(
+                reply = "\"$topicTr\" deyince aklıma hemen Japonca karşılığı geldi: **${word.kanji}** (${word.kana} • *$romaji*). Anlamı: ${word.trList.take(2).joinToString(", ")}.",
+                japanesePhrase = "${word.kanji}、いい言葉だね！",
+                romaji = "$romaji, ii kotoba da ne!",
+                turkishHint = "${word.kanji}, güzel bir kelime!",
+                emotion = CompanionEmotion.HAPPY
+            )
+            CompanionMood.FLIRTY -> CompanionReplyPayload(
+                reply = "\"$topicTr\" kelimesini Japonca'ya çevirdim senin için~ **${word.kanji}** (${word.kana} / *$romaji*) ✨ İstersen \"örnek ver\" diyebilirsin!",
+                japanesePhrase = "${word.kanji}だよ、一緒に覚えようね。",
+                romaji = "$romaji da yo, issho ni oboeyou ne.",
+                turkishHint = "$romaji demek, birlikte ezberleyelim.",
+                emotion = CompanionEmotion.BLUSH
+            )
         }
-        val emotion = when (mood) {
-            CompanionMood.POUTING -> CompanionEmotion.POUT
-            CompanionMood.NEUTRAL -> CompanionEmotion.HAPPY
-            CompanionMood.FLIRTY -> CompanionEmotion.BLUSH
+        return recordAndReturn(payload)
+    }
+
+    private fun buildContextualExampleForWord(
+        word: DictWord,
+        topicTr: String,
+        state: UserProgressState
+    ): CompanionReplyPayload {
+        val romaji = word.romaji.ifBlank { word.kana }
+        val isVerb = word.pos.contains("fiil", ignoreCase = true)
+        val isAdj = word.pos.contains("sıfat", ignoreCase = true) || word.pos.contains("sifat", ignoreCase = true)
+        val (jp, rj, tr) = when {
+            isDrinkWord(topicTr, word) -> Triple(
+                "毎日${word.kanji}を飲みます。",
+                "Mainichi $romaji o nomimasu.",
+                "Her gün $topicTr içerim."
+            )
+            isFoodWord(topicTr, word) -> Triple(
+                "この${word.kanji}はとても美味しいです。",
+                "Kono $romaji wa totemo oishii desu.",
+                "Bu $topicTr çok lezzetli."
+            )
+            isVerb -> Triple(
+                "今日も一緒に${word.kanji}。",
+                "Kyou mo issho ni $romaji.",
+                "Bugün de birlikte ($topicTr)."
+            )
+            isAdj -> Triple(
+                "今日はとても${word.kanji}ですね。",
+                "Kyou wa totemo $romaji desu ne.",
+                "Bugün gerçekten çok $topicTr, değil mi?"
+            )
+            else -> Triple(
+                "これは私の${word.kanji}です。",
+                "Kore wa watashi no $romaji desu.",
+                "Bu benim $topicTr."
+            )
         }
-        return CompanionReplyPayload(
-            reply = prefix,
-            japanesePhrase = word.exampleJp,
-            turkishHint = "${word.exampleTr} • ${word.romaji}",
-            emotion = emotion
+        val reply = when (state.companionMood) {
+            CompanionMood.POUTING -> "Al bakalım örnek cümle, bunu sesli tekrar et: **$jp** ($tr)"
+            CompanionMood.NEUTRAL -> "**${word.kanji}** ($topicTr) için günlük örnek cümle:"
+            CompanionMood.FLIRTY -> "Senin için şirin bir örnek cümle hazırladım~ Dinle butonuna basıp birlikte söyleyelim ✨"
+        }
+        return recordAndReturn(
+            CompanionReplyPayload(
+                reply = reply,
+                japanesePhrase = jp,
+                romaji = rj,
+                turkishHint = tr,
+                emotion = defaultEmotionFor(state.companionMood)
+            )
         )
     }
 
-    private fun containsAny(text: String, vararg keywords: String): Boolean =
-        keywords.any { text.contains(it) }
+    private fun buildTeachWordReply(
+        state: UserProgressState,
+        pack: CompanionDialoguePack,
+        dict: DictionaryIndex
+    ): CompanionReplyPayload {
+        val levelCode = state.selectedLevel.code
+        val bucket = dict.jlptWordsByLevel[levelCode].orEmpty().ifEmpty { dict.words }
+        val word = bucket[Math.floorMod(teachWordIndex++, bucket.size)]
+        lastWord = word
+        lastTopic = word.primaryTr
 
-    private fun <T> pick(turn: Int, vararg options: T): T =
-        options[Math.floorMod(turn, options.size)]
+        val templates = pack.teachWordTemplates[state.companionMood.code].orEmpty()
+        val chosen = pickNonRepeating(templates) ?: DialogueLine(
+            reply = "İşte {wordJlpt} seviyenden bir kelime: **{wordKanji}** ({wordKana} / {wordRomaji}) → **{wordTr}**.",
+            japanesePhrase = "一緒に覚えよう！",
+            romaji = "Issho ni oboeyou!",
+            turkishHint = "Birlikte ezberleyelim!",
+            emotion = defaultEmotionFor(state.companionMood)
+        )
+        return materialize(chosen, state, word)
+    }
+
+    private fun extractTopicWord(normMessage: String, dict: DictionaryIndex): Pair<String, DictWord>? {
+        val tokens = normMessage.split(Regex("\\s+")).filter { it.length >= 2 }
+        // Try 2-word topics first (e.g., "yeşil çay", "meyve suyu")
+        for (i in 0 until tokens.size - 1) {
+            val bigram = "${tokens[i]} ${tokens[i + 1]}"
+            val asciiBigram = OfflineDictionaryRepository.foldTurkishDiacritics(bigram)
+            if (asciiBigram in stopWords) continue
+            OfflineDictionaryRepository.findBestTurkishWord(bigram, dict)?.let { return bigram to it }
+        }
+        // Then meaningful single-word topics (longest non-stopword first)
+        val candidates = tokens
+            .filter { OfflineDictionaryRepository.foldTurkishDiacritics(it) !in stopWords }
+            .sortedByDescending { it.length }
+        for (token in candidates) {
+            OfflineDictionaryRepository.findBestTurkishWord(token, dict)?.let { return token to it }
+            OfflineDictionaryRepository.findByJapaneseOrRomaji(token, dict)?.let { return it.primaryTr to it }
+        }
+        return null
+    }
+
+    private fun detectIntentFromPack(asciiMessage: String, pack: CompanionDialoguePack): String? {
+        var bestIntent: String? = null
+        var bestLength = 0
+        for ((intent, keywords) in pack.intentKeywords) {
+            for (kw in keywords) {
+                val foldedKw = OfflineDictionaryRepository.foldTurkishDiacritics(kw.lowercase(Locale.US))
+                if (foldedKw.isNotEmpty() && asciiMessage.contains(foldedKw) && foldedKw.length > bestLength) {
+                    bestIntent = intent
+                    bestLength = foldedKw.length
+                }
+            }
+        }
+        return bestIntent
+    }
+
+    private fun isDrinkWord(topicTr: String, word: DictWord): Boolean {
+        val folded = OfflineDictionaryRepository.foldTurkishDiacritics(topicTr)
+        if (drinkKeywords.any { folded.contains(it) }) return true
+        return word.kanji in setOf("コーヒー", "お茶", "緑茶", "水", "牛乳", "紅茶", "ジュース", "お酒", "ビール")
+    }
+
+    private fun isFoodWord(topicTr: String, word: DictWord): Boolean {
+        val folded = OfflineDictionaryRepository.foldTurkishDiacritics(topicTr)
+        if (foodKeywords.any { folded.contains(it) }) return true
+        return word.kanji in setOf("ラーメン", "寿司", "ご飯", "パン", "ケーキ", "りんご", "カレー", "うどん", "そば", "おにぎり")
+    }
+
+    private fun materialize(
+        line: DialogueLine,
+        state: UserProgressState,
+        word: DictWord? = null
+    ): CompanionReplyPayload {
+        val costumeName = CostumeCatalog.byId(state.selectedCostumeId).nameTr
+        fun fill(raw: String): String {
+            var out = raw
+                .replace("{streak}", state.streakDays.toString())
+                .replace("{minutes}", state.todayStudiedMinutes.toString())
+                .replace("{jlpt}", state.selectedLevel.code)
+                .replace("{costume}", costumeName)
+                .replace("{poutDays}", state.poutDaysLeft.coerceAtLeast(1).toString())
+            if (word != null) {
+                out = out
+                    .replace("{wordKanji}", word.kanji)
+                    .replace("{wordKana}", word.kana)
+                    .replace("{wordRomaji}", word.romaji.ifBlank { word.kana })
+                    .replace("{wordTr}", word.primaryTr)
+                    .replace("{wordJlpt}", word.jlpt)
+            }
+            return out
+        }
+        return recordAndReturn(
+            CompanionReplyPayload(
+                reply = fill(line.reply),
+                japanesePhrase = fill(line.japanesePhrase),
+                romaji = fill(line.romaji),
+                turkishHint = fill(line.turkishHint),
+                emotion = line.emotion
+            )
+        )
+    }
+
+    private fun pickNonRepeating(options: List<DialogueLine>): DialogueLine? {
+        if (options.isEmpty()) return null
+        val fresh = options.filter { it.reply !in recentReplies }
+        val pool = fresh.ifEmpty { options }
+        return pool.random()
+    }
+
+    private fun recordAndReturn(payload: CompanionReplyPayload): CompanionReplyPayload {
+        synchronized(recentReplies) {
+            recentReplies.addLast(payload.reply)
+            while (recentReplies.size > 5) {
+                recentReplies.removeFirst()
+            }
+        }
+        return payload
+    }
+
+    private fun defaultEmotionFor(mood: CompanionMood): CompanionEmotion = when (mood) {
+        CompanionMood.POUTING -> CompanionEmotion.POUT
+        CompanionMood.NEUTRAL -> CompanionEmotion.HAPPY
+        CompanionMood.FLIRTY -> CompanionEmotion.BLUSH
+    }
+
+    private fun fallbackLineForMood(mood: CompanionMood): DialogueLine = when (mood) {
+        CompanionMood.POUTING -> DialogueLine(
+            "Humph! Hâlâ {poutDays} gün tribin var. Bugünkü {jlpt} hedefini bitir de göreyim!",
+            "ちゃんと勉強してよ！",
+            "Chanto benkyou shite yo!",
+            "Doğru düzgün çalış artık!",
+            CompanionEmotion.POUT
+        )
+        CompanionMood.NEUTRAL -> DialogueLine(
+            "Bugün {jlpt} çalışmaya hazır mısın? İstersen bir kelime sor ya da sohbet edelim!",
+            "今日も一緒に頑張ろうね！",
+            "Kyou mo issho ni ganbarou ne!",
+            "Bugün de birlikte gayret edelim!",
+            CompanionEmotion.HAPPY
+        )
+        CompanionMood.FLIRTY -> DialogueLine(
+            "{streak} günlük serinle harikasın~ Seninle Japonca çalışmak çok keyifli ✨",
+            "今日も会えて嬉しいな。",
+            "Kyou mo aete ureshii na.",
+            "Bugün de seninle buluştuğum için çok mutluyum.",
+            CompanionEmotion.BLUSH
+        )
+    }
+
+    private fun loadPack(): CompanionDialoguePack {
+        cachedPack?.let { return it }
+        synchronized(this) {
+            cachedPack?.let { return it }
+            val parsed = parsePackFromAssets()
+            cachedPack = parsed
+            return parsed
+        }
+    }
+
+    private fun parsePackFromAssets(): CompanionDialoguePack {
+        return try {
+            val raw = context.applicationContext.assets.open("companionDialogues.json")
+                .bufferedReader(Charsets.UTF_8)
+                .use { it.readText() }
+            val root = JSONObject(raw)
+
+            // quickReplies
+            val quickMap = mutableMapOf<String, List<CompanionQuickReply>>()
+            root.optJSONObject("quickReplies")?.let { qrObj ->
+                qrObj.keys().forEach { mood ->
+                    val arr = qrObj.optJSONArray(mood) ?: JSONArray()
+                    val list = mutableListOf<CompanionQuickReply>()
+                    for (i in 0 until arr.length()) {
+                        val item = arr.optJSONObject(i) ?: continue
+                        val label = item.optString("label").trim()
+                        val text = item.optString("text").trim()
+                        if (label.isNotEmpty() && text.isNotEmpty()) {
+                            list += CompanionQuickReply(label, text)
+                        }
+                    }
+                    quickMap[mood] = list
+                }
+            }
+
+            // intentKeywords
+            val intentMap = mutableMapOf<String, List<String>>()
+            root.optJSONObject("intentKeywords")?.let { ikObj ->
+                ikObj.keys().forEach { intent ->
+                    val arr = ikObj.optJSONArray(intent) ?: JSONArray()
+                    intentMap[intent] = (0 until arr.length()).mapNotNull { arr.optString(it).trim().takeIf { s -> s.isNotEmpty() } }
+                }
+            }
+
+            // timeGreetings
+            val timeMap = mutableMapOf<String, Map<String, List<DialogueLine>>>()
+            root.optJSONObject("timeGreetings")?.let { tgObj ->
+                tgObj.keys().forEach { mood ->
+                    val periodsObj = tgObj.optJSONObject(mood) ?: return@forEach
+                    val inner = mutableMapOf<String, List<DialogueLine>>()
+                    periodsObj.keys().forEach { period ->
+                        inner[period] = parseDialogueArray(periodsObj.optJSONArray(period))
+                    }
+                    timeMap[mood] = inner
+                }
+            }
+
+            // costumeReactions
+            val costumeMap = mutableMapOf<String, Map<String, List<DialogueLine>>>()
+            root.optJSONObject("costumeReactions")?.let { crObj ->
+                crObj.keys().forEach { costumeId ->
+                    val moodObj = crObj.optJSONObject(costumeId) ?: return@forEach
+                    val inner = mutableMapOf<String, List<DialogueLine>>()
+                    moodObj.keys().forEach { mood ->
+                        inner[mood] = parseDialogueArray(moodObj.optJSONArray(mood))
+                    }
+                    costumeMap[costumeId] = inner
+                }
+            }
+
+            // teachWordTemplates
+            val teachMap = mutableMapOf<String, List<DialogueLine>>()
+            root.optJSONObject("teachWordTemplates")?.let { twObj ->
+                twObj.keys().forEach { mood ->
+                    teachMap[mood] = parseDialogueArray(twObj.optJSONArray(mood))
+                }
+            }
+
+            // dialogues
+            val dialoguesMap = mutableMapOf<String, Map<String, List<DialogueLine>>>()
+            root.optJSONObject("dialogues")?.let { dObj ->
+                dObj.keys().forEach { mood ->
+                    val intentsObj = dObj.optJSONObject(mood) ?: return@forEach
+                    val inner = mutableMapOf<String, List<DialogueLine>>()
+                    intentsObj.keys().forEach { intent ->
+                        inner[intent] = parseDialogueArray(intentsObj.optJSONArray(intent))
+                    }
+                    dialoguesMap[mood] = inner
+                }
+            }
+
+            CompanionDialoguePack(
+                quickReplies = quickMap,
+                intentKeywords = intentMap,
+                timeGreetings = timeMap,
+                costumeReactions = costumeMap,
+                teachWordTemplates = teachMap,
+                dialogues = dialoguesMap
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to parse companionDialogues.json", e)
+            CompanionDialoguePack(emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap())
+        }
+    }
+
+    private fun parseDialogueArray(arr: JSONArray?): List<DialogueLine> {
+        if (arr == null) return emptyList()
+        val list = mutableListOf<DialogueLine>()
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
+            val reply = obj.optString("reply").trim()
+            if (reply.isEmpty()) continue
+            list += DialogueLine(
+                reply = reply,
+                japanesePhrase = obj.optString("japanesePhrase").trim(),
+                romaji = obj.optString("romaji").trim(),
+                turkishHint = obj.optString("turkishHint").trim(),
+                emotion = CompanionEmotion.fromCode(obj.optString("emotion"))
+            )
+        }
+        return list
+    }
 }

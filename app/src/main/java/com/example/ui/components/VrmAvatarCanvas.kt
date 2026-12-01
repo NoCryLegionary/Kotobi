@@ -46,11 +46,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.R
 import com.example.data.CostumeCatalog
 import com.example.model.CompanionEmotion
+import com.example.model.VrmPoseMode
 import java.io.ByteArrayInputStream
 
 private const val TAG = "VrmAvatarCanvas"
@@ -64,9 +67,9 @@ private enum class VrmRenderStatus {
 
 /**
  * Transparent WebGL 3D VRM 1.0 Avatar renderer powered strictly by Three.js + @pixiv/three-vrm.
- * Loads only real `.vrm` models from [CostumeCatalog], disposes previous VRM resources via
- * `VRMUtils.deepDispose` on costume change, and runs SpringBone physics, LookAt tracking,
- * facial expressions (Trip / Normal / Cilveli), and TTS lip-sync.
+ * Loads only real `.vrm` models from [CostumeCatalog], aborts superseded downloads cleanly,
+ * disposes previous VRM resources via `VRMUtils.deepDispose`, and runs SpringBone physics,
+ * LookAt tracking, facial expressions, TTS lip-sync, and `idle` / `walk` / `sit_swing` poses.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -75,7 +78,10 @@ fun VrmAvatarCanvas(
     lookAtX: Float,
     lookAtY: Float,
     dragTilt: Float = 0f,
+    walkFacing: Float = 0f,
+    poseMode: VrmPoseMode = VrmPoseMode.IDLE,
     greetingTrigger: Int = 0,
+    waveTrigger: Int = 0,
     emotion: CompanionEmotion = CompanionEmotion.NEUTRAL,
     isSpeaking: Boolean = false,
     isShowcaseMode: Boolean = false,
@@ -86,6 +92,7 @@ fun VrmAvatarCanvas(
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var isPageReady by remember { mutableStateOf(false) }
     var renderStatus by remember { mutableStateOf(VrmRenderStatus.LOADING) }
+    var errorDetail by remember { mutableStateOf<String?>(null) }
     var reloadNonce by remember { mutableIntStateOf(0) }
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
@@ -102,16 +109,36 @@ fun VrmAvatarCanvas(
     fun pushCostumeAndState() {
         val safeId = costume.id.replace("'", "")
         val safeUrl = costume.modelUrl.replace("'", "")
+        val safeFallback = costume.fallbackModelUrl.replace("'", "")
         val safeEmotion = emotion.code.replace("'", "")
+        val safePose = poseMode.code.replace("'", "")
         val mode = if (isShowcaseMode) "showcase" else "companion"
         safeEvalJs(
-            "window.KotoBiVrm && (window.KotoBiVrm.setMode('$mode'), window.KotoBiVrm.setCostume('$safeId', '$safeUrl'), window.KotoBiVrm.setEmotion('$safeEmotion'), window.KotoBiVrm.setSpeaking($isSpeaking));"
+            "window.KotoBiVrm && (" +
+                "window.KotoBiVrm.setMode('$mode'), " +
+                "window.KotoBiVrm.setPoseMode('$safePose'), " +
+                "window.KotoBiVrm.setCostume('$safeId', '$safeUrl', '$safeFallback'), " +
+                "window.KotoBiVrm.setEmotion('$safeEmotion'), " +
+                "window.KotoBiVrm.setSpeaking($isSpeaking)" +
+                ");"
         )
     }
 
-    LaunchedEffect(isPageReady, costume.id, costume.modelUrl, isShowcaseMode) {
+    LaunchedEffect(isPageReady, costume.id, costume.modelUrl, costume.fallbackModelUrl, isShowcaseMode) {
         if (isPageReady) {
             pushCostumeAndState()
+        }
+    }
+
+    LaunchedEffect(isPageReady, poseMode) {
+        if (isPageReady) {
+            safeEvalJs("window.KotoBiVrm && window.KotoBiVrm.setPoseMode('${poseMode.code}');")
+        }
+    }
+
+    LaunchedEffect(isPageReady, walkFacing) {
+        if (isPageReady) {
+            safeEvalJs("window.KotoBiVrm && window.KotoBiVrm.setWalkFacing(${walkFacing.coerceIn(-1f, 1f)});")
         }
     }
 
@@ -146,6 +173,12 @@ fun VrmAvatarCanvas(
     LaunchedEffect(isPageReady, greetingTrigger) {
         if (isPageReady && greetingTrigger > 0) {
             safeEvalJs("window.KotoBiVrm && window.KotoBiVrm.triggerGreeting();")
+        }
+    }
+
+    LaunchedEffect(isPageReady, waveTrigger) {
+        if (isPageReady && waveTrigger > 0) {
+            safeEvalJs("window.KotoBiVrm && window.KotoBiVrm.triggerWave();")
         }
     }
 
@@ -187,9 +220,18 @@ fun VrmAvatarCanvas(
                         fun onStatus(status: String, message: String) {
                             mainHandler.post {
                                 renderStatus = when (status) {
-                                    "ready" -> VrmRenderStatus.READY
-                                    "error" -> VrmRenderStatus.ERROR
-                                    else -> VrmRenderStatus.LOADING
+                                    "ready" -> {
+                                        errorDetail = null
+                                        VrmRenderStatus.READY
+                                    }
+                                    "error" -> {
+                                        errorDetail = message.trim().ifBlank { "Bilinmeyen hata" }
+                                        VrmRenderStatus.ERROR
+                                    }
+                                    else -> {
+                                        errorDetail = null
+                                        VrmRenderStatus.LOADING
+                                    }
                                 }
                             }
                         }
@@ -224,7 +266,6 @@ fun VrmAvatarCanvas(
                             ): WebResourceResponse? {
                                 val uri: Uri = request?.url ?: return null
 
-                                // 1. Serve the local VRM viewer HTML from virtual origin
                                 if (uri.host == "kotobi.local") {
                                     val rawPath = uri.path.orEmpty().trimStart('/')
                                     val assetPath = if (rawPath.isBlank()) "vrm/vrm_viewer.html" else "vrm/$rawPath"
@@ -260,10 +301,11 @@ fun VrmAvatarCanvas(
                                     }
                                 }
 
-                                // 2. Optional local acceleration if an identical .vrm file is already bundled in assets/models/
+                                // Optional local acceleration if an identical .vrm file is bundled in assets/models/
                                 val path = uri.path.orEmpty()
-                                if (uri.host == "cdn.jsdelivr.net" && path.endsWith(".vrm")) {
-                                    val fileName = uri.lastPathSegment.orEmpty()
+                                val isModelHost = uri.host == "cdn.jsdelivr.net" || uri.host == "raw.githubusercontent.com"
+                                if (isModelHost && path.endsWith(".vrm", ignoreCase = true)) {
+                                    val fileName = uri.lastPathSegment.orEmpty().lowercase()
                                     if (fileName.endsWith(".vrm") && !fileName.contains('/')) {
                                         try {
                                             val localStream = assetManager.open("models/$fileName")
@@ -279,7 +321,7 @@ fun VrmAvatarCanvas(
                                                 localStream
                                             )
                                         } catch (_: Exception) {
-                                            // Not bundled locally; let Chromium fetch directly from jsDelivr CDN
+                                            // Not bundled locally; let Chromium fetch remotely
                                         }
                                     }
                                 }
@@ -303,6 +345,7 @@ fun VrmAvatarCanvas(
                                 )
                                 isPageReady = false
                                 webViewRef = null
+                                errorDetail = "WebView render işlemi durdu"
                                 renderStatus = VrmRenderStatus.ERROR
                                 try {
                                     view?.stopLoading()
@@ -314,7 +357,17 @@ fun VrmAvatarCanvas(
                             }
                         }
 
-                        loadUrl("$VIRTUAL_ORIGIN/vrm_viewer.html")
+                        val initialMode = if (isShowcaseMode) "showcase" else "companion"
+                        val viewerUri = Uri.parse("$VIRTUAL_ORIGIN/vrm_viewer.html")
+                            .buildUpon()
+                            .appendQueryParameter("costumeId", costume.id)
+                            .appendQueryParameter("modelUrl", costume.modelUrl)
+                            .appendQueryParameter("fallbackUrl", costume.fallbackModelUrl)
+                            .appendQueryParameter("mode", initialMode)
+                            .appendQueryParameter("poseMode", poseMode.code)
+                            .build()
+                            .toString()
+                        loadUrl(viewerUri)
                     }
 
                     webViewRef = webView
@@ -333,39 +386,60 @@ fun VrmAvatarCanvas(
                 trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
             )
         } else if (renderStatus == VrmRenderStatus.ERROR) {
-            Surface(
-                onClick = {
-                    renderStatus = VrmRenderStatus.LOADING
-                    if (webViewRef != null && isPageReady) {
-                        safeEvalJs("window.KotoBiVrm && window.KotoBiVrm.reloadModel();")
-                    } else {
-                        reloadNonce++
-                    }
-                },
-                modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .padding(8.dp)
-                    .testTag("vrm_retry_button"),
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.94f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            Column(
+                modifier = Modifier.padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                Surface(
+                    onClick = {
+                        errorDetail = null
+                        renderStatus = VrmRenderStatus.LOADING
+                        if (webViewRef != null && isPageReady) {
+                            safeEvalJs("window.KotoBiVrm && window.KotoBiVrm.reloadModel();")
+                        } else {
+                            reloadNonce++
+                        }
+                    },
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .testTag("vrm_retry_button"),
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.94f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Refresh,
-                        contentDescription = stringResource(R.string.vrm_retry_action),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    Column(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Refresh,
+                            contentDescription = stringResource(R.string.vrm_retry_action),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.vrm_retry_action),
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+
+                val detail = errorDetail
+                if (!detail.isNullOrBlank()) {
                     Text(
-                        text = stringResource(R.string.vrm_retry_action),
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center
+                        text = detail,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .padding(horizontal = 6.dp)
+                            .testTag("vrm_error_detail_text")
                     )
                 }
             }

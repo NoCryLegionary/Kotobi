@@ -8,12 +8,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -31,8 +34,14 @@ import com.example.R
 @Composable
 fun KotoBiSettingsDialog(
     showFloatingCompanion: Boolean,
+    autonomousRoamingEnabled: Boolean,
+    androidOverlayEnabled: Boolean,
+    hasOverlayPermission: Boolean,
     dailyGoalMinutes: Int,
     onToggleFloatingCompanion: (Boolean) -> Unit,
+    onToggleAutonomousRoaming: (Boolean) -> Unit,
+    onToggleAndroidOverlay: (Boolean) -> Unit,
+    onRequestOverlayPermission: () -> Unit,
     onSelectDailyGoal: (Int) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -50,48 +59,105 @@ fun KotoBiSettingsDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                // "Karakteri Ekranda Göster" Toggle
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // 1. "Karakteri Ekranda Göster" Toggle
+                SettingsToggleCard(
+                    title = stringResource(R.string.settings_companion_title),
+                    subtitle = stringResource(R.string.settings_companion_subtitle),
+                    checked = showFloatingCompanion,
+                    onCheckedChange = onToggleFloatingCompanion,
+                    switchTestTag = "settings_show_companion_switch"
+                )
+
+                // 2. "Karakter Ekranda Kendi Kendine Gezsin" Toggle
+                SettingsToggleCard(
+                    title = stringResource(R.string.settings_roaming_title),
+                    subtitle = stringResource(R.string.settings_roaming_subtitle),
+                    checked = autonomousRoamingEnabled,
+                    onCheckedChange = onToggleAutonomousRoaming,
+                    switchTestTag = "settings_autonomous_roaming_switch"
+                )
+
+                // 3. "Uygulama Dışında Telefon Ekranında Gezsin (Android Overlay)" Toggle
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 14.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(end = 10.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = stringResource(R.string.settings_companion_title),
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = stringResource(R.string.settings_companion_subtitle),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 2.dp)
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 10.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.settings_overlay_title),
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = stringResource(
+                                        if (hasOverlayPermission) {
+                                            R.string.settings_overlay_subtitle_granted
+                                        } else {
+                                            R.string.settings_overlay_subtitle_needs_perm
+                                        }
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(top = 2.dp)
+                                )
+                            }
+                            Switch(
+                                checked = androidOverlayEnabled && hasOverlayPermission,
+                                onCheckedChange = { wantEnabled ->
+                                    if (wantEnabled && !hasOverlayPermission) {
+                                        onToggleAndroidOverlay(true)
+                                        onRequestOverlayPermission()
+                                    } else {
+                                        onToggleAndroidOverlay(wantEnabled)
+                                    }
+                                },
+                                modifier = Modifier.testTag("settings_android_overlay_switch"),
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                    uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerLowest
+                                )
                             )
                         }
-                        Switch(
-                            checked = showFloatingCompanion,
-                            onCheckedChange = onToggleFloatingCompanion,
-                            modifier = Modifier.testTag("settings_show_companion_switch"),
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                                uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerLowest
-                            )
-                        )
+
+                        if (!hasOverlayPermission) {
+                            OutlinedButton(
+                                onClick = onRequestOverlayPermission,
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("settings_overlay_grant_button")
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.settings_overlay_grant_action),
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -169,4 +235,56 @@ fun KotoBiSettingsDialog(
             }
         }
     )
+}
+
+@Composable
+private fun SettingsToggleCard(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    switchTestTag: String
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 10.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                modifier = Modifier.testTag(switchTestTag),
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                    uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerLowest
+                )
+            )
+        }
+    }
 }

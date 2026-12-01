@@ -47,19 +47,33 @@
   <div id="stage"></div>
 
   <script>
+    const params = new URLSearchParams(window.location.search);
+    const initialCostumeId = params.get('costumeId') || 'uniform';
+    const initialModelUrl = params.get('modelUrl') || '';
+    const initialFallbackUrl = params.get('fallbackUrl') || '';
+    const initialMode = params.get('mode') === 'showcase' ? 'showcase' : 'companion';
+    const initialPoseMode = ['idle', 'walk', 'sit_swing'].includes(params.get('poseMode'))
+      ? params.get('poseMode')
+      : 'idle';
+
     window.__kotobiState = {
-      costumeId: 'uniform',
-      modelUrl: 'https://cdn.jsdelivr.net/gh/NoCryLegionary/Kotobi@main/app/src/main/assets/models/uniform.vrm',
+      costumeId: initialCostumeId,
+      modelUrl: initialModelUrl,
+      fallbackUrl: initialFallbackUrl,
       lookX: 0,
       lookY: 0,
       targetLookX: 0,
       targetLookY: 0,
       dragTilt: 0,
       targetDragTilt: 0,
+      walkFacing: 0,
+      targetWalkFacing: 0,
       greetPulse: 0,
+      wavePulse: 0,
       emotion: 'neutral',
       isSpeaking: false,
-      mode: 'companion'
+      mode: initialMode,
+      poseMode: initialPoseMode
     };
 
     function notifyNativeStatus(status, message) {
@@ -71,15 +85,19 @@
     }
 
     window.KotoBiVrm = {
-      setCostume: function(costumeId, modelUrl) {
+      setCostume: function(costumeId, modelUrl, fallbackUrl) {
         const s = window.__kotobiState;
         const nextId = costumeId || 'uniform';
         const nextUrl = modelUrl || s.modelUrl;
-        const changed = s.costumeId !== nextId || s.modelUrl !== nextUrl;
+        const nextFallback = typeof fallbackUrl === 'string' && fallbackUrl.length > 0
+          ? fallbackUrl
+          : s.fallbackUrl;
+        const changed = s.costumeId !== nextId || s.modelUrl !== nextUrl || !window.__hasLoadedAnyModel;
         s.costumeId = nextId;
         s.modelUrl = nextUrl;
-        if (changed && typeof window.__onCostumeChange === 'function') {
-          window.__onCostumeChange(s.costumeId, s.modelUrl);
+        s.fallbackUrl = nextFallback;
+        if (changed && nextUrl && typeof window.__onCostumeChange === 'function') {
+          window.__onCostumeChange(s.costumeId, s.modelUrl, s.fallbackUrl, false);
         }
       },
       setLookAt: function(nx, ny) {
@@ -91,6 +109,21 @@
         const s = window.__kotobiState;
         s.targetDragTilt = Math.max(-1, Math.min(1, Number(tilt) || 0));
       },
+      setWalkFacing: function(facing) {
+        const s = window.__kotobiState;
+        s.targetWalkFacing = Math.max(-1, Math.min(1, Number(facing) || 0));
+      },
+      setPoseMode: function(poseMode) {
+        const valid = ['idle', 'walk', 'sit_swing'];
+        const normalized = String(poseMode || 'idle').toLowerCase();
+        const next = valid.includes(normalized) ? normalized : 'idle';
+        if (window.__kotobiState.poseMode !== next) {
+          window.__kotobiState.poseMode = next;
+          if (typeof window.__onModeChange === 'function') {
+            window.__onModeChange(window.__kotobiState.mode);
+          }
+        }
+      },
       setMode: function(mode) {
         window.__kotobiState.mode = mode === 'showcase' ? 'showcase' : 'companion';
         if (typeof window.__onModeChange === 'function') {
@@ -99,6 +132,10 @@
       },
       triggerGreeting: function() {
         window.__kotobiState.greetPulse = 1.0;
+      },
+      triggerWave: function() {
+        window.__kotobiState.wavePulse = 1.0;
+        window.__kotobiState.greetPulse = 0.85;
       },
       setEmotion: function(emotion) {
         const valid = ['angry', 'pout', 'neutral', 'happy', 'blush'];
@@ -111,7 +148,7 @@
       reloadModel: function() {
         if (typeof window.__onCostumeChange === 'function') {
           const s = window.__kotobiState;
-          window.__onCostumeChange(s.costumeId, s.modelUrl, true);
+          window.__onCostumeChange(s.costumeId, s.modelUrl, s.fallbackUrl, true);
         }
       }
     };
@@ -136,7 +173,7 @@
         failIfMajorPerformanceCaveat: false
       });
 
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -145,15 +182,16 @@
       renderer.domElement.addEventListener('webglcontextlost', (e) => {
         e.preventDefault();
         window.__webglActive = false;
-        notifyNativeStatus('error', 'WebGL context lost');
+        notifyNativeStatus('error', 'WebGL bağlamı kaybedildi (context lost)');
       }, false);
 
       stage.innerHTML = '';
       stage.appendChild(renderer.domElement);
       window.__webglActive = true;
+      window.__hasLoadedAnyModel = false;
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 25);
+      const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
 
       // Warm soft lighting matching KotoBi cream washi aesthetic
       const hemiLight = new THREE.HemisphereLight(0xfffaf2, 0xe8d9c5, 1.35);
@@ -175,33 +213,70 @@
       scene.add(avatarRoot);
 
       let currentVrm = null;
-      let loadedUrl = null;
-      let loadToken = 0;
+      let loadedCostumeKey = null;
+      let activeRequestId = 0;
+      let activeAbortController = null;
       let modelHeight = 1.55;
+      let modelWidth = 0.62;
+      let modelDepth = 0.45;
       let headHeight = 1.38;
 
-      function frameCameraFront() {
+      // Smoothed camera & pose transition weights
+      let sitBlend = state.poseMode === 'sit_swing' ? 1.0 : 0.0;
+      let walkBlend = state.poseMode === 'walk' ? 1.0 : 0.0;
+      let currentCamY = 0.80;
+      let currentCamZ = 3.20;
+      let currentLookY = 0.78;
+
+      function getTargetCameraFrame() {
+        const aspect = Math.max(0.4, (stage.clientWidth || 1) / Math.max(1, stage.clientHeight || 1));
+        const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+        const hFovRad = 2 * Math.atan(Math.tan(vFovRad * 0.5) * aspect);
+
+        // Full-body vertical fit with ~10% top and ~10% bottom breathing room (height * 1.24)
+        const fitHeight = modelHeight * (state.poseMode === 'sit_swing' ? 1.28 : 1.24);
+        const distByHeight = (fitHeight * 0.5) / Math.tan(vFovRad * 0.5);
+
+        // Horizontal fit so kimono sleeves, hair, and arm swing never clip horizontally
+        const fitWidth = Math.max(modelWidth, modelHeight * 0.44) * 1.18;
+        const distByWidth = (fitWidth * 0.5) / Math.tan(hFovRad * 0.5);
+
+        const baseDist = Math.max(distByHeight, distByWidth) + modelDepth * 0.55;
+
+        if (state.poseMode === 'sit_swing') {
+          const targetY = modelHeight * 0.44;
+          return {
+            camY: modelHeight * 0.48,
+            camZ: baseDist * 1.05,
+            lookY: targetY
+          };
+        }
+
+        // Exact full-body framing (head to shoes) for both Floating Companion and Store Showcase
+        const targetY = modelHeight * 0.50;
+        return {
+          camY: modelHeight * 0.52,
+          camZ: baseDist,
+          lookY: targetY
+        };
+      }
+
+      function frameCameraFront(immediate = false) {
         const aspect = Math.max(0.4, (stage.clientWidth || 1) / Math.max(1, stage.clientHeight || 1));
         camera.aspect = aspect;
         camera.updateProjectionMatrix();
-
-        if (state.mode === 'showcase') {
-          // Showcase wardrobe framing: full/3-quarter body facing straight toward the camera
-          const targetY = modelHeight * 0.56;
-          const dist = Math.max(2.15, modelHeight * 1.58);
-          camera.position.set(0, targetY + 0.08, dist);
-          camera.lookAt(0, targetY, 0);
-        } else {
-          // Floating companion framing: upper body + face facing straight toward the camera
-          const targetY = Math.max(0.85, headHeight - 0.14);
-          const dist = Math.max(1.45, modelHeight * 1.05);
-          camera.position.set(0, targetY + 0.04, dist);
-          camera.lookAt(0, targetY, 0);
+        const target = getTargetCameraFrame();
+        if (immediate) {
+          currentCamY = target.camY;
+          currentCamZ = target.camZ;
+          currentLookY = target.lookY;
+          camera.position.set(0, currentCamY, currentCamZ);
+          camera.lookAt(0, currentLookY, 0);
         }
       }
 
       window.__onModeChange = () => {
-        frameCameraFront();
+        frameCameraFront(false);
       };
 
       function disposeCurrentVrm() {
@@ -209,30 +284,245 @@
         try {
           avatarRoot.remove(currentVrm.scene);
           VRMUtils.deepDispose(currentVrm.scene);
+          renderer.renderLists.dispose();
         } catch (err) {
           console.warn('VRMUtils.deepDispose error:', err);
         }
         currentVrm = null;
-        loadedUrl = null;
+        loadedCostumeKey = null;
+      }
+
+      function isValidAttribute(attr) {
+        if (!attr) return false;
+        if (attr.isInterleavedBufferAttribute) {
+          return Boolean(
+            attr.data &&
+            attr.data.array &&
+            attr.data.array.byteLength > 0 &&
+            attr.count > 0 &&
+            attr.itemSize > 0
+          );
+        }
+        return Boolean(
+          attr.array &&
+          attr.array.byteLength > 0 &&
+          attr.count > 0 &&
+          attr.itemSize > 0
+        );
+      }
+
+      function downscaleTextureIfNeeded(tex, maxTexSize) {
+        try {
+          if (!tex || !tex.image) return;
+          const img = tex.image;
+          const w = img.width || img.naturalWidth || 0;
+          const h = img.height || img.naturalHeight || 0;
+          if (w <= 0 || h <= 0) return;
+
+          // Keep textures within mobile WebGL2 safe limits (<= 2048px) and avoid NPOT mipmap driver issues
+          const safeLimit = Math.min(maxTexSize || 2048, 2048);
+          if (w > safeLimit || h > safeLimit) {
+            const scale = Math.min(safeLimit / w, safeLimit / h);
+            const nw = Math.max(2, Math.floor(w * scale));
+            const nh = Math.max(2, Math.floor(h * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = nw;
+            canvas.height = nh;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, nw, nh);
+              tex.image = canvas;
+              tex.needsUpdate = true;
+            }
+          }
+
+          // Disable mipmap generation on textures to prevent ANGLE/Goldfish glTexStorage2D GL_INVALID_VALUE
+          if (tex.generateMipmaps) {
+            tex.generateMipmaps = false;
+            tex.minFilter = THREE.LinearFilter;
+            tex.needsUpdate = true;
+          }
+        } catch (_) {}
+      }
+
+      /**
+       * Sanitizes every mesh, buffer attribute, drawRange/group, morphTarget DataArrayTexture
+       * layout, and texture in the VRM scene so Android WebView WebGL2 never hits GL_INVALID_VALUE.
+       */
+      function sanitizeVrmSceneForWebGL(rootObj, gl) {
+        const maxTexSize = (gl && typeof gl.getParameter === 'function')
+          ? Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048, 4096)
+          : 2048;
+        const maxArrayLayers = (gl && typeof gl.getParameter === 'function' && gl.MAX_ARRAY_TEXTURE_LAYERS)
+          ? Math.min(gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS) || 64, 128)
+          : 64;
+
+        const texProps = [
+          'map', 'normalMap', 'emissiveMap', 'alphaMap', 'aoMap',
+          'roughnessMap', 'metalnessMap', 'shadeMultiplyTexture',
+          'matcapTexture', 'rimMultiplyTexture', 'outlineWidthMultiplyTexture',
+          'uvAnimationMaskTexture'
+        ];
+
+        rootObj.traverse((obj) => {
+          obj.frustumCulled = false;
+
+          if (!obj.isMesh) return;
+          const geom = obj.geometry;
+          if (!geom || !geom.attributes) {
+            obj.visible = false;
+            return;
+          }
+
+          const posAttr = geom.attributes.position;
+          if (!isValidAttribute(posAttr)) {
+            obj.visible = false;
+            return;
+          }
+
+          if (geom.index && !isValidAttribute(geom.index)) {
+            obj.visible = false;
+            return;
+          }
+
+          // Remove any empty or zero-byte geometry attributes before WebGLAttributes calls glBufferData
+          for (const key of Object.keys(geom.attributes)) {
+            if (key === 'position') continue;
+            if (!isValidAttribute(geom.attributes[key])) {
+              geom.deleteAttribute(key);
+            }
+          }
+
+          // Ensure all draw groups & drawRange lie strictly inside index/vertex bounds
+          const totalElements = geom.index ? geom.index.count : posAttr.count;
+          if (geom.drawRange) {
+            const start = Math.max(0, Math.min(geom.drawRange.start || 0, totalElements));
+            const rawCount = geom.drawRange.count;
+            const count = (rawCount === Infinity || rawCount < 0)
+              ? Infinity
+              : Math.min(rawCount, Math.max(0, totalElements - start));
+            geom.setDrawRange(start, count);
+          }
+
+          if (Array.isArray(geom.groups) && geom.groups.length > 0) {
+            const validGroups = [];
+            for (const g of geom.groups) {
+              if (!g || g.count <= 0) continue;
+              const start = Math.max(0, Math.floor(g.start || 0));
+              if (start >= totalElements) continue;
+              const count = Math.min(Math.floor(g.count), totalElements - start);
+              if (count > 0) {
+                validGroups.push({
+                  start,
+                  count,
+                  materialIndex: g.materialIndex || 0
+                });
+              }
+            }
+            geom.groups = validGroups;
+          }
+
+          // Synchronize morphAttributes across keys (position/normal) so Three.js WebGLMorphtargets
+          // DataArrayTexture never gets mismatched layer counts or exceeds GPU texture limits
+          if (geom.morphAttributes) {
+            const posCount = posAttr.count;
+            const posMorphs = Array.isArray(geom.morphAttributes.position)
+              ? geom.morphAttributes.position
+              : [];
+
+            // Remove morph normal/color if too large for mobile GPU texture storage (keeps facial morphs intact)
+            const estimatedStride = (geom.morphAttributes.normal ? 2 : 1);
+            if (posCount * estimatedStride > maxTexSize * 4) {
+              delete geom.morphAttributes.normal;
+              delete geom.morphAttributes.color;
+            }
+
+            if (posMorphs.length === 0) {
+              for (const k of Object.keys(geom.morphAttributes)) {
+                delete geom.morphAttributes[k];
+              }
+              obj.morphTargetInfluences = undefined;
+            } else {
+              // Keep only indices that are valid across all remaining morph attribute keys
+              const keys = Object.keys(geom.morphAttributes).filter(
+                (k) => Array.isArray(geom.morphAttributes[k]) && geom.morphAttributes[k].length > 0
+              );
+              const minLen = Math.min(
+                maxArrayLayers,
+                ...keys.map((k) => geom.morphAttributes[k].length)
+              );
+
+              const validIndices = [];
+              for (let i = 0; i < minLen; i++) {
+                let allOk = true;
+                for (const k of keys) {
+                  const a = geom.morphAttributes[k][i];
+                  if (!isValidAttribute(a) || a.count !== posCount) {
+                    allOk = false;
+                    break;
+                  }
+                }
+                if (allOk) validIndices.push(i);
+              }
+
+              if (validIndices.length === 0) {
+                for (const k of Object.keys(geom.morphAttributes)) {
+                  delete geom.morphAttributes[k];
+                }
+                obj.morphTargetInfluences = undefined;
+              } else {
+                for (const k of keys) {
+                  geom.morphAttributes[k] = validIndices.map((idx) => geom.morphAttributes[k][idx]);
+                }
+                if (Array.isArray(obj.morphTargetInfluences)) {
+                  obj.morphTargetInfluences = validIndices.map((idx) => obj.morphTargetInfluences[idx] || 0);
+                }
+              }
+            }
+          }
+
+          const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+          for (const mat of materials) {
+            if (!mat) continue;
+            for (const prop of texProps) {
+              const tex = mat[prop];
+              if (!tex) continue;
+              if (tex.image && ((tex.image.width || 0) === 0 || (tex.image.height || 0) === 0)) {
+                mat[prop] = null;
+                mat.needsUpdate = true;
+              } else {
+                downscaleTextureIfNeeded(tex, maxTexSize);
+              }
+            }
+          }
+        });
       }
 
       function computeModelMetrics(vrm) {
-        // Ensure matrices & normalized bones are updated before measuring
         vrm.scene.position.set(0, 0, 0);
         vrm.scene.rotation.set(0, 0, 0);
         vrm.scene.updateMatrixWorld(true);
 
         const box = new THREE.Box3().setFromObject(vrm.scene);
         if (!box.isEmpty()) {
-          const centerX = (box.min.x + box.max.x) * 0.5;
-          const centerZ = (box.min.z + box.max.z) * 0.5;
-          vrm.scene.position.set(-centerX, -box.min.y, -centerZ);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+
+          // Align feet strictly onto y = 0 and center horizontally on X/Z
+          vrm.scene.position.x -= center.x;
+          vrm.scene.position.y -= box.min.y;
+          vrm.scene.position.z -= center.z;
           vrm.scene.updateMatrixWorld(true);
 
-          const measuredHeight = box.max.y - box.min.y;
-          modelHeight = (measuredHeight > 0.4 && measuredHeight < 3.5) ? measuredHeight : 1.55;
+          modelHeight = (size.y > 0.4 && size.y < 3.5) ? size.y : 1.55;
+          modelWidth = (size.x > 0.2 && size.x < 2.5) ? size.x : 0.62;
+          modelDepth = (size.z > 0.1 && size.z < 2.0) ? size.z : 0.45;
         } else {
           modelHeight = 1.55;
+          modelWidth = 0.62;
+          modelDepth = 0.45;
         }
 
         const headBone = vrm.humanoid?.getNormalizedBoneNode('head');
@@ -245,51 +535,99 @@
         }
       }
 
-      function applyNaturalPose(vrm, elapsed, greetPulse, emotion) {
+      function applySkeletonPose(vrm, elapsed, greetPulse, wavePulse, emotion, sitW, walkW) {
         const humanoid = vrm.humanoid;
         if (!humanoid) return;
 
-        // Relaxed natural standing arms instead of rigid T-pose
         const leftUpperArm = humanoid.getNormalizedBoneNode('leftUpperArm');
         const rightUpperArm = humanoid.getNormalizedBoneNode('rightUpperArm');
         const leftLowerArm = humanoid.getNormalizedBoneNode('leftLowerArm');
         const rightLowerArm = humanoid.getNormalizedBoneNode('rightLowerArm');
+        const leftUpperLeg = humanoid.getNormalizedBoneNode('leftUpperLeg');
+        const rightUpperLeg = humanoid.getNormalizedBoneNode('rightUpperLeg');
+        const leftLowerLeg = humanoid.getNormalizedBoneNode('leftLowerLeg');
+        const rightLowerLeg = humanoid.getNormalizedBoneNode('rightLowerLeg');
+        const leftFoot = humanoid.getNormalizedBoneNode('leftFoot');
+        const rightFoot = humanoid.getNormalizedBoneNode('rightFoot');
         const spine = humanoid.getNormalizedBoneNode('spine');
         const chest = humanoid.getNormalizedBoneNode('chest');
         const neck = humanoid.getNormalizedBoneNode('neck');
         const head = humanoid.getNormalizedBoneNode('head');
 
         const breath = Math.sin(elapsed * 2.1);
-        const wave = Math.sin(greetPulse * Math.PI);
+        const greetWave = Math.sin(greetPulse * Math.PI);
+        const handWave = wavePulse > 0.01 ? Math.sin(wavePulse * Math.PI) : 0;
+        const handOsc = wavePulse > 0.01 ? Math.sin(elapsed * 14.0) * handWave : 0;
+
+        const walkPhase = elapsed * 5.2;
+        const walkSwing = Math.sin(walkPhase) * walkW;
+
+        const sitUpperLegX = -1.38;
+        const leftSitLowerX = 1.24 + Math.sin(elapsed * 2.8) * 0.34;
+        const rightSitLowerX = 1.24 + Math.sin(elapsed * 2.8 + Math.PI) * 0.34;
+
+        const leftWalkUpperX = -walkSwing * 0.28;
+        const rightWalkUpperX = walkSwing * 0.28;
+        const leftWalkLowerX = Math.max(0, walkSwing * 0.36);
+        const rightWalkLowerX = Math.max(0, -walkSwing * 0.36);
+
+        if (leftUpperLeg) {
+          leftUpperLeg.rotation.x = leftWalkUpperX * (1 - sitW) + sitUpperLegX * sitW;
+          leftUpperLeg.rotation.z = -0.05 * sitW;
+        }
+        if (rightUpperLeg) {
+          rightUpperLeg.rotation.x = rightWalkUpperX * (1 - sitW) + sitUpperLegX * sitW;
+          rightUpperLeg.rotation.z = 0.05 * sitW;
+        }
+        if (leftLowerLeg) {
+          leftLowerLeg.rotation.x = leftWalkLowerX * (1 - sitW) + leftSitLowerX * sitW;
+        }
+        if (rightLowerLeg) {
+          rightLowerLeg.rotation.x = rightWalkLowerX * (1 - sitW) + rightSitLowerX * sitW;
+        }
+        if (leftFoot) {
+          leftFoot.rotation.x = (0.22 + Math.sin(elapsed * 2.8) * 0.10) * sitW;
+        }
+        if (rightFoot) {
+          rightFoot.rotation.x = (0.22 + Math.sin(elapsed * 2.8 + Math.PI) * 0.10) * sitW;
+        }
+
+        const idleLeftArmZ = -1.18 + breath * 0.025;
+        const idleRightArmZ = 1.18 - breath * 0.025;
+        const sitLeftArmZ = -1.08 + breath * 0.02;
+        const sitRightArmZ = 1.08 - breath * 0.02;
 
         if (leftUpperArm) {
-          leftUpperArm.rotation.z = -1.18 + breath * 0.025;
-          leftUpperArm.rotation.x = 0.08;
+          leftUpperArm.rotation.z = idleLeftArmZ * (1 - sitW) + sitLeftArmZ * sitW;
+          leftUpperArm.rotation.x = (0.08 + walkSwing * 0.24) * (1 - sitW) + (-0.22) * sitW;
         }
         if (rightUpperArm) {
-          rightUpperArm.rotation.z = 1.18 - breath * 0.025 - wave * 0.42;
-          rightUpperArm.rotation.x = 0.08 + wave * 0.16;
+          const baseZ = idleRightArmZ * (1 - sitW) + sitRightArmZ * sitW;
+          const waveLiftZ = handWave * 1.12 + greetWave * 0.32;
+          rightUpperArm.rotation.z = baseZ - waveLiftZ + handOsc * 0.18;
+          rightUpperArm.rotation.x = (0.08 - walkSwing * 0.24) * (1 - sitW) + (-0.22) * sitW - handWave * 0.35;
         }
         if (leftLowerArm) {
-          leftLowerArm.rotation.y = 0.14;
-          leftLowerArm.rotation.z = -0.10;
+          leftLowerArm.rotation.y = 0.14 + 0.12 * sitW;
+          leftLowerArm.rotation.z = -0.10 - 0.08 * sitW;
         }
         if (rightLowerArm) {
-          rightLowerArm.rotation.y = -0.14 - wave * 0.25;
-          rightLowerArm.rotation.z = 0.10;
-        }
-        if (spine) {
-          spine.rotation.x = breath * 0.015;
-        }
-        if (chest) {
-          chest.rotation.x = breath * 0.018;
+          rightLowerArm.rotation.y = -0.14 - 0.12 * sitW - greetWave * 0.22 - handWave * 0.65;
+          rightLowerArm.rotation.z = 0.10 + 0.08 * sitW + handOsc * 0.25;
         }
 
-        // Head & neck lookAt + mood posture (Trip / Normal / Cilveli)
+        if (spine) {
+          spine.rotation.x = breath * 0.015 + 0.045 * sitW + 0.03 * walkW;
+          spine.rotation.z = Math.sin(elapsed * 1.45) * 0.045 * sitW + Math.sin(walkPhase) * 0.03 * walkW;
+        }
+        if (chest) {
+          chest.rotation.x = breath * 0.018 + 0.02 * sitW;
+        }
+
         const poutYaw = emotion === 'pout' ? -0.22 : (emotion === 'angry' ? -0.10 : 0);
         const emotionRoll = emotion === 'blush' ? 0.09 : (emotion === 'pout' ? -0.07 : 0);
-        const targetYaw = state.lookX * 0.34 + poutYaw;
-        const targetPitch = -state.lookY * 0.18;
+        const targetYaw = state.lookX * 0.36 + poutYaw * (1 - handWave * 0.7);
+        const targetPitch = -state.lookY * 0.20 + (sitW * 0.06);
 
         if (neck) {
           neck.rotation.y = targetYaw * 0.38;
@@ -298,7 +636,7 @@
         if (head) {
           head.rotation.y = targetYaw * 0.62;
           head.rotation.x = targetPitch * 0.62;
-          head.rotation.z = emotionRoll;
+          head.rotation.z = emotionRoll + handWave * 0.10 + Math.sin(elapsed * 1.45) * 0.03 * sitW;
         }
       }
 
@@ -306,86 +644,227 @@
       gltfLoader.setCrossOrigin('anonymous');
       gltfLoader.register((parser) => new VRMLoaderPlugin(parser));
 
-      function loadCostumeModel(costumeId, modelUrl, forceReload = false) {
+      /**
+       * Validates that the downloaded ArrayBuffer is a real binary glTF/VRM file (magic "glTF")
+       * rather than an HTML error page or Git LFS text pointer.
+       */
+      function inspectVrmBuffer(arrayBuffer) {
+        if (!arrayBuffer || arrayBuffer.byteLength < 12) {
+          return { ok: false, isLfsPointer: false, reason: `Boş/eksik dosya (${arrayBuffer ? arrayBuffer.byteLength : 0} B)` };
+        }
+        const view = new DataView(arrayBuffer);
+        // Binary glTF/VRM magic header = 0x46546C67 ('g','l','T','F' in little-endian)
+        const magic = view.getUint32(0, true);
+        if (magic === 0x46546C67) {
+          return { ok: true, isLfsPointer: false, reason: '' };
+        }
+        // Check if GitHub returned a Git LFS pointer text file
+        const headBytes = new Uint8Array(arrayBuffer, 0, Math.min(80, arrayBuffer.byteLength));
+        let snippet = '';
+        for (let i = 0; i < headBytes.length; i++) {
+          snippet += String.fromCharCode(headBytes[i]);
+        }
+        if (snippet.includes('git-lfs.github.com/spec')) {
+          return { ok: false, isLfsPointer: true, reason: 'Git LFS pointer tespit edildi' };
+        }
+        return { ok: false, isLfsPointer: false, reason: 'Geçersiz VRM/GLB başlığı' };
+      }
+
+      function deriveFallbackUrls(primaryUrl, explicitFallbackUrl) {
+        const urls = [];
+        if (primaryUrl) {
+          urls.push({ label: 'jsDelivr', url: primaryUrl });
+        }
+        let rawUrl = explicitFallbackUrl || '';
+        if (!rawUrl && primaryUrl) {
+          const match = primaryUrl.match(/\/models\/([^/?#]+\.vrm)/i);
+          if (match && match[1]) {
+            rawUrl = `https://raw.githubusercontent.com/NoCryLegionary/Kotobi/main/app/src/main/assets/models/${match[1].toLowerCase()}`;
+          }
+        }
+        if (rawUrl && rawUrl !== primaryUrl) {
+          urls.push({ label: 'GitHub Raw', url: rawUrl });
+        }
+        return urls;
+      }
+
+      function deriveMediaLfsUrl(rawUrl) {
+        if (!rawUrl) return '';
+        return rawUrl.replace(
+          'https://raw.githubusercontent.com/NoCryLegionary/Kotobi/main/',
+          'https://media.githubusercontent.com/media/NoCryLegionary/Kotobi/main/'
+        );
+      }
+
+      async function fetchVrmCandidate(url, signal, forceReload) {
+        let response;
+        try {
+          response = await fetch(url, {
+            method: 'GET',
+            mode: 'cors',
+            cache: forceReload ? 'reload' : 'no-cache',
+            redirect: 'follow',
+            signal
+          });
+        } catch (netErr) {
+          if (netErr && netErr.name === 'AbortError') throw netErr;
+          const msg = netErr && netErr.message ? netErr.message : 'CORS / Ağ hatası';
+          throw new Error(`CORS/Ağ: ${msg}`);
+        }
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const buffer = await response.arrayBuffer();
+        const check = inspectVrmBuffer(buffer);
+        if (!check.ok) {
+          const err = new Error(check.reason);
+          err.isLfsPointer = check.isLfsPointer;
+          throw err;
+        }
+        return buffer;
+      }
+
+      async function loadCostumeModel(costumeId, modelUrl, fallbackUrl, forceReload = false) {
         if (!modelUrl) {
           notifyNativeStatus('error', 'Model URL eksik');
           return;
         }
-        if (!forceReload && loadedUrl === modelUrl && currentVrm) {
+
+        const targetKey = `${costumeId}|${modelUrl}`;
+        if (!forceReload && loadedCostumeKey === targetKey && currentVrm) {
           notifyNativeStatus('ready', costumeId);
           return;
         }
 
-        const token = ++loadToken;
+        // Increment requestId counter and abort any previous in-flight request cleanly
+        const requestId = ++activeRequestId;
+        if (activeAbortController) {
+          try { activeAbortController.abort(); } catch (_) {}
+          activeAbortController = null;
+        }
+        const controller = new AbortController();
+        activeAbortController = controller;
+
         disposeCurrentVrm();
         notifyNativeStatus('loading', costumeId);
 
-        gltfLoader.load(
-          modelUrl,
+        const candidates = deriveFallbackUrls(modelUrl, fallbackUrl);
+        let arrayBuffer = null;
+        const errors = [];
+
+        for (let i = 0; i < candidates.length; i++) {
+          if (requestId !== activeRequestId || controller.signal.aborted) return;
+          const { label, url } = candidates[i];
+          try {
+            arrayBuffer = await fetchVrmCandidate(url, controller.signal, forceReload);
+            break;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            errors.push(`${label}: ${err.message || err}`);
+
+            // If GitHub Raw returned a Git LFS text pointer, immediately try media.githubusercontent.com
+            if (err && err.isLfsPointer && label === 'GitHub Raw') {
+              const mediaUrl = deriveMediaLfsUrl(url);
+              if (mediaUrl && mediaUrl !== url) {
+                try {
+                  arrayBuffer = await fetchVrmCandidate(mediaUrl, controller.signal, forceReload);
+                  break;
+                } catch (mediaErr) {
+                  if (mediaErr && mediaErr.name === 'AbortError') return;
+                  errors.push(`LFS: ${mediaErr.message || mediaErr}`);
+                }
+              }
+            }
+          }
+        }
+
+        if (requestId !== activeRequestId || controller.signal.aborted) return;
+
+        if (!arrayBuffer) {
+          const detail = errors.join(' • ') || 'Bilinmeyen indirme hatası';
+          console.error('VRM download failed:', detail);
+          notifyNativeStatus('error', detail);
+          return;
+        }
+
+        gltfLoader.parse(
+          arrayBuffer,
+          '',
           (gltf) => {
             const vrm = gltf.userData.vrm;
-            if (!vrm) {
-              if (token === loadToken) {
-                notifyNativeStatus('error', 'Geçersiz VRM verisi');
+            if (requestId !== activeRequestId) {
+              if (vrm && vrm.scene) {
+                try { VRMUtils.deepDispose(vrm.scene); } catch (_) {}
               }
               return;
             }
-
-            // If another costume load superseded this one, dispose immediately
-            if (token !== loadToken) {
-              try {
-                VRMUtils.deepDispose(vrm.scene);
-              } catch (_) {}
+            if (!vrm) {
+              notifyNativeStatus('error', 'Parse error: VRM verisi bulunamadı');
               return;
             }
 
-            VRMUtils.removeUnnecessaryVertices(gltf.scene);
-            VRMUtils.removeUnnecessaryJoints(gltf.scene);
-            vrm.scene.traverse((obj) => {
-              obj.frustumCulled = false;
-            });
+            try {
+              const gl = renderer.getContext();
+              sanitizeVrmSceneForWebGL(vrm.scene, gl);
+              VRMUtils.rotateVRM0(vrm);
 
-            // Keeps VRM 1.0 facing +Z (straight at camera); rotates VRM 0.x by 180° to also face +Z
-            VRMUtils.rotateVRM0(vrm);
+              avatarRoot.add(vrm.scene);
+              applySkeletonPose(vrm, 0, 0, 0, state.emotion, sitBlend, walkBlend);
+              vrm.update(0);
+              computeModelMetrics(vrm);
 
-            avatarRoot.add(vrm.scene);
-            applyNaturalPose(vrm, 0, 0, state.emotion);
-            vrm.update(0);
-            computeModelMetrics(vrm);
+              if (vrm.lookAt) {
+                vrm.lookAt.target = lookAtTarget;
+              }
 
-            if (vrm.lookAt) {
-              vrm.lookAt.target = lookAtTarget;
+              // Drain any transient GL state before first frame render
+              if (gl && typeof gl.getError === 'function') {
+                let guard = 0;
+                while (gl.getError() !== gl.NO_ERROR && guard++ < 8) {}
+              }
+
+              currentVrm = vrm;
+              loadedCostumeKey = targetKey;
+              window.__hasLoadedAnyModel = true;
+              frameCameraFront(true);
+              notifyNativeStatus('ready', costumeId);
+            } catch (setupErr) {
+              console.error('VRM scene setup error:', setupErr);
+              try { VRMUtils.deepDispose(vrm.scene); } catch (_) {}
+              notifyNativeStatus('error', `Kurulum hatası: ${setupErr.message || setupErr}`);
             }
-
-            currentVrm = vrm;
-            loadedUrl = modelUrl;
-            frameCameraFront();
-            notifyNativeStatus('ready', costumeId);
           },
-          undefined,
-          (err) => {
-            if (token === loadToken) {
-              console.error('VRM load failed:', err);
-              notifyNativeStatus('error', '3D model yüklenemedi');
+          (parseErr) => {
+            if (requestId === activeRequestId) {
+              const msg = parseErr && parseErr.message ? parseErr.message : String(parseErr || 'Parse error');
+              console.error('VRM parse failed:', msg);
+              notifyNativeStatus('error', `Parse error: ${msg}`);
             }
           }
         );
       }
 
-      window.__onCostumeChange = (costumeId, modelUrl, forceReload) => {
-        loadCostumeModel(costumeId, modelUrl, Boolean(forceReload));
+      window.__onCostumeChange = (costumeId, modelUrl, fallbackUrl, forceReload) => {
+        loadCostumeModel(costumeId, modelUrl, fallbackUrl, Boolean(forceReload));
       };
 
       function handleResize() {
-        const w = Math.max(1, stage.clientWidth);
-        const h = Math.max(1, stage.clientHeight);
+        const w = Math.floor(stage.clientWidth);
+        const h = Math.floor(stage.clientHeight);
+        if (w <= 0 || h <= 0) return;
         renderer.setSize(w, h, false);
-        frameCameraFront();
+        frameCameraFront(true);
       }
       handleResize();
       window.addEventListener('resize', handleResize);
 
       window.addEventListener('pagehide', () => {
+        activeRequestId++;
+        if (activeAbortController) {
+          try { activeAbortController.abort(); } catch (_) {}
+        }
         disposeCurrentVrm();
       });
 
@@ -406,10 +885,10 @@
       });
 
       const clock = new THREE.Clock();
-      let blinkClock = 0;
+      let blinkTimer = 0;
+      let nextBlinkInterval = 3.2;
       let lastFrameMs = 0;
 
-      // Smoothed VRM 1.0 expression weights
       const exprWeights = {
         happy: 0,
         angry: 0,
@@ -422,6 +901,7 @@
         if (!window.__webglActive) return;
         requestAnimationFrame(animate);
         if (document.hidden || stage.clientWidth <= 0 || stage.clientHeight <= 0) return;
+        if (renderer.domElement.width <= 0 || renderer.domElement.height <= 0) return;
         if (nowMs - lastFrameMs < 28) return;
         lastFrameMs = nowMs;
 
@@ -432,27 +912,55 @@
         state.lookY += (state.targetLookY - state.lookY) * Math.min(1, delta * 8.5);
         state.dragTilt += (state.targetDragTilt - state.dragTilt) * Math.min(1, delta * 11.0);
         state.targetDragTilt *= Math.pow(0.06, delta);
+        state.walkFacing += (state.targetWalkFacing - state.walkFacing) * Math.min(1, delta * 6.5);
         state.greetPulse = Math.max(0, state.greetPulse - delta * 1.45);
+        state.wavePulse = Math.max(0, state.wavePulse - delta * 0.72);
+
+        const targetSit = state.poseMode === 'sit_swing' ? 1.0 : 0.0;
+        const targetWalk = state.poseMode === 'walk' ? 1.0 : 0.0;
+        const poseLerp = Math.min(1, delta * 6.0);
+        sitBlend += (targetSit - sitBlend) * poseLerp;
+        walkBlend += (targetWalk - walkBlend) * poseLerp;
+
+        const camTarget = getTargetCameraFrame();
+        const camLerp = Math.min(1, delta * 5.0);
+        currentCamY += (camTarget.camY - currentCamY) * camLerp;
+        currentCamZ += (camTarget.camZ - currentCamZ) * camLerp;
+        currentLookY += (camTarget.lookY - currentLookY) * camLerp;
+        camera.position.set(0, currentCamY, currentCamZ);
+        camera.lookAt(0, currentLookY, 0);
 
         lookAtTarget.position.set(
-          state.lookX * 1.1,
-          headHeight + state.lookY * 0.55,
+          state.lookX * 1.15,
+          headHeight - (sitBlend * 0.14) + state.lookY * 0.55,
           1.85
         );
 
-        const greetHop = Math.sin(state.greetPulse * Math.PI) * 0.045;
-        avatarRoot.position.y = Math.sin(elapsed * 2.1) * 0.010 + greetHop;
-        avatarRoot.position.x = state.dragTilt * 0.04;
-        avatarRoot.rotation.z = -state.dragTilt * 0.22;
-        avatarRoot.rotation.y = state.lookX * 0.14;
+        const greetHop = Math.sin(state.greetPulse * Math.PI) * 0.04 * (1 - sitBlend * 0.7);
+        const walkBounce = Math.abs(Math.sin(elapsed * 5.2)) * 0.022 * walkBlend;
+        // Subtle seated vertical drop so swinging shoes & legs stay completely inside the frame
+        const sitDropY = -0.10 * modelHeight * sitBlend;
 
-        blinkClock += delta;
-        const bMod = blinkClock % 4.3;
-        const blinkScale = bMod > 4.12 ? Math.max(0.05, Math.abs(bMod - 4.21) / 0.09) : 1.0;
+        avatarRoot.position.y = Math.sin(elapsed * 2.1) * 0.008 + greetHop + walkBounce + sitDropY;
+        avatarRoot.position.x = state.dragTilt * 0.04;
+        avatarRoot.rotation.z = -state.dragTilt * 0.20 - state.walkFacing * 0.08 * walkBlend;
+        avatarRoot.rotation.y = state.lookX * 0.14 + state.walkFacing * 0.38 * walkBlend;
+
+        blinkTimer += delta;
+        let blinkValue = 0.0;
+        if (blinkTimer >= nextBlinkInterval) {
+          const blinkPhase = blinkTimer - nextBlinkInterval;
+          if (blinkPhase < 0.16) {
+            blinkValue = Math.sin((blinkPhase / 0.16) * Math.PI);
+          } else {
+            blinkTimer = 0;
+            nextBlinkInterval = 2.4 + Math.random() * 2.6;
+          }
+        }
 
         if (currentVrm) {
           const emotion = state.emotion || 'neutral';
-          applyNaturalPose(currentVrm, elapsed, state.greetPulse, emotion);
+          applySkeletonPose(currentVrm, elapsed, state.greetPulse, state.wavePulse, emotion, sitBlend, walkBlend);
 
           if (currentVrm.expressionManager) {
             const em = currentVrm.expressionManager;
@@ -460,7 +968,7 @@
 
             const targetHappy = emotion === 'happy'
               ? 0.88
-              : (emotion === 'blush' ? 0.58 : Math.max(0, state.greetPulse * 0.78));
+              : (emotion === 'blush' ? 0.58 : Math.max(0, Math.max(state.greetPulse, state.wavePulse) * 0.78));
             const targetAngry = emotion === 'angry'
               ? 0.85
               : (emotion === 'pout' ? 0.38 : 0.0);
@@ -469,7 +977,7 @@
               : (emotion === 'angry' ? 0.12 : 0.0);
             const targetRelaxed = emotion === 'blush'
               ? 0.65
-              : (emotion === 'neutral' ? 0.14 : (emotion === 'happy' ? 0.22 : 0.0));
+              : (emotion === 'neutral' ? (0.14 + sitBlend * 0.18) : (emotion === 'happy' ? 0.22 : 0.0));
             const targetPoutMouth = (emotion === 'pout' && !state.isSpeaking) ? 0.28 : 0.0;
 
             exprWeights.happy += (targetHappy - exprWeights.happy) * lerpRate;
@@ -478,7 +986,6 @@
             exprWeights.relaxed += (targetRelaxed - exprWeights.relaxed) * lerpRate;
             exprWeights.ou += (targetPoutMouth - exprWeights.ou) * lerpRate;
 
-            const blinkValue = blinkScale < 0.99 ? 1.0 - blinkScale : 0.0;
             em.setValue('blink', blinkValue);
             em.setValue('happy', exprWeights.happy);
             em.setValue('angry', exprWeights.angry);
@@ -499,18 +1006,19 @@
             }
           }
 
-          // Updates humanoid pose, expressions, lookAt, and SpringBone hair/clothing physics
           currentVrm.update(delta);
         }
 
         renderer.render(scene, camera);
       }
 
-      loadCostumeModel(state.costumeId, state.modelUrl);
+      if (state.modelUrl) {
+        loadCostumeModel(state.costumeId, state.modelUrl, state.fallbackUrl, false);
+      }
       requestAnimationFrame(animate);
     } catch (e) {
       console.error('WebGL VRM init error:', e);
-      notifyNativeStatus('error', 'WebGL başlatılamadı');
+      notifyNativeStatus('error', `WebGL hatası: ${e.message || e}`);
     }
   </script>
 </body>

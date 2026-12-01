@@ -10,12 +10,16 @@ import com.example.data.CompanionEngine
 import com.example.data.DrawnStroke
 import com.example.data.LocalDictionaryTranslator
 import com.example.data.LocalHandwritingEvaluator
+import com.example.data.OfflineDictionaryRepository
 import com.example.data.PurchaseResult
 import com.example.data.PurchaseService
+import com.example.data.ReadingContent
 import com.example.data.UserProgressRepository
 import com.example.model.CompanionChatMessage
 import com.example.model.CompanionChatUiState
 import com.example.model.CompanionEmotion
+import com.example.model.CompanionMood
+import com.example.model.CompanionQuickReply
 import com.example.model.CompanionReplyPayload
 import com.example.model.CompanionTestPreset
 import com.example.model.CostumeItem
@@ -71,7 +75,7 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
     private val speechHelper = JapaneseSpeechHelper(application.applicationContext)
     private val localHandwritingEvaluator = LocalHandwritingEvaluator(application.applicationContext)
     private val localDictionaryTranslator = LocalDictionaryTranslator(application.applicationContext)
-    private val companionEngine = CompanionEngine()
+    private val companionEngine = CompanionEngine(application.applicationContext)
     private val purchaseService = PurchaseService()
 
     private val translationCache = ConcurrentHashMap<String, TranslationResult>()
@@ -125,6 +129,16 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
     val streakCompletedBannerVisible: StateFlow<Boolean> = _streakCompletedBannerVisible.asStateFlow()
     private var streakBannerDismissJob: Job? = null
 
+    private val _storyRewardBannerVisible = MutableStateFlow(false)
+    val storyRewardBannerVisible: StateFlow<Boolean> = _storyRewardBannerVisible.asStateFlow()
+    private var storyRewardBannerDismissJob: Job? = null
+
+    private val _openChatFromOverlayNonce = MutableStateFlow(0)
+    val openChatFromOverlayNonce: StateFlow<Int> = _openChatFromOverlayNonce.asStateFlow()
+
+    private val _returnedFromOverlayNonce = MutableStateFlow(0)
+    val returnedFromOverlayNonce: StateFlow<Int> = _returnedFromOverlayNonce.asStateFlow()
+
     private val _companionLookAt = MutableStateFlow(0f to 0f)
     val companionLookAt: StateFlow<Pair<Float, Float>> = _companionLookAt.asStateFlow()
     private val lastLookAtUpdateMs = AtomicLong(0L)
@@ -171,6 +185,10 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
     val pendingOpenStoryId: StateFlow<String?> = _pendingOpenStoryId.asStateFlow()
 
     init {
+        ReadingContent.initialize(application.applicationContext)
+        viewModelScope.launch(Dispatchers.IO) {
+            OfflineDictionaryRepository.getIndex(application.applicationContext)
+        }
         startStudyTimerLoop()
     }
 
@@ -309,6 +327,30 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
         _streakCompletedBannerVisible.value = false
     }
 
+    private fun triggerStoryRewardBanner() {
+        _storyRewardBannerVisible.value = true
+        storyRewardBannerDismissJob?.cancel()
+        storyRewardBannerDismissJob = viewModelScope.launch {
+            delay(5_000L)
+            _storyRewardBannerVisible.value = false
+        }
+    }
+
+    fun dismissStoryRewardBanner() {
+        storyRewardBannerDismissJob?.cancel()
+        _storyRewardBannerVisible.value = false
+    }
+
+    fun handleOverlayIntent(openChat: Boolean, returnedFromOverlay: Boolean) {
+        if (openChat) {
+            _openChatFromOverlayNonce.value = _openChatFromOverlayNonce.value + 1
+        }
+        if (returnedFromOverlay) {
+            selectTab(KotoBiTab.HOME)
+            _returnedFromOverlayNonce.value = _returnedFromOverlayNonce.value + 1
+        }
+    }
+
     fun recordUserInteraction() {
         lastInteractionMs.set(System.currentTimeMillis())
         if (_isForeground.value && isInActivePractice() && _timerStatus.value == StudyTimerStatus.PAUSED_IDLE) {
@@ -439,11 +481,15 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
 
     fun markStoryRead(story: ReadingStory) {
         viewModelScope.launch {
-            repository.markStoryRead(
+            val awardedCoins = repository.markStoryRead(
                 storyId = story.id,
                 storyTitle = story.titleTr,
                 readMinutes = story.readMinutes
             )
+            if (awardedCoins) {
+                _companionEmotionOverride.value = CompanionEmotion.HAPPY
+                triggerStoryRewardBanner()
+            }
         }
     }
 
@@ -630,9 +676,54 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun setAutonomousRoamingEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.setAutonomousRoamingEnabled(enabled)
+        }
+    }
+
+    fun setAndroidOverlayEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.setAndroidOverlayEnabled(enabled)
+        }
+    }
+
+    fun getCompanionQuickReplies(mood: CompanionMood): List<CompanionQuickReply> =
+        companionEngine.getQuickReplies(mood)
+
+    fun getCompanionTimeGreeting(state: UserProgressState): CompanionReplyPayload =
+        companionEngine.getTimeGreeting(state)
+
+    fun getCompanionTapGreeting(state: UserProgressState): CompanionReplyPayload =
+        companionEngine.getTapGreeting(state)
+
+    private suspend fun postCostumeReaction(costumeId: String) {
+        val currentState = progressState.value.copy(selectedCostumeId = costumeId)
+        val payload = withContext(Dispatchers.Default) {
+            companionEngine.getCostumeReaction(costumeId, currentState)
+        }
+        val now = System.currentTimeMillis()
+        val msg = CompanionChatMessage(
+            id = "costume_${costumeId}_$now",
+            isUser = false,
+            reply = payload.reply,
+            japanesePhrase = payload.japanesePhrase,
+            romaji = payload.romaji,
+            turkishHint = payload.turkishHint,
+            emotion = payload.emotion,
+            timestampMillis = now
+        )
+        repository.appendCompanionMessages(listOf(msg))
+        _companionEmotionOverride.value = payload.emotion
+    }
+
     fun equipCostume(costumeId: String) {
         viewModelScope.launch {
+            val previousId = progressState.value.selectedCostumeId
             repository.equipCostume(costumeId)
+            if (costumeId != previousId) {
+                postCostumeReaction(costumeId)
+            }
         }
     }
 
@@ -648,6 +739,7 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
             val success = repository.purchaseCostumeWithCoins(costume.id, pricing.amount)
             if (success) {
                 _storeMessage.value = "${costume.nameTr} açıldı ve giyildi!"
+                postCostumeReaction(costume.id)
             } else {
                 val missing = (pricing.amount - progressState.value.sakuraCoins).coerceAtLeast(1)
                 _storeMessage.value = "Yeterli Sakura Coin yok. $missing Coin daha gerekiyor."
@@ -664,6 +756,7 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
                     is PurchaseResult.Success -> {
                         repository.unlockPremiumCostume(result.costumeId)
                         _storeMessage.value = "${costume.nameTr} açıldı ve giyildi!"
+                        postCostumeReaction(result.costumeId)
                     }
                     is PurchaseResult.Error -> {
                         _storeMessage.value = result.messageTr
@@ -684,29 +777,41 @@ class KotoBiViewModel(application: Application) : AndroidViewModel(application) 
         if (cleaned.isEmpty() || _companionChatState.value is CompanionChatUiState.Loading) return
 
         viewModelScope.launch {
-            val now = System.currentTimeMillis()
-            val userMsg = CompanionChatMessage(
-                id = "usr_${now}",
-                isUser = true,
-                reply = cleaned,
-                timestampMillis = now
-            )
-            val payload = companionEngine.generateReply(
-                userMessage = cleaned,
-                state = progressState.value
-            )
-            val botMsg = CompanionChatMessage(
-                id = "yuki_${now + 1}",
-                isUser = false,
-                reply = payload.reply,
-                japanesePhrase = payload.japanesePhrase,
-                turkishHint = payload.turkishHint,
-                emotion = payload.emotion,
-                timestampMillis = now + 1
-            )
-            repository.appendCompanionMessages(listOf(userMsg, botMsg))
-            _companionEmotionOverride.value = payload.emotion
-            _companionChatState.value = CompanionChatUiState.Idle
+            _companionChatState.value = CompanionChatUiState.Loading
+            try {
+                val now = System.currentTimeMillis()
+                val userMsg = CompanionChatMessage(
+                    id = "usr_${now}",
+                    isUser = true,
+                    reply = cleaned,
+                    timestampMillis = now
+                )
+                val snapshot = progressState.value
+                val payload = withContext(Dispatchers.Default) {
+                    companionEngine.generateReply(
+                        userMessage = cleaned,
+                        state = snapshot
+                    )
+                }
+                val botMsg = CompanionChatMessage(
+                    id = "yuki_${now + 1}",
+                    isUser = false,
+                    reply = payload.reply,
+                    japanesePhrase = payload.japanesePhrase,
+                    romaji = payload.romaji,
+                    turkishHint = payload.turkishHint,
+                    emotion = payload.emotion,
+                    timestampMillis = now + 1
+                )
+                repository.appendCompanionMessages(listOf(userMsg, botMsg))
+                _companionEmotionOverride.value = payload.emotion
+                _companionChatState.value = CompanionChatUiState.Idle
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Offline companion reply failed", e)
+                _companionChatState.value = CompanionChatUiState.Idle
+            }
         }
     }
 
