@@ -559,6 +559,29 @@ private fun KotoBiTabContent(
     viewModel: KotoBiViewModel,
     modifier: Modifier = Modifier
 ) {
+    if (selectedTab == KotoBiTab.STORE) {
+        val isProcessingPurchase by viewModel.isProcessingPurchase.collectAsStateWithLifecycle()
+        val storeMessage by viewModel.storeMessage.collectAsStateWithLifecycle()
+        val companionEmotion by viewModel.companionEmotion.collectAsStateWithLifecycle()
+        val speakingText by viewModel.speakingText.collectAsStateWithLifecycle()
+        Box(modifier = modifier) {
+            StoreWardrobeScreen(
+                state = state,
+                emotion = companionEmotion,
+                isSpeaking = speakingText != null,
+                lookAtX = lookAtX,
+                lookAtY = lookAtY,
+                isProcessingPurchase = isProcessingPurchase,
+                storeMessage = storeMessage,
+                onClearStoreMessage = viewModel::clearStoreMessage,
+                onEquipCostume = viewModel::equipCostume,
+                onPurchaseWithCoins = viewModel::purchaseCostumeWithCoins,
+                onConfirmPremiumPurchase = viewModel::purchasePremiumCostume
+            )
+        }
+        return
+    }
+
     Crossfade(
         targetState = selectedTab,
         animationSpec = tween(durationMillis = 200),
@@ -638,25 +661,7 @@ private fun KotoBiTabContent(
                     onAddWordFromTranslation = viewModel::addWordFromTranslation
                 )
             }
-            KotoBiTab.STORE -> {
-                val isProcessingPurchase by viewModel.isProcessingPurchase.collectAsStateWithLifecycle()
-                val storeMessage by viewModel.storeMessage.collectAsStateWithLifecycle()
-                val companionEmotion by viewModel.companionEmotion.collectAsStateWithLifecycle()
-                val speakingText by viewModel.speakingText.collectAsStateWithLifecycle()
-                StoreWardrobeScreen(
-                    state = state,
-                    emotion = companionEmotion,
-                    isSpeaking = speakingText != null,
-                    lookAtX = lookAtX,
-                    lookAtY = lookAtY,
-                    isProcessingPurchase = isProcessingPurchase,
-                    storeMessage = storeMessage,
-                    onClearStoreMessage = viewModel::clearStoreMessage,
-                    onEquipCostume = viewModel::equipCostume,
-                    onPurchaseWithCoins = viewModel::purchaseCostumeWithCoins,
-                    onConfirmPremiumPurchase = viewModel::purchasePremiumCostume
-                )
-            }
+            KotoBiTab.STORE -> Unit
         }
     }
 }

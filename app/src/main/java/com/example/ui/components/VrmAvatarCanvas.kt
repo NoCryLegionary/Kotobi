@@ -34,6 +34,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -54,7 +55,11 @@ import com.example.R
 import com.example.data.CostumeCatalog
 import com.example.model.CompanionEmotion
 import com.example.model.VrmPoseMode
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.io.ByteArrayInputStream
+import java.util.concurrent.atomic.AtomicInteger
 
 private const val TAG = "VrmAvatarCanvas"
 private const val VIRTUAL_ORIGIN = "https://kotobi.local"
@@ -63,6 +68,58 @@ private enum class VrmRenderStatus {
     LOADING,
     READY,
     ERROR
+}
+
+/**
+ * Guarantees strictly ONE active Android WebView WebGL context at a time across the app.
+ * Showcase/Wardrobe 3D preview (`priority = 1`) preempts the background Floating Companion
+ * (`priority = 0`), and a new WebView only mounts after the previous context completes its
+ * JS `cancelAnimationFrame` -> `VRMUtils.deepDispose` -> `renderer.dispose()` teardown.
+ */
+internal object VrmWebGlLeaseManager {
+    private val nextToken = AtomicInteger(1)
+    private val registrations = LinkedHashMap<Int, Int>() // token -> priority
+    private val _desiredOwner = MutableStateFlow<Int?>(null)
+    private val _mountedOwner = MutableStateFlow<Int?>(null)
+
+    val desiredOwner: StateFlow<Int?> = _desiredOwner.asStateFlow()
+    val mountedOwner: StateFlow<Int?> = _mountedOwner.asStateFlow()
+
+    @Synchronized
+    fun register(priority: Int): Int {
+        val token = nextToken.getAndIncrement()
+        registrations[token] = priority
+        recomputeDesiredOwnerLocked()
+        return token
+    }
+
+    @Synchronized
+    fun unregister(token: Int) {
+        registrations.remove(token)
+        recomputeDesiredOwnerLocked()
+    }
+
+    @Synchronized
+    fun markMounted(token: Int) {
+        if (_desiredOwner.value == token && (_mountedOwner.value == null || _mountedOwner.value == token)) {
+            _mountedOwner.value = token
+        }
+    }
+
+    @Synchronized
+    fun markDisposed(token: Int) {
+        if (_mountedOwner.value == token) {
+            _mountedOwner.value = null
+        }
+        recomputeDesiredOwnerLocked()
+    }
+
+    private fun recomputeDesiredOwnerLocked() {
+        val winner = registrations.entries
+            .maxWithOrNull(compareBy<Map.Entry<Int, Int>> { it.value }.thenBy { it.key })
+            ?.key
+        _desiredOwner.value = winner
+    }
 }
 
 /**
@@ -96,9 +153,52 @@ fun VrmAvatarCanvas(
     var reloadNonce by remember { mutableIntStateOf(0) }
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
+    val leasePriority = if (isShowcaseMode) 1 else 0
+    val leaseToken = remember(isShowcaseMode) { VrmWebGlLeaseManager.register(leasePriority) }
+    val desiredOwner by VrmWebGlLeaseManager.desiredOwner.collectAsState()
+    val mountedOwner by VrmWebGlLeaseManager.mountedOwner.collectAsState()
+    val canMountWebView = desiredOwner == leaseToken && (mountedOwner == null || mountedOwner == leaseToken)
+
+    DisposableEffect(leaseToken) {
+        onDispose {
+            VrmWebGlLeaseManager.unregister(leaseToken)
+        }
+    }
+
+    fun destroyWebViewGracefully(wv: WebView?, onDestroyed: () -> Unit) {
+        if (wv == null) {
+            onDestroyed()
+            return
+        }
+        var finalized = false
+        fun finishNativeDestroy() {
+            if (finalized) return
+            finalized = true
+            try {
+                wv.stopLoading()
+                wv.onPause()
+                wv.loadUrl("about:blank")
+                (wv.parent as? ViewGroup)?.removeView(wv)
+                wv.removeAllViews()
+                wv.destroy()
+            } catch (_: Exception) {
+            }
+            onDestroyed()
+        }
+        try {
+            // Stop RAF loop, set isDisposed = true, deepDispose VRM & dispose WebGLRenderer BEFORE destroying WebView
+            wv.evaluateJavascript("window.KotoBiVrm && window.KotoBiVrm.dispose();") {
+                mainHandler.post { finishNativeDestroy() }
+            }
+            mainHandler.postDelayed({ finishNativeDestroy() }, 90L)
+        } catch (_: Exception) {
+            finishNativeDestroy()
+        }
+    }
+
     fun safeEvalJs(script: String) {
         val wv = webViewRef ?: return
-        if (!isPageReady) return
+        if (!isPageReady || !canMountWebView) return
         try {
             wv.evaluateJavascript(script, null)
         } catch (e: Exception) {
@@ -124,76 +224,61 @@ fun VrmAvatarCanvas(
         )
     }
 
-    LaunchedEffect(isPageReady, costume.id, costume.modelUrl, costume.fallbackModelUrl, isShowcaseMode) {
-        if (isPageReady) {
+    LaunchedEffect(isPageReady, canMountWebView, costume.id, costume.modelUrl, costume.fallbackModelUrl, isShowcaseMode) {
+        if (isPageReady && canMountWebView) {
             pushCostumeAndState()
         }
     }
 
-    LaunchedEffect(isPageReady, poseMode) {
-        if (isPageReady) {
+    LaunchedEffect(isPageReady, canMountWebView, poseMode) {
+        if (isPageReady && canMountWebView) {
             safeEvalJs("window.KotoBiVrm && window.KotoBiVrm.setPoseMode('${poseMode.code}');")
         }
     }
 
-    LaunchedEffect(isPageReady, walkFacing) {
-        if (isPageReady) {
+    LaunchedEffect(isPageReady, canMountWebView, walkFacing) {
+        if (isPageReady && canMountWebView) {
             safeEvalJs("window.KotoBiVrm && window.KotoBiVrm.setWalkFacing(${walkFacing.coerceIn(-1f, 1f)});")
         }
     }
 
-    LaunchedEffect(isPageReady, emotion) {
-        if (isPageReady) {
+    LaunchedEffect(isPageReady, canMountWebView, emotion) {
+        if (isPageReady && canMountWebView) {
             safeEvalJs("window.KotoBiVrm && window.KotoBiVrm.setEmotion('${emotion.code}');")
         }
     }
 
-    LaunchedEffect(isPageReady, isSpeaking) {
-        if (isPageReady) {
+    LaunchedEffect(isPageReady, canMountWebView, isSpeaking) {
+        if (isPageReady && canMountWebView) {
             safeEvalJs("window.KotoBiVrm && window.KotoBiVrm.setSpeaking($isSpeaking);")
         }
     }
 
-    LaunchedEffect(isPageReady, lookAtX, lookAtY) {
-        if (isPageReady) {
+    LaunchedEffect(isPageReady, canMountWebView, lookAtX, lookAtY) {
+        if (isPageReady && canMountWebView) {
             safeEvalJs(
                 "window.KotoBiVrm && window.KotoBiVrm.setLookAt(${lookAtX.coerceIn(-1f, 1f)}, ${lookAtY.coerceIn(-1f, 1f)});"
             )
         }
     }
 
-    LaunchedEffect(isPageReady, dragTilt) {
-        if (isPageReady) {
+    LaunchedEffect(isPageReady, canMountWebView, dragTilt) {
+        if (isPageReady && canMountWebView) {
             safeEvalJs(
                 "window.KotoBiVrm && window.KotoBiVrm.setDragTilt(${dragTilt.coerceIn(-1f, 1f)});"
             )
         }
     }
 
-    LaunchedEffect(isPageReady, greetingTrigger) {
-        if (isPageReady && greetingTrigger > 0) {
+    LaunchedEffect(isPageReady, canMountWebView, greetingTrigger) {
+        if (isPageReady && canMountWebView && greetingTrigger > 0) {
             safeEvalJs("window.KotoBiVrm && window.KotoBiVrm.triggerGreeting();")
         }
     }
 
-    LaunchedEffect(isPageReady, waveTrigger) {
-        if (isPageReady && waveTrigger > 0) {
+    LaunchedEffect(isPageReady, canMountWebView, waveTrigger) {
+        if (isPageReady && canMountWebView && waveTrigger > 0) {
             safeEvalJs("window.KotoBiVrm && window.KotoBiVrm.triggerWave();")
-        }
-    }
-
-    DisposableEffect(reloadNonce) {
-        onDispose {
-            val wv = webViewRef
-            webViewRef = null
-            isPageReady = false
-            try {
-                wv?.stopLoading()
-                wv?.onPause()
-                (wv?.parent as? ViewGroup)?.removeView(wv)
-                wv?.destroy()
-            } catch (_: Exception) {
-            }
         }
     }
 
@@ -203,17 +288,31 @@ fun VrmAvatarCanvas(
         ),
         contentAlignment = Alignment.Center
     ) {
-        key(reloadNonce) {
-            AndroidView(
-                modifier = Modifier.fillMaxSize(),
-                factory = { viewContext ->
-                    val assetManager = viewContext.assets
-                    val webView = object : WebView(viewContext) {
-                        @SuppressLint("ClickableViewAccessibility")
-                        override fun onTouchEvent(event: android.view.MotionEvent?): Boolean {
-                            return if (interceptTouchesInWebView) super.onTouchEvent(event) else false
-                        }
+        if (canMountWebView) {
+            DisposableEffect(leaseToken, reloadNonce) {
+                VrmWebGlLeaseManager.markMounted(leaseToken)
+                renderStatus = VrmRenderStatus.LOADING
+                onDispose {
+                    val wv = webViewRef
+                    webViewRef = null
+                    isPageReady = false
+                    destroyWebViewGracefully(wv) {
+                        VrmWebGlLeaseManager.markDisposed(leaseToken)
                     }
+                }
+            }
+
+            key(leaseToken, reloadNonce) {
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { viewContext ->
+                        val assetManager = viewContext.assets
+                        val webView = object : WebView(viewContext) {
+                            @SuppressLint("ClickableViewAccessibility")
+                            override fun onTouchEvent(event: android.view.MotionEvent?): Boolean {
+                                return if (interceptTouchesInWebView) super.onTouchEvent(event) else false
+                            }
+                        }
 
                     val bridge = object {
                         @JavascriptInterface
@@ -374,9 +473,10 @@ fun VrmAvatarCanvas(
                     webView
                 }
             )
+            }
         }
 
-        if (renderStatus == VrmRenderStatus.LOADING) {
+        if (canMountWebView && renderStatus == VrmRenderStatus.LOADING) {
             CircularProgressIndicator(
                 modifier = Modifier
                     .size(if (isShowcaseMode) 30.dp else 22.dp)
@@ -385,7 +485,7 @@ fun VrmAvatarCanvas(
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.78f),
                 trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
             )
-        } else if (renderStatus == VrmRenderStatus.ERROR) {
+        } else if (canMountWebView && renderStatus == VrmRenderStatus.ERROR) {
             Column(
                 modifier = Modifier.padding(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,

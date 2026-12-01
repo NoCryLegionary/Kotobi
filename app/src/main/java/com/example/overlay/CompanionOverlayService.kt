@@ -509,16 +509,39 @@ class CompanionOverlayService : Service() {
         val wv = webView
         webView = null
         isPageReady = false
-        try {
-            wv?.stopLoading()
-            wv?.destroy()
-        } catch (_: Exception) {
-        }
-        try {
-            if (container != null) {
-                windowManager?.removeView(container)
+
+        var finalized = false
+        fun finishDetach() {
+            if (finalized) return
+            finalized = true
+            try {
+                wv?.stopLoading()
+                wv?.onPause()
+                wv?.loadUrl("about:blank")
+                (wv?.parent as? ViewGroup)?.removeView(wv)
+                wv?.removeAllViews()
+                wv?.destroy()
+            } catch (_: Exception) {
             }
-        } catch (_: Exception) {
+            try {
+                if (container != null) {
+                    windowManager?.removeView(container)
+                }
+            } catch (_: Exception) {
+            }
+        }
+
+        if (wv != null) {
+            try {
+                wv.evaluateJavascript("window.KotoBiVrm && window.KotoBiVrm.dispose();") {
+                    handler.post { finishDetach() }
+                }
+                handler.postDelayed({ finishDetach() }, 90L)
+            } catch (_: Exception) {
+                finishDetach()
+            }
+        } else {
+            finishDetach()
         }
     }
 
