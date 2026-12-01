@@ -1,0 +1,123 @@
+name: Build Offline JP-TR Dictionary
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_extra_words:
+        description: "Eklenecek maksimum ek kelime sayısı (önerilen: 15000)"
+        required: false
+        default: "15000"
+
+permissions:
+  contents: write
+
+jobs:
+  build-dictionary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu çek
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Okunuş (Kana/Romaji) kütüphanesini kur
+        run: pip install pykakasi
+
+      - name: Açık kaynak TR-JA sözlüğünü indir ve birleştir
+        env:
+          MAX_EXTRA: ${{ github.event.inputs.max_extra_words || '15000' }}
+        run: |
+          git clone --depth 1 https://github.com/open-dict-data/wikidict-ja.git /tmp/wikidict
+          python3 - << 'PYEOF'
+          import glob, json, os, re
+          import pykakasi
+
+          max_extra = int(os.environ.get("MAX_EXTRA", "15000"))
+          dict_path = "src/data/dictionary.json"
+          os.makedirs(os.path.dirname(dict_path), exist_ok=True)
+
+          if os.path.exists(dict_path):
+              with open(dict_path, "r", encoding="utf-8") as f:
+                  data = json.load(f)
+          else:
+              data = {"meta": {}, "particles": [], "words": [], "phrases": []}
+
+          words = data.get("words", [])
+          seen_jp = {w["kanji"] for w in words}
+
+          matches = glob.glob("/tmp/wikidict/**/*tr-ja_wiki.txt", recursive=True)
+          assert matches, "tr-ja_wiki.txt bulunamadı!"
+          src_file = matches[0]
+
+          kks = pykakasi.kakasi()
+          jp_re = re.compile(r"^[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFFー]+$")
+          paren_re = re.compile(r"\s*\([^)]*\)\s*")
+
+          added = 0
+          with open(src_file, "r", encoding="utf-8", errors="ignore") as f:
+              for line in f:
+                  if added >= max_extra:
+                      break
+                  parts = line.strip().split("\t")
+                  if len(parts) < 2:
+                      continue
+                  tr_raw, jp_raw = parts[0].strip(), parts[1].strip()
+                  tr_clean = paren_re.sub("", tr_raw).strip()
+                  jp_clean = paren_re.sub("", jp_raw).strip()
+
+                  # Gürültülü uzun başlıkları, sayıları ve sembolleri ele
+                  if not tr_clean or not jp_clean:
+                      continue
+                  if len(jp_clean) > 8 or len(tr_clean) > 32:
+                      continue
+                  if any(ch.isdigit() for ch in tr_clean):
+                      continue
+                  if not jp_re.match(jp_clean):
+                      continue
+                  if jp_clean in seen_jp:
+                      continue
+
+                  conv = kks.convert(jp_clean)
+                  kana = "".join(item["hira"] for item in conv)
+                  romaji = "".join(item["hepburn"] for item in conv)
+
+                  seen_jp.add(jp_clean)
+                  words.append({
+                      "id": f"w{len(words)+1:05d}",
+                      "kanji": jp_clean,
+                      "kana": kana,
+                      "romaji": romaji,
+                      "tr": [tr_clean.lower()],
+                      "pos": "genel",
+                      "jlpt": "Genel",
+                      "category": "Sözlük"
+                  })
+                  added += 1
+
+          data["words"] = words
+          data["meta"] = {
+              "name": "KotoBi Kapsamlı Japonca-Türkçe Sözlük",
+              "version": "3.0.0",
+              "wordCount": len(words),
+              "phraseCount": len(data.get("phrases", [])),
+              "particleCount": len(data.get("particles", [])),
+              "license": "CC0 (wikidict-ja) + KotoBi JLPT"
+          }
+
+          with open(dict_path, "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+
+          size_mb = os.path.getsize(dict_path) / (1024 * 1024)
+          print(f"Tamamlandı! Toplam kelime: {len(words)} (+{added} yeni), Boyut: {size_mb:.2f} MB")
+          PYEOF
+
+      - name: Güncellenmiş sözlüğü depoya kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add src/data/dictionary.json
+          git diff --staged --quiet || git commit -m "chore: build expanded offline JP-TR dictionary"
+          git push
